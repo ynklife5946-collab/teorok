@@ -47,6 +47,16 @@ jobs:
           path: cache
           key: teorok-cache-${{ github.run_id }}
 
+      - name: 지금 사이트 화면 그대로 가져오기 (대표님이 직접 올린 화면을 지키려고)
+        run: |
+          if curl -fsSL "https://teorok.azi-vision.com/index.html?v=$GITHUB_RUN_ID" -o site/index.html.new && grep -q "data/index.json" site/index.html.new; then
+            mv site/index.html.new site/index.html
+            curl -fsSL "https://teorok.azi-vision.com/sw.js?v=$GITHUB_RUN_ID" -o site/sw.js.new && mv site/sw.js.new site/sw.js || true
+          else
+            echo "사이트 화면이 옛 버전이라 저장소 화면을 그대로 써요"
+            rm -f site/index.html.new
+          fi
+
       - name: 지역별 파일 만들기
         run: python tools/build.py
 
