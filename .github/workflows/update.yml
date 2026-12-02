@@ -1,0 +1,57 @@
+name: 터록 자료 갱신과 배포
+
+on:
+  schedule:
+    - cron: '0 18 * * *'   # 매일 새벽 3시(한국 시간)
+    - cron: '0 6 * * *'    # 매일 오후 3시(처음 채울 때 빨리 채우려고)
+  workflow_dispatch:        # 버튼으로 바로 돌리기
+  push:
+    branches: [main]        # 화면 파일을 바꿔 올리면 바로 배포
+
+concurrency:
+  group: teorok
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 준비
+        run: pip install pyproj
+
+      - name: 받아 둔 자료 꺼내기
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: teorok-cache-${{ github.run_id }}
+          restore-keys: teorok-cache-
+
+      - name: 공공데이터 받기
+        if: github.event_name != 'push'
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          MAX_MIN: '300'
+        run: python tools/fetch.py
+
+      - name: 받은 자료 보관
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: teorok-cache-${{ github.run_id }}
+
+      - name: 지역별 파일 만들기
+        run: python tools/build.py
+
+      - name: 클라우드플레어에 올리기
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3 pages deploy site --project-name teorok --branch main --commit-dirty=true
