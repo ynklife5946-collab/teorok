@@ -819,20 +819,21 @@ function openSettings(){openSheet(box=>{box.innerHTML=`${head('설정')}${setHTM
  $('reG').onclick=()=>{back();setTimeout(()=>guide(true),300)}})}
 
 /* ===== 생존 곡선 ===== */
-let BC=null;function byCat(){if(BC)return BC;BC={};S.forEach(sp=>!sp.ev&&sp.ten.forEach(t=>{const o={d:(t.e??NOW)-t.s,dead:t.e!=null};(BC[t.c]=BC[t.c]||[]).push(o);(BC.all=BC.all||[]).push(o)}));return BC}
+const KM0=2000;/* 2000년 전에 문 닫은 가게는 전산 자료에 거의 없어서, 생존 계산은 2000년 이후 개업만 씀 */
+let BC=null;function byCat(){if(BC)return BC;BC={};S.forEach(sp=>!sp.ev&&sp.ten.forEach(t=>{if(t.s<KM0)return;const o={d:(t.e??NOW)-t.s,dead:t.e!=null};(BC[t.c]=BC[t.c]||[]).push(o);(BC.all=BC.all||[]).push(o)}));return BC}
 function km(list){const ev=list.slice().sort((a,b)=>a.d-b.d);let n=ev.length,s=1;const p=[[0,1]];for(let i=0;i<ev.length;){const t=ev[i].d;let d=0,c=0;while(i<ev.length&&ev[i].d===t){ev[i].dead?d++:c++;i++}if(d){p.push([t,s]);s*=1-d/n;p.push([t,s])}n-=d+c}return p}
 const at=(p,t)=>{let v=1;for(const[x,y]of p){if(x<=t)v=y;else break}return v};
 let survY=3;
 function rmst(p,H){let a=0,px=0,py=1;for(const[x,y]of p){if(x>H)break;a+=(x-px)*py;px=x;py=y}return a+(H-px)*py}
 function renderSurv(box){const B=byCat(),cats=CN.map((n,i)=>i).filter(i=>B[i]&&B[i].length>=12),rows=cats.map(c=>[c,at(km(B[c]),survY)]).sort((a,b)=>b[1]-a[1]),all=at(km(B.all),survY);
  box.innerHTML=`<div class="bar2" id="sy" style="margin-top:6px">${[1,3,5,10].map(y=>`<button data-y="${y}" class="${y===survY?'on':''}">${y}년 넘게</button>`).join('')}</div>
- <p class="small" style="margin:10px 0 4px">${RG}에서 문을 연 가게 중 ${survY}년 넘게 영업한 비율이에요.<br>전체 평균은 <b>${Math.round(all*100)}%</b>예요.</p>
+ <p class="small" style="margin:10px 0 4px">2000년 이후 ${RG}에서 문을 연 가게 중 ${survY}년 넘게 영업한 비율이에요.<br>전체 평균은 <b>${Math.round(all*100)}%</b>예요.</p>
  ${rows.map(([c,v],i)=>`<div class="mrow" style="grid-template-columns:4.6em minmax(0,1fr) 6.4em"><span>${CS[c]}</span><div class="meter" style="height:14px"><i style="width:${(v*100).toFixed(1)}%;background:${CC[c]};animation-delay:${i*.04}s"></i></div><b class="r num" style="font-size:.8rem">10곳 중 ${Math.round(v*10)}곳</b></div>`).join('')}
  <p class="one">${survY}년 넘게 가장 오래 영업한 업종은 ${CN[rows[0][0]]}(${Math.round(rows[0][1]*100)}%)이고, 가장 빨리 바뀐 업종은 ${CN[rows[rows.length-1][0]]}(${Math.round(rows[rows.length-1][1]*100)}%)예요.</p>`;
  $('sy').onclick=e=>{const b=e.target.closest('button');if(b){survY=+b.dataset.y;renderSurv(box)}}}
 
 /* ===== 오래가는 이유 (생존 분석·표준화 비율·린디 효과) ===== */
-function nearTen(c,sp,R){const L=[];S.forEach(o=>{if(o.ev||o===sp||Math.hypot(o.x-sp.x,o.y-sp.y)>R)return;o.ten.forEach(t=>{if(t.c===c)L.push(t)})});return L}
+function nearTen(c,sp,R,all){const L=[];S.forEach(o=>{if(o.ev||o===sp||Math.hypot(o.x-sp.x,o.y-sp.y)>R)return;o.ten.forEach(t=>{if(t.c===c&&(all||t.s>=KM0))L.push(t)})});return L}
 const pw=v=>Math.max(4,Math.min(100,50+25*Math.log2(Math.max(.01,v))));
 const mx2=v=>v>=10?Math.round(v)+'배':v.toFixed(1)+'배';
 function longWhy(sp){
@@ -841,13 +842,13 @@ function longWhy(sp){
  const kc=km(cat);
  let R=300,nt=nearTen(cur.c,sp,R);if(nt.length<8){R=600;nt=nearTen(cur.c,sp,R)}
  const nl=nt.map(t=>({d:(t.e??NOW)-t.s,dead:t.e!=null})),kn=nl.length>=8?km(nl):kc;
- const expR=rmst(kc,30),expN=rmst(kn,30),mult=d/(expN||1),place=expN/(expR||1);
- const top=at(kc,d)*100,topT=top<1?'1% 안':Math.round(top)+'%';
+ const HZ=NOW-KM0,old=cur.s<KM0,expR=rmst(kc,HZ),expN=rmst(kn,HZ),mult=d/(expN||1),place=expN/(expR||1);
+ const maxD=Math.max(0,...cat.map(o=>o.d)),top=d>=maxD?0:at(kc,d)*100,topT=old||top<1?'1% 안':Math.round(top)+'%';
  const atD=at(kc,d),risk=cat.filter(o=>o.d>=d+5).length,lindy=risk>=8&&atD>0?Math.round(at(kc,d+5)/atD*100):null,fresh=Math.round(at(kc,5)*100);
  const prev=sp.ten.slice(0,-1),prevAvg=prev.length?prev.reduce((a,t)=>a+(t.e-t.s),0)/prev.length:null;
- const y0=Math.floor(cur.s),y1=Math.floor(NOW),stp=Math.max(1,Math.ceil((y1-y0)/24)),ser=[];
- for(let y=y0;y<=y1;y+=stp){const m=Math.min(y+.5,NOW-.01);ser.push(nt.filter(t=>t.s<=m&&(t.e??1e9)>m).length)}
- const born=nt.filter(t=>t.s>cur.s).length,gone=nt.filter(t=>t.e!=null&&t.e>cur.s).length;
+ const y0=Math.max(KM0,Math.floor(cur.s)),y1=Math.floor(NOW),stp=Math.max(1,Math.ceil((y1-y0)/24)),ser=[];
+ const na=nearTen(cur.c,sp,R,1);for(let y=y0;y<=y1;y+=stp){const m=Math.min(y+.5,NOW-.01);ser.push(na.filter(t=>t.s<=m&&(t.e??1e9)>m).length)}
+ const from=Math.max(KM0,cur.s),born=na.filter(t=>t.s>from).length,gone=na.filter(t=>t.e!=null&&t.e>from).length;
  let verdict;
  if(mult>=2&&place<.9)verdict=`주변 ${cn}${josa(cn,'은','는')} 평균 ${dur(expN)}면 바뀌는데, 이&nbsp;집은 ${dur(d)}째예요. 자리보다 가게 자체의 힘이 커요.`;
  else if(mult>=2&&place>=1.15)verdict=`이 골목 ${cn}${josa(cn,'은','는')} 원래 오래가는 편인데, 그 안에서도 이&nbsp;집이 ${mx2(mult)} 오래 자리를 지켰어요.`;
@@ -855,15 +856,16 @@ function longWhy(sp){
  else verdict=`주변 ${cn} 평균보다 ${mx2(mult)} 오래 자리를 지켰어요.`;
  const n=ser.length,mx=Math.max(1,...ser),X=i=>n<2?50:i/(n-1)*100,Yv=v=>30-v/mx*26,pts=ser.map((v,i)=>`${X(i).toFixed(2)},${Yv(v).toFixed(1)}`).join(' ');
  const comp=born+gone===0?`그사이 반경 ${R}m에 ${cn}${josa(cn,'이','가')} 하나도 새로 안 생겼어요. 경쟁 없이 이어 온 자리예요.`
-  :`문 열 때 반경 ${R}m에 ${cn} ${ser[0]}곳, 지금 ${ser[n-1]}곳이에요. 그사이 ${born}곳이 새로 열고 ${gone}곳이 문을 닫았어요.`;
+  :`${old?'2000년에':'문 열 때'} 반경 ${R}m에 ${cn} ${ser[0]}곳, 지금 ${ser[n-1]}곳이에요. 그사이 ${born}곳이 새로 열고 ${gone}곳이 문을 닫았어요.`;
  return`<div class="why"><p class="secT" style="margin-top:14px">오래가는 이유</p>
- <div class="stat3"><div><small>${RG} ${cn} 중</small><b style="color:var(--blue)">상위 ${topT}</b></div><div><small>주변 평균의</small><b>${mx2(mult)}</b></div><div><small>5년 더 갈 확률</small>${lindy==null?'<b style="font-size:.86rem;color:var(--sub)">자료 적음</b>':'<b>'+lindy+'%</b>'}</div></div>
+ <div class="stat3"><div><small>${old?'2000년 전부터':RG+' '+cn+' 중'}</small><b style="color:var(--blue)">${old?'영업 중':'상위 '+topT}</b></div><div><small>주변 평균의</small><b>${mx2(mult)}</b></div>${old?`<div><small>영업한 기간</small><b>${Math.floor(d)}년째</b></div>`:`<div><small>5년 더 갈 확률</small>${lindy==null?'<b style="font-size:.86rem;color:var(--sub)">자료 적음</b>':'<b>'+lindy+'%</b>'}</div>`}</div>
  <div class="mrow" style="grid-template-columns:4.2em minmax(0,1fr) 3.2em"><span>자리 힘</span><div class="meter"><i style="width:${pw(place).toFixed(1)}%;background:#8fb8f0"></i></div><b class="r num" style="font-size:.8rem">${place>=1.15?'강함':place<.85?'약함':'보통'}</b></div>
  <div class="mrow" style="grid-template-columns:4.2em minmax(0,1fr) 3.2em"><span>가게 힘</span><div class="meter"><i style="width:${pw(mult).toFixed(1)}%;background:var(--blue);animation-delay:.12s"></i></div><b class="r num" style="font-size:.8rem">${mult>=2?'강함':mult<1.2?'보통':'좋음'}</b></div>
  <p class="one">${verdict}</p>
  ${n>=2?`<div style="position:relative;height:40px;margin-top:10px"><svg viewBox="0 0 100 32" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><polygon points="0,32 ${pts} 100,32" style="fill:var(--blue2)"/><polyline points="${pts}" fill="none" stroke="#1673ff" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg></div><div class="tlax"><span>${y0}년</span><span>주변 같은 업종 수</span><span>지금</span></div>`:''}
  <p class="small" style="margin:6px 0 0">${comp}</p>
  ${lindy!=null?`<p class="small" style="margin:6px 0 0">새로 연 ${cn}${josa(cn,'은','는')} 5년을 넘길 확률이 ${fresh}%인데, ${Math.floor(d)}년 된 집은 ${lindy}%예요. 오래된 가게일수록 앞으로도 오래가요.</p>`:''}
+ ${old?`<p class="small" style="margin:6px 0 0">2000년 전에 문 연 가게예요. 그 전에 문 닫은 가게는 공공 자료에 거의 남아 있지 않아서, 2000년 이후 문 연 가게들과 비교했어요.</p>`:''}
  ${prevAvg!=null?`<p class="small" style="margin:6px 0 0">이 자리에 먼저 있던 가게 ${prev.length}곳은 평균 ${dur(prevAvg)} 머물렀어요.</p>`:''}
  <p class="tip">오래됐다고 꼭 맛집은 아니에요. 자기 건물이라 임대료가 없거나, 매일 오는 단골이 있거나, 남들이 안 여는 시간에 열어도 오래갈 수 있어요.</p></div>`}
 
