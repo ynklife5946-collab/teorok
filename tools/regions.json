@@ -1,0 +1,128 @@
+[
+ {
+  "code": "guro",
+  "name": "구로구",
+  "prefix": "서울특별시 구로구",
+  "focusRoad": "디지털로"
+ },
+ {
+  "code": "seongdong",
+  "name": "성동구",
+  "prefix": "서울특별시 성동구"
+ },
+ {
+  "code": "mapo",
+  "name": "마포구",
+  "prefix": "서울특별시 마포구"
+ },
+ {
+  "code": "gangnam",
+  "name": "강남구",
+  "prefix": "서울특별시 강남구"
+ },
+ {
+  "code": "jung",
+  "name": "중구",
+  "prefix": "서울특별시 중구"
+ },
+ {
+  "code": "yongsan",
+  "name": "용산구",
+  "prefix": "서울특별시 용산구"
+ },
+ {
+  "code": "jongno",
+  "name": "종로구",
+  "prefix": "서울특별시 종로구"
+ },
+ {
+  "code": "seocho",
+  "name": "서초구",
+  "prefix": "서울특별시 서초구"
+ },
+ {
+  "code": "songpa",
+  "name": "송파구",
+  "prefix": "서울특별시 송파구"
+ },
+ {
+  "code": "yeongdeungpo",
+  "name": "영등포구",
+  "prefix": "서울특별시 영등포구"
+ },
+ {
+  "code": "gwanak",
+  "name": "관악구",
+  "prefix": "서울특별시 관악구"
+ },
+ {
+  "code": "dongjak",
+  "name": "동작구",
+  "prefix": "서울특별시 동작구"
+ },
+ {
+  "code": "geumcheon",
+  "name": "금천구",
+  "prefix": "서울특별시 금천구"
+ },
+ {
+  "code": "yangcheon",
+  "name": "양천구",
+  "prefix": "서울특별시 양천구"
+ },
+ {
+  "code": "gangseo",
+  "name": "강서구",
+  "prefix": "서울특별시 강서구"
+ },
+ {
+  "code": "eunpyeong",
+  "name": "은평구",
+  "prefix": "서울특별시 은평구"
+ },
+ {
+  "code": "seodaemun",
+  "name": "서대문구",
+  "prefix": "서울특별시 서대문구"
+ },
+ {
+  "code": "seongbuk",
+  "name": "성북구",
+  "prefix": "서울특별시 성북구"
+ },
+ {
+  "code": "gangbuk",
+  "name": "강북구",
+  "prefix": "서울특별시 강북구"
+ },
+ {
+  "code": "dobong",
+  "name": "도봉구",
+  "prefix": "서울특별시 도봉구"
+ },
+ {
+  "code": "nowon",
+  "name": "노원구",
+  "prefix": "서울특별시 노원구"
+ },
+ {
+  "code": "jungnang",
+  "name": "중랑구",
+  "prefix": "서울특별시 중랑구"
+ },
+ {
+  "code": "dongdaemun",
+  "name": "동대문구",
+  "prefix": "서울특별시 동대문구"
+ },
+ {
+  "code": "gwangjin",
+  "name": "광진구",
+  "prefix": "서울특별시 광진구"
+ },
+ {
+  "code": "gangdong",
+  "name": "강동구",
+  "prefix": "서울특별시 강동구"
+ }
+]
