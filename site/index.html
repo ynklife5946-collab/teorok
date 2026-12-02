@@ -306,6 +306,7 @@ body.areaon #edge{opacity:0;pointer-events:none}
 #areaCard{position:absolute;left:10px;right:10px;bottom:calc(var(--peek,148px) + 10px);z-index:4;background:var(--card);border-radius:14px;box-shadow:0 8px 26px rgba(11,31,77,.18);padding:10px 12px 12px;border:1px solid var(--line)}
 .ach{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ach b{font-size:.95rem}.ach span{font-size:.76rem;color:var(--sub);flex:1}
 #areaCard .bar2 button{padding:7px 1px;font-size:.76rem}#arR button{font-size:.78rem;padding-left:1px;padding-right:1px}#areaCard .stat3 b{font-size:.95rem}
+.why svg{animation:wclip 1s cubic-bezier(.2,.8,.2,1) both}@keyframes wclip{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}.noanim .why svg{animation:none}
 .tipb{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg)}.tipb>b{display:block;font-size:.92rem}.tipb .qgrid button{font-size:.8rem;background:var(--card)}.tipb .qgrid button.on{background:var(--blue);color:#fff}
 .tipl{margin-top:10px;display:grid;gap:6px}.tipl>div{background:var(--card);border-radius:10px;padding:8px 10px;font-size:.84rem}.tipl small{display:block;color:var(--sub);font-size:.72rem;margin-top:2px}
 .noanim .meter i{animation:none}.cmpt{margin-top:10px;font-size:.82rem}.cmpt th{font-size:.72rem}.cmpt td{padding:7px 4px}
@@ -689,9 +690,9 @@ let skipPop=0;function closeAll(){const n=stack.length;if(!n)return;while(stack.
 /* ===== 아래 카드(쌓이는 방식) ===== */
 const sheet=$('sheet'),dim=$('dim'),sin=$('sin');let sStack=[],flipT=null;
 const tgt=()=>isPC()?$('rpBody'):sin;
-function openSheet(fn){sStack.push(fn);clearTimeout(flipT);fn(tgt());if(isPC()){$('rpBody').scrollTop=0;$('app').classList.add('rpon')}else{sheet.scrollTop=0;sheet.classList.add('on');dim.classList.add('on')}pushLayer(popSheet)}
+let sheetAt=0;function openSheet(fn){sheetAt=Date.now();sStack.push(fn);clearTimeout(flipT);fn(tgt());if(isPC()){$('rpBody').scrollTop=0;$('app').classList.add('rpon')}else{sheet.scrollTop=0;sheet.classList.add('on');dim.classList.add('on')}pushLayer(popSheet)}
 function popSheet(){sStack.pop();clearTimeout(flipT);if(sStack.length){sStack[sStack.length-1](tgt());(isPC()?$('rpBody'):sheet).scrollTop=0}else{sheet.classList.remove('on');dim.classList.remove('on');hot=-1;dirty=true;if(isPC())rpHome()}}
-dim.onclick=back;
+dim.onclick=()=>{if(Date.now()-sheetAt<600)return;back()};
 {let sy=0,dy=0,drag=0;
  sheet.addEventListener('touchstart',e=>{const t=e.target;if(!t.closest('.grab,.sh')||t.closest('button,input')||sheet.scrollTop>2){drag=0;return}sy=e.touches[0].clientY;dy=0;drag=1;sheet.style.transition='none'},{passive:true});
  sheet.addEventListener('touchmove',e=>{if(!drag)return;dy=Math.max(0,e.touches[0].clientY-sy);sheet.style.transform=dy?`translateY(${dy}px)`:''},{passive:true});
@@ -719,6 +720,7 @@ function spotView(box,id){
  <div class="store"><div class="sign" id="sign"></div><small id="signY"></small></div>
  <div class="tlb" id="tlb">${segs}</div><div class="tlax"><span>${Math.floor(T[0].s)}년</span><span>간판 연표 · 칸을 눌러 보세요</span><span>지금</span></div>
  <p class="one">${oneLine(sp)}</p>
+ ${longWhy(sp)}
  <table style="margin-top:6px"><thead><tr><th>들어온 때</th><th>가게</th><th class="r">영업 기간</th></tr></thead><tbody id="ttb">${rows}</tbody></table>
  ${canVote?`<div class="vote"><b>${esc(st.cur.n)}, 몇 년 갈까요?</b><div class="bar2" id="vote">${['1년 안','1~3년','3~5년','5년 넘게'].map((v,i)=>`<button data-v="${i}" class="${myVote===i?'on':''}">${v}</button>`).join('')}</div><p class="small" style="margin:8px 0 0">${RG} ${CN[st.cur.c]}${josa(CN[st.cur.c],'은','는')} 3년을 넘긴 곳이 ${Math.round(at(kmc,3)*100)}%예요.</p></div>`:''}
  <div class="tipb"><b>이 자리를 아시나요?</b><span class="small">동네 사람이 남긴 소식이 다른 분께 큰 도움이 돼요.</span>
@@ -829,6 +831,42 @@ function renderSurv(box){const B=byCat(),cats=CN.map((n,i)=>i).filter(i=>B[i]&&B
  <p class="one">${survY}년 넘게 가장 오래 영업한 업종은 ${CN[rows[0][0]]}(${Math.round(rows[0][1]*100)}%)이고, 가장 빨리 바뀐 업종은 ${CN[rows[rows.length-1][0]]}(${Math.round(rows[rows.length-1][1]*100)}%)예요.</p>`;
  $('sy').onclick=e=>{const b=e.target.closest('button');if(b){survY=+b.dataset.y;renderSurv(box)}}}
 
+/* ===== 오래가는 이유 (생존 분석·표준화 비율·린디 효과) ===== */
+function nearTen(c,sp,R){const L=[];S.forEach(o=>{if(o.ev||o===sp||Math.hypot(o.x-sp.x,o.y-sp.y)>R)return;o.ten.forEach(t=>{if(t.c===c)L.push(t)})});return L}
+const pw=v=>Math.max(4,Math.min(100,50+25*Math.log2(Math.max(.01,v))));
+const mx2=v=>v>=10?Math.round(v)+'배':v.toFixed(1)+'배';
+function longWhy(sp){
+ const st=sp.st;if(sp.ev||!st.open)return'';const cur=st.cur,d=NOW-cur.s;if(d<5)return'';
+ const B=byCat(),own=B[cur.c]&&B[cur.c].length>=12,cat=own?B[cur.c]:B.all,cn=own?CN[cur.c]:'가게';if(!cat||cat.length<12)return'';
+ const kc=km(cat);
+ let R=300,nt=nearTen(cur.c,sp,R);if(nt.length<8){R=600;nt=nearTen(cur.c,sp,R)}
+ const nl=nt.map(t=>({d:(t.e??NOW)-t.s,dead:t.e!=null})),kn=nl.length>=8?km(nl):kc;
+ const expR=rmst(kc,30),expN=rmst(kn,30),mult=d/(expN||1),place=expN/(expR||1);
+ const top=at(kc,d)*100,topT=top<1?'1% 안':Math.round(top)+'%';
+ const atD=at(kc,d),risk=cat.filter(o=>o.d>=d+5).length,lindy=risk>=8&&atD>0?Math.round(at(kc,d+5)/atD*100):null,fresh=Math.round(at(kc,5)*100);
+ const prev=sp.ten.slice(0,-1),prevAvg=prev.length?prev.reduce((a,t)=>a+(t.e-t.s),0)/prev.length:null;
+ const y0=Math.floor(cur.s),y1=Math.floor(NOW),stp=Math.max(1,Math.ceil((y1-y0)/24)),ser=[];
+ for(let y=y0;y<=y1;y+=stp){const m=Math.min(y+.5,NOW-.01);ser.push(nt.filter(t=>t.s<=m&&(t.e??1e9)>m).length)}
+ const born=nt.filter(t=>t.s>cur.s).length,gone=nt.filter(t=>t.e!=null&&t.e>cur.s).length;
+ let verdict;
+ if(mult>=2&&place<.9)verdict=`주변 ${cn}${josa(cn,'은','는')} 평균 ${dur(expN)}면 바뀌는데, 이&nbsp;집은 ${dur(d)}째예요. 자리보다 가게 자체의 힘이 커요.`;
+ else if(mult>=2&&place>=1.15)verdict=`이 골목 ${cn}${josa(cn,'은','는')} 원래 오래가는 편인데, 그 안에서도 이&nbsp;집이 ${mx2(mult)} 오래 자리를 지켰어요.`;
+ else if(place>=1.15)verdict=`이 골목 ${cn}${josa(cn,'이','가')} 원래 오래가는 편이에요. 자리 덕이 커요.`;
+ else verdict=`주변 ${cn} 평균보다 ${mx2(mult)} 오래 자리를 지켰어요.`;
+ const n=ser.length,mx=Math.max(1,...ser),X=i=>n<2?50:i/(n-1)*100,Yv=v=>30-v/mx*26,pts=ser.map((v,i)=>`${X(i).toFixed(2)},${Yv(v).toFixed(1)}`).join(' ');
+ const comp=born+gone===0?`그사이 반경 ${R}m에 ${cn}${josa(cn,'이','가')} 하나도 새로 안 생겼어요. 경쟁 없이 이어 온 자리예요.`
+  :`문 열 때 반경 ${R}m에 ${cn} ${ser[0]}곳, 지금 ${ser[n-1]}곳이에요. 그사이 ${born}곳이 새로 열고 ${gone}곳이 문을 닫았어요.`;
+ return`<div class="why"><p class="secT" style="margin-top:14px">오래가는 이유</p>
+ <div class="stat3"><div><small>${RG} ${cn} 중</small><b style="color:var(--blue)">상위 ${topT}</b></div><div><small>주변 평균의</small><b>${mx2(mult)}</b></div><div><small>5년 더 갈 확률</small>${lindy==null?'<b style="font-size:.86rem;color:var(--sub)">자료 적음</b>':'<b>'+lindy+'%</b>'}</div></div>
+ <div class="mrow" style="grid-template-columns:4.2em minmax(0,1fr) 3.2em"><span>자리 힘</span><div class="meter"><i style="width:${pw(place).toFixed(1)}%;background:#8fb8f0"></i></div><b class="r num" style="font-size:.8rem">${place>=1.15?'강함':place<.85?'약함':'보통'}</b></div>
+ <div class="mrow" style="grid-template-columns:4.2em minmax(0,1fr) 3.2em"><span>가게 힘</span><div class="meter"><i style="width:${pw(mult).toFixed(1)}%;background:var(--blue);animation-delay:.12s"></i></div><b class="r num" style="font-size:.8rem">${mult>=2?'강함':mult<1.2?'보통':'좋음'}</b></div>
+ <p class="one">${verdict}</p>
+ ${n>=2?`<div style="position:relative;height:40px;margin-top:10px"><svg viewBox="0 0 100 32" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><polygon points="0,32 ${pts} 100,32" style="fill:var(--blue2)"/><polyline points="${pts}" fill="none" stroke="#1673ff" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg></div><div class="tlax"><span>${y0}년</span><span>주변 같은 업종 수</span><span>지금</span></div>`:''}
+ <p class="small" style="margin:6px 0 0">${comp}</p>
+ ${lindy!=null?`<p class="small" style="margin:6px 0 0">새로 연 ${cn}${josa(cn,'은','는')} 5년을 넘길 확률이 ${fresh}%인데, ${Math.floor(d)}년 된 집은 ${lindy}%예요. 오래된 가게일수록 앞으로도 오래가요.</p>`:''}
+ ${prevAvg!=null?`<p class="small" style="margin:6px 0 0">이 자리에 먼저 있던 가게 ${prev.length}곳은 평균 ${dur(prevAvg)} 머물렀어요.</p>`:''}
+ <p class="tip">오래됐다고 꼭 맛집은 아니에요. 자기 건물이라 임대료가 없거나, 매일 오는 단골이 있거나, 남들이 안 여는 시간에 열어도 오래갈 수 있어요.</p></div>`}
+
 /* ===== 소식 ===== */
 let newsF='all';
 function renderNews(box){const L=NEWS.filter(n=>newsF==='all'||n.k===newsF);
@@ -845,7 +883,7 @@ function renderLong(box){const L=S.filter(s=>s.st.open&&NOW-s.st.cur.s>=10).sort
  $('longMap').onclick=()=>{showDots();longOnly=true;longT.classList.add('on');setY(NOW);if(!isPC()){closeAll();if(curV!=='home'){curV='x';goView('home',false)}}}}
 const KW=['탕후루','마라','요거트','무인','포차','샐러드','브런치','베이글','쌀국수','국밥','빙수','곱창','닭갈비','막창','코인','핫도그','도시락','칼국수','이자카야','버블티','와플','네일','짬뽕','훠궈','삼겹','초밥','떡볶이'];
 function renderWave(box){const y0=2000,y1=Math.floor(NOW),rows=[];
- KW.forEach(w=>{const ser=[];for(let y=y0;y<=y1;y++){const m=y+.5>NOW?NOW-.01:y+.5;let c=0;for(const sp of S)for(const t of sp.ten)if(t.n.includes(w)&&t.s<=m&&(t.e??99)>m)c++;ser.push(c)}
+ KW.forEach(w=>{const ser=[];for(let y=y0;y<=y1;y++){const m=y+.5>NOW?NOW-.01:y+.5;let c=0;for(const sp of S)for(const t of sp.ten)if(t.n.includes(w)&&t.s<=m&&(t.e??1e9)>m)c++;ser.push(c)}
   const mx=Math.max(...ser);if(mx<3)return;rows.push({w,ser,mx,pk:ser.indexOf(mx)+y0,now:ser[ser.length-1]})});
  rows.sort((a,b)=>b.pk-a.pk||b.mx-a.mx);
  box.innerHTML=`<p class="small" style="margin:4px 0 6px">가게 이름에 그 말이 들어간 곳이 해마다 몇 곳 영업했는지예요. 진한 파랑은 지금도 한창, 연한 색은 한풀 꺾인 유행이에요.</p>`+rows.map((r,k)=>{const hot=r.now>=r.mx*.8,n=r.ser.length,X=i=>i/(n-1)*100,Yv=v=>30-v/r.mx*26,pts=r.ser.map((v,i)=>`${X(i).toFixed(2)},${Yv(v).toFixed(1)}`).join(' '),c1=hot?'#1673ff':'#8fb8f0',c2=hot?'#7cc8ff':'#d6e4f7',pi=r.pk-y0;
@@ -949,7 +987,7 @@ function openAddrMap(sp){openSheet(b=>{b.innerHTML=`${head('여기예요')}<p cl
 /* ===== 건물 ===== */
 const bkey=sp=>sp.addr.split(',')[0].trim();
 function buildBld(){BMAP={};S.forEach(sp=>{const k=bkey(sp);(BMAP[k]=BMAP[k]||{k,sp:[]}).sp.push(sp)});
- BLD=Object.values(BMAP).map(b=>{b.chg=b.sp.reduce((a,s)=>a+s.st.changes,0);b.open=b.sp.filter(s=>s.st.open).length;b.ev=b.sp.filter(s=>s.ev).reduce((a,s)=>a+s.st.changes,0)>=b.chg/2;const cl=b.sp.flatMap(s=>s.ten.filter(t=>t.e!=null).map(t=>t.e-t.s));b.avg=cl.length?cl.reduce((a,c)=>a+c,0)/cl.length:9;return b}).filter(b=>b.sp.length>=2||b.chg>=1).sort((a,b)=>b.chg-a.chg)}
+ BLD=Object.values(BMAP).map(b=>{b.chg=b.sp.reduce((a,s)=>a+s.st.changes,0);b.open=b.sp.filter(s=>s.st.open).length;b.ev=b.sp.filter(s=>s.ev).reduce((a,s)=>a+s.st.changes,0)>=b.chg/2;const cl=b.sp.flatMap(s=>s.ten.filter(t=>t.e!=null).map(t=>t.e-t.s));b.avg=cl.length?cl.reduce((a,c)=>a+c,0)/cl.length:9;return b}).filter(b=>b.chg>=1).sort((a,b)=>b.chg-a.chg)}
 function pillOn(){return KMODE?KMAP.getLevel()<=2:K>=2.4}
 function drawPills(g){PILLS=[];if(!pillOn())return;const taken=[],ac=AREA.on?areaCenter():null;g.textAlign='center';
  for(const b of BLD){let x=0,y=0;for(const s of b.sp){x+=s.sx;y+=s.sy}x/=b.sp.length;y/=b.sp.length;if(x<-30||x>W+30||y<-30||y>H+30)continue;if(ac&&Math.hypot(x-ac.cx,y-ac.cy)>AREA.r*ac.pxm)continue;
