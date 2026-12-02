@@ -496,7 +496,7 @@ function ingest(d,code){
  const add=d.spots.map((a,i)=>({id:o+i,rg:code,key:String(a[0]),lat:a[1],lng:a[2],x:(a[2]-lng0)*kx,y:-(a[1]-lat0)*ky,addr:a[3],bn:a[4],fl:a[5],ten:a[6].map(t=>({n:t[0],c:t[1],s:t[2],e:t[3]}))}));
  add.forEach(sp=>{sp.st=stats(sp);const md=sp.ten.map(t=>(t.e??NOW)-t.s).sort((a,b)=>a-b)[sp.ten.length>>1];sp.ev=/장터|행사|매대|축제/.test(sp.addr)||(sp.ten.length>=20&&md<.6)||(sp.ten.length>=8&&/이마트|홈플러스|롯데마트|백화점|코스트코|킴스|테크노마트|아울렛/.test(sp.addr));K2I[sp.key]=sp.id});
  S.push(...add);LBL.push(...d.labels.map(l=>({t:l[0],x:(l[2]-lng0)*kx,y:-(l[1]-lat0)*ky,n:l[3]})));
- if(d.upd>UPD)UPD=d.upd;LOADED[code]=true;BC=null;GUB={};buildBld();dirty=true}
+ if(d.upd>UPD)UPD=d.upd;LOADED[code]=true;BC=null;MK=null;AG=null;GUB={};buildBld();dirty=true}
 function regionAt(lat,lng){if(!IDX)return null;let best=null,bd=1e9;for(const r of IDX.regions){const b=r.bbox,inn=lat>=b[0]&&lat<=b[2]&&lng>=b[1]&&lng<=b[3],dd=Math.hypot(lat-r.c[0],lng-r.c[1]);if((inn?0:1)*10+dd<bd){bd=(inn?0:1)*10+dd;best=r}}return best}
 async function loadRegion(code){if(LOADED[code]||LOADING[code])return;LOADING[code]=true;try{const d=await (await fetch('data/'+code+'.json')).json();ingest(d,code);afterLoad()}catch(e){}LOADING[code]=false}
 function afterLoad(){if(!introDone||!$('yB'))return;yr.min=Math.max(1990,Math.floor(Math.min(...S.map(s=>s.ten[0].s))));buildNews();buildPulse();updCounts();renderDnews();if(isPC()&&['news'].includes(leftV))renderLeft(leftV);AREA.sig='';updArea()}
@@ -738,6 +738,7 @@ function spotView(box,id){
  <div class="tlb" id="tlb">${segs}</div><div class="tlax"><span>${Math.floor(T[0].s)}년</span><span>간판 연표 · 칸을 눌러 보세요</span><span>지금</span></div>
  <p class="one">${oneLine(sp)}</p>
  ${longWhy(sp)}
+ ${nextWhy(sp)}
  <table style="margin-top:6px"><thead><tr><th>들어온 때</th><th>가게</th><th class="r">영업 기간</th></tr></thead><tbody id="ttb">${rows}</tbody></table>
  ${canVote?`<div class="vote"><b>${esc(st.cur.n)}, 몇 년 갈까요?</b><div class="bar2" id="vote">${['1년 안','1~3년','3~5년','5년 넘게'].map((v,i)=>`<button data-v="${i}" class="${myVote===i?'on':''}">${v}</button>`).join('')}</div><p class="small" style="margin:8px 0 0">${RG} ${CN[st.cur.c]}${josa(CN[st.cur.c],'은','는')} 3년을 넘긴 곳이 ${Math.round(at(kmc,3)*100)}%예요.</p></div>`:''}
  <div class="tipb"><b>이 자리를 아시나요?</b><span class="small">동네 사람이 남긴 소식이 다른 분께 큰 도움이 돼요.</span>
@@ -846,7 +847,7 @@ function renderSurv(box){const B=byCat(),cats=CN.map((n,i)=>i).filter(i=>B[i]&&B
  box.innerHTML=`<div class="bar2" id="sy" style="margin-top:6px">${[1,3,5,10].map(y=>`<button data-y="${y}" class="${y===survY?'on':''}">${y}년 넘게</button>`).join('')}</div>
  <p class="small" style="margin:10px 0 4px">2000년 이후 ${RG}에서 문을 연 가게 중 ${survY}년 넘게 영업한 비율이에요.<br>전체 평균은 <b>${Math.round(all*100)}%</b>예요.</p>
  ${rows.map(([c,v],i)=>`<div class="mrow" style="grid-template-columns:4.6em minmax(0,1fr) 6.4em"><span>${CS[c]}</span><div class="meter" style="height:14px"><i style="width:${(v*100).toFixed(1)}%;background:${CC[c]};animation-delay:${i*.04}s"></i></div><b class="r num" style="font-size:.8rem">10곳 중 ${Math.round(v*10)}곳</b></div>`).join('')}
- <p class="one">${survY}년 넘게 가장 오래 영업한 업종은 ${CN[rows[0][0]]}(${Math.round(rows[0][1]*100)}%)이고, 가장 빨리 바뀐 업종은 ${CN[rows[rows.length-1][0]]}(${Math.round(rows[rows.length-1][1]*100)}%)예요.</p>`;
+ <p class="one">${survY}년 넘게 가장 오래 영업한 업종은 ${CN[rows[0][0]]}(${Math.round(rows[0][1]*100)}%)이고, 가장 빨리 바뀐 업종은 ${CN[rows[rows.length-1][0]]}(${Math.round(rows[rows.length-1][1]*100)}%)예요.</p>`+aggloHTML();
  $('sy').onclick=e=>{const b=e.target.closest('button');if(b){survY=+b.dataset.y;renderSurv(box)}}}
 
 /* ===== 오래가는 이유 (생존 분석·표준화 비율·린디 효과) ===== */
@@ -885,6 +886,42 @@ function longWhy(sp){
  ${old?`<p class="small" style="margin:6px 0 0">2000년 전에 문 연 가게예요. 그 전에 문 닫은 가게는 공공 자료에 거의 남아 있지 않아서, 2000년 이후 문 연 가게들과 비교했어요.</p>`:''}
  ${prevAvg!=null?`<p class="small" style="margin:6px 0 0">이 자리에 먼저 있던 가게 ${prev.length}곳은 평균 ${dur(prevAvg)} 머물렀어요.</p>`:''}
  <p class="tip">오래됐다고 꼭 맛집은 아니에요. 자기 건물이라 임대료가 없거나, 매일 오는 단골이 있거나, 남들이 안 여는 시간에 열어도 오래갈 수 있어요.</p></div>`}
+
+/* ===== 다음에 들어올 가게 (마르코프 연쇄) =====
+   같은 자리에서 한 가게가 나간 뒤 바로 들어온 가게의 업종을 세어, 업종마다 "다음 업종" 확률을 냅니다.
+   문 닫은 기록이 온전한 2000년 이후 바뀐 경우만 씁니다. */
+let MK=null;
+function markov(){if(MK)return MK;MK={};S.forEach(sp=>{if(sp.ev)return;for(let i=1;i<sp.ten.length;i++){const a=sp.ten[i-1],b=sp.ten[i];if(a.e==null||a.e<KM0)continue;const m=MK[a.c]||(MK[a.c]={n:0,to:{}});m.n++;m.to[b.c]=(m.to[b.c]||0)+1}});return MK}
+function nextWhy(sp){
+ if(sp.ev||!sp.ten.length)return'';const last=sp.ten[sp.ten.length-1],c=last.c,m=markov()[c];
+ if(!m||m.n<15)return'';
+ const rows=Object.entries(m.to).map(([k,v])=>[+k,v/m.n]).sort((x,y)=>y[1]-x[1]).slice(0,4),same=(m.to[c]||0)/m.n;
+ const open=sp.st.open,cn=CN[c];
+ return`<div class="why"><p class="secT" style="margin-top:14px">${open?'이 가게가 나가면 다음엔':'이 자리에 다음으로 올 가게'}</p>
+ ${rows.map(([k,v],i)=>`<div class="mrow" style="grid-template-columns:5em minmax(0,1fr) 3.2em"><span>${CS[k]}</span><div class="meter"><i style="width:${(v*100).toFixed(1)}%;background:${CC[k]};animation-delay:${i*.06}s"></i></div><b class="r num" style="font-size:.8rem">${Math.round(v*100)}%</b></div>`).join('')}
+ <p class="one">${RG}에서 ${cn}${josa(cn,'이','가')} 나간 자리 ${m.n.toLocaleString()}곳 중 ${Math.round(rows[0][1]*100)}%에 ${CN[rows[0][0]]}${josa(CN[rows[0][0]],'이','가')} 들어왔어요.${rows[0][0]===c?'':` 같은 ${cn}${josa(cn,'은','는')} ${Math.round(same*100)}%였어요.`}</p>
+ <p class="small tip" style="margin:6px 0 0">같은 자리에서 가게가 바뀐 기록을 세어 확률을 냈어요(마르코프 연쇄). 2000년 이후 바뀐 경우만 썼어요.</p></div>`}
+
+/* ===== 몰려 있을 때와 혼자일 때 (집적 효과·경쟁) =====
+   문을 연 그때 반경 100m 안에 같은 업종이 몇 곳 영업 중이었는지로 나눠 3년 생존율을 비교합니다.
+   관계를 보여 줄 뿐, 몰려서 오래간다는 원인까지 증명하지는 않아요. */
+let AG=null;
+function agglo(){if(AG)return AG;const G={},cell=100,key=(x,y)=>Math.floor(x/cell)+','+Math.floor(y/cell),L=[];
+ S.forEach(sp=>{if(sp.ev)return;sp.ten.forEach(t=>{const o={x:sp.x,y:sp.y,t,sp};L.push(o);const k=key(sp.x,sp.y);(G[k]||(G[k]=[])).push(o)})});
+ const grp={};
+ L.forEach(o=>{const t=o.t;if(t.s<KM0)return;const cx=Math.floor(o.x/cell),cy=Math.floor(o.y/cell);let n=0;
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const B=G[(cx+dx)+','+(cy+dy)];if(!B)continue;for(const q of B){if(q.sp===o.sp||q.t.c!==t.c)continue;if(q.t.s<=t.s&&(q.t.e??1e9)>t.s&&Math.hypot(q.x-o.x,q.y-o.y)<=100)n++}}
+  const g=grp[t.c]||(grp[t.c]={lo:[],hi:[]}),it={d:(t.e??NOW)-t.s,dead:t.e!=null};if(n===0)g.lo.push(it);else if(n>=3)g.hi.push(it)});
+ AG=[];for(const c in grp){const g=grp[c];if(CN[c]==='기타'||g.lo.length<15||g.hi.length<15)continue;AG.push([+c,at(km(g.lo),3),at(km(g.hi),3),g.lo.length,g.hi.length])}
+ AG.sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]));return AG}
+function aggloHTML(){const A0=agglo();if(A0.length<2)return'';const A=A0.length>8?A0.slice(0,4).concat(A0.slice(-4)):A0;
+ const top=A0[0],bot=A0[A0.length-1];
+ return`<p class="secT" style="margin-top:18px">몰려 있을 때와 혼자일 때</p>
+ <p class="small" style="margin:0 0 6px">문 열 때 반경 100m 안에 같은 업종이 3곳 이상 있었는지, 하나도 없었는지로 나눠 3년 넘게 영업한 비율을 비교했어요.</p>
+ <div class="mrow" style="grid-template-columns:4.6em minmax(0,1fr) minmax(0,1fr);font-size:.72rem;color:var(--sub);margin:4px 0"><span></span><span>혼자일 때</span><span>몰려 있을 때</span></div>
+ ${A.map(([c,lo,hi],i)=>`<div class="mrow" style="grid-template-columns:4.6em minmax(0,1fr) minmax(0,1fr)"><span>${CS[c]}</span><div class="meter" style="position:relative"><i style="width:${(lo*100).toFixed(1)}%;background:#9fb6d6;animation-delay:${i*.04}s"></i></div><div class="meter"><i style="width:${(hi*100).toFixed(1)}%;background:${hi-lo>=.05?'var(--blue)':hi-lo<=-.05?'var(--red)':'#8fb8f0'};animation-delay:${i*.04}s"></i></div></div>`).join('')}
+ <p class="small" style="margin:6px 0 0">차이가 가장 큰 업종 ${A.length}개만 보여 드려요.</p><p class="one">${CS[top[0]]}${josa(CS[top[0]],'은','는')} 몰려 있을 때 더 오래가고(${Math.round(top[1]*100)}% → ${Math.round(top[2]*100)}%), ${CS[bot[0]]}${josa(CS[bot[0]],'은','는')} 혼자일 때 더 오래가요(${Math.round(bot[2]*100)}% → ${Math.round(bot[1]*100)}%).</p>
+ <p class="small tip" style="margin:6px 0 0">같은 업종이 모이면 손님이 함께 늘기도 하고(집적 효과), 서로 손님을 나눠 갖기도 해요(경쟁). 관계를 보여 드릴 뿐, 몰려서 오래간다고 증명하는 건 아니에요.</p>`}
 
 /* ===== 소식 ===== */
 let newsF='all';
