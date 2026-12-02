@@ -377,6 +377,23 @@ body.areaon #edge{opacity:0;pointer-events:none}
  #areaCard{left:390px!important;right:auto!important;width:340px;bottom:auto!important;top:70px}#app.lpc #areaCard{left:40px!important}
 }
 </style>
+<style>
+/* ===== 2026-12 새 웹 기능 (덧붙임만, 기존 규칙은 그대로) =====
+   지원하지 않는 폰은 이 부분을 무시하고 예전 화면 그대로 보여요. */
+@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
+  @keyframes nw-rise{from{opacity:.2}to{opacity:1}}
+  .card{animation:nw-rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 35%}
+}}
+.nw-fit{text-fit:shrink 80%}
+</style>
+<script>
+/* 2026-12 넘치는 글자 줄이기: 원래 칸 높이를 먼저 잡아 두고 켜서, 칸 크기는 그대로 둡니다. */
+(function(){try{if(!(window.CSS&&CSS.supports('text-fit','shrink 80%')))return;
+var S='.row2 .tt b,.vcard b,.qgrid button,.found small',r=0;
+function lock(){r=0;var l=document.querySelectorAll(S);for(var i=0;i<l.length;i++){var e=l[i];if(e.classList.contains('nw-fit'))continue;var h=e.getBoundingClientRect().height;if(!h)continue;e.style.minHeight=h+'px';e.classList.add('nw-fit')}}
+new MutationObserver(function(){if(!r)r=requestAnimationFrame(lock)}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lock);else lock();}catch(x){}})();
+</script>
 </head>
 <body>
 <div id="intro"><div><div class="lg"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qA1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#0d5fe8"/></linearGradient><linearGradient id="qB1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef5ff"/></linearGradient><linearGradient id="qC1" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1068f0"/><stop offset="1" stop-color="#062f94"/></linearGradient><linearGradient id="qD1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#2a8cff"/></linearGradient></defs><rect x="4" y="4" width="112" height="112" rx="30" fill="url(#qA1)"/><rect x="4" y="4" width="112" height="56" rx="30" fill="#fff" opacity=".12"/><rect x="15" y="17" width="90" height="90" rx="22" fill="#0a3fb0" opacity=".35"/><rect x="15" y="14" width="90" height="90" rx="22" fill="url(#qB1)"/><g transform="translate(60 59) scale(.78) translate(-60 -59)"><path d="M97 21L46 31L64 47Z" fill="url(#qD1)"/><path d="M97 21L64 47L86 76Z" fill="url(#qC1)"/><path d="M64 47C53 67 39 82 18 92C46 96 71 85 81 63Z" fill="url(#qC1)"/><path d="M64 47C55 63 44 75 30 84C47 82 60 74 70 58Z" fill="url(#qD1)" opacity=".55"/></g></svg></div><h1>터록</h1><p>이 자리, 몇 번 바뀌었을까</p></div></div>
