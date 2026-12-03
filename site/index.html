@@ -229,6 +229,7 @@ header{position:fixed;left:0;right:0;top:0;z-index:20;height:calc(54px + env(saf
 #lp,#rp{display:none}
 #mid{position:absolute;inset:0}
 #mid .map{position:absolute;inset:0;height:auto;border:0;border-radius:0}
+.aHd{display:none}
 .mtop{position:absolute;left:10px;right:10px;top:10px;z-index:3;display:grid;gap:8px;pointer-events:none}
 .mtop>*{pointer-events:auto}
 .mtop{gap:5px}.mtop .live.card2{padding:5px 10px;gap:7px;background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:10px;box-shadow:0 2px 8px rgba(11,31,77,.08)}.mtop .live .tx{height:18px}.mtop .live .tx span{font-size:.76rem;line-height:18px}.mtop .live .dot{width:6px;height:6px}.mtop .live small{font-size:.66rem}
@@ -343,22 +344,22 @@ body.areaon #edge{opacity:0;pointer-events:none}
  #mid{position:absolute;left:0;top:0;bottom:0;right:78px}
  #mid .map{position:absolute;inset:0}
  #lp,#rp{display:flex;flex-direction:column;background:var(--card);min-height:0}
- #lp{position:absolute;left:14px;top:14px;bottom:14px;width:360px;z-index:8;border-radius:16px;border:1px solid var(--line);box-shadow:0 10px 34px rgba(11,31,77,.16);overflow:hidden;transition:transform .3s cubic-bezier(.2,.9,.3,1)}
- #app.lpc #lp{transform:translateX(calc(-100% - 24px))}
- #lpTog{display:grid!important;position:absolute;left:374px;top:30px;z-index:8;width:22px;height:54px;border-radius:0 10px 10px 0;background:var(--card);border:1px solid var(--line);border-left:0;place-items:center;color:var(--sub);box-shadow:4px 4px 12px rgba(11,31,77,.08);transition:left .3s cubic-bezier(.2,.9,.3,1)}
+ #lp{position:absolute;left:0;top:0;bottom:0;width:360px;z-index:8;border-radius:0;border:0;border-right:1px solid var(--line);box-shadow:6px 0 22px rgba(11,31,77,.08);overflow:hidden;transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+ #app.lpc #lp{transform:translateX(-100%);box-shadow:none}
+ #lpTog{display:grid!important;position:absolute;left:360px;top:30px;z-index:8;width:22px;height:54px;border-radius:0 10px 10px 0;background:var(--card);border:1px solid var(--line);border-left:0;place-items:center;color:var(--sub);box-shadow:4px 4px 12px rgba(11,31,77,.08);transition:left .3s cubic-bezier(.2,.9,.3,1)}
  #app.lpc #lpTog{left:0}#app.lpc #lpTog svg{transform:rotate(180deg)}
  #lpTog svg{width:14px;height:14px}
- #rp{position:absolute;right:92px;top:14px;bottom:14px;width:420px;z-index:8;border-radius:16px;border:1px solid var(--line);box-shadow:0 10px 34px rgba(11,31,77,.16);overflow:hidden;display:none!important}
+ #rp{position:absolute;right:78px;top:0;bottom:0;width:420px;z-index:8;border-radius:0;border:0;border-left:1px solid var(--line);box-shadow:-6px 0 22px rgba(11,31,77,.08);overflow:hidden;display:none!important}
  #app.rpon #rp{display:flex!important}
  #rail{display:flex!important;position:absolute;right:0;top:0;bottom:0;width:78px;background:var(--card);border-left:1px solid var(--line);flex-direction:column;padding:6px 0;z-index:9}
  #rail button{display:grid;justify-items:center;gap:4px;padding:11px 0 10px;font-size:.72rem;font-weight:700;color:var(--sub);position:relative;white-space:nowrap}
  #rail button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:square;stroke-linejoin:miter}
  #rail button.on{color:var(--blue)}#rail button.on::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--blue)}
  #rail button:hover{background:var(--bg)}#rail .sp{flex:1}
- #mid .yb{bottom:auto;top:14px;left:390px;transition:left .3s}#app.lpc #mid .yb{left:40px}
- #mid .fitb{bottom:auto;top:14px;right:14px}#app.rpon #mid .fitb{right:448px}
- #drawer{position:absolute;left:390px;right:16px;bottom:16px;margin:0 auto;max-width:760px;height:auto;transform:none!important;border-radius:16px;box-shadow:0 10px 30px rgba(11,31,77,.16);border:1px solid var(--line);transition:left .3s,right .3s}
- #app.lpc #drawer{left:40px}#app.rpon #drawer{right:448px}
+ #mid .yb{bottom:auto;top:14px;left:376px;transition:left .3s}#app.lpc #mid .yb{left:40px}
+ #mid .fitb{bottom:auto;top:14px;right:14px}#app.rpon #mid .fitb{right:436px}
+ #drawer{position:absolute;left:376px;right:16px;bottom:16px;margin:0 auto;max-width:760px;height:auto;transform:none!important;border-radius:16px;box-shadow:0 10px 30px rgba(11,31,77,.16);border:1px solid var(--line);transition:left .3s,right .3s}
+ #app.lpc #drawer{left:40px}#app.rpon #drawer{right:436px}
  #app.rpon:not(.lpc) #drawer .ctl{grid-template-columns:minmax(0,1fr)}#app.rpon:not(.lpc) #drawer .ctl .cats{grid-template-columns:repeat(4,minmax(0,1fr))}#app.rpon:not(.lpc) #drawer .ctl .cats button:nth-child(6n){border-right:1px solid var(--line)}#app.rpon:not(.lpc) #drawer .ctl .cats button:nth-child(4n){border-right:0}
  #drawer .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 16px;align-items:center;padding:10px 16px}
  #drawer .ctl .cats{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -374,7 +375,15 @@ body.areaon #edge{opacity:0;pointer-events:none}
  .rvbox{height:260px}
  .sheet{display:none}.dim{display:none}
  .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
- #areaCard{left:390px!important;right:auto!important;width:340px;bottom:auto!important;top:70px}#app.lpc #areaCard{left:40px!important}
+ .aHd{display:none;position:absolute;z-index:6;transform:translate(-50%,-50%);touch-action:none;user-select:none}
+ #mid.areaon .aHd{display:block}
+ #aHe{cursor:ew-resize;display:none;align-items:center;gap:6px}#mid.areaon #aHe{display:flex}
+ #aHe i{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #1673ff;box-shadow:0 2px 8px rgba(22,115,255,.45);flex:none}
+ #aHe b{position:absolute;left:24px;top:50%;transform:translateY(-50%);background:#1673ff;color:#fff;font-size:.76rem;font-weight:800;padding:3px 8px;border-radius:7px;white-space:nowrap;box-shadow:0 2px 8px rgba(22,115,255,.3)}
+ #aHc{width:30px;height:30px;border-radius:50%;background:rgba(22,115,255,.16);border:2px solid #1673ff;cursor:move;display:none;place-items:center}#mid.areaon #aHc{display:grid}
+ #aHc i{width:8px;height:8px;border-radius:50%;background:#1673ff}
+ .aHd.dg{transition:none}
+ #areaCard{left:376px!important;right:auto!important;width:340px;bottom:auto!important;top:70px}#app.lpc #areaCard{left:40px!important}
 }
 </style>
 <style>
@@ -409,7 +418,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <div id="lpBody"></div>
  </aside>
  <section id="mid">
-  <div class="map" id="map"><canvas id="cv"></canvas>
+  <div class="map" id="map"><canvas id="cv"></canvas><div class="aHd" id="aHc" title="끌어서 옮기기"><i></i></div><div class="aHd" id="aHe" title="끌어서 크기 바꾸기"><i></i><b id="aHl"></b></div>
    <div class="mtop mob">
     <button class="live card2" data-live><span class="dot"></span><span class="tx tick"><span>동네 소식을 불러오고 있어요</span></span><small class="upd"></small></button>
     <div class="chip3"><button data-go="n"><small><b class="sn">▲</b> 새 허가</small><strong class="sn num" data-s="N">-</strong></button><button data-go="x"><small><b class="sx">✕</b> 문 닫음</small><strong class="sx num" data-s="X">-</strong></button><button data-go="o"><small>● 영업 중</small><strong class="num" data-s="O">-</strong></button></div>
@@ -1061,8 +1070,13 @@ function openBld(b){hot=-1;const L=b.sp.slice().sort((a,c)=>c.st.changes-a.st.ch
  <p class="secT">자리별 기록</p><div class="rows2">${L.map(sp=>rowHTML(sp,`${esc(sp.fl||'층 정보 없음')} · ${sp.st.changes}번 바뀜`,sp.st.open?`<span class="pill n">${dur(NOW-sp.st.cur.s)}째</span>`:'<span class="pill v">빈 자리</span>')).join('')}</div>`;goRows(box);hoverRows(box)})}
 
 /* ===== 집중보기 ===== */
-const AREA={on:false,r:200,t:null,res:null};
-function areaCenter(){const peek=isPC()?0:parseFloat(getComputedStyle(root).getPropertyValue('--peek')||148),ac=$('areaCard'),ch=!isPC()&&ac&&!ac.hidden?ac.offsetHeight+10:0;const cx=W/2,cy=isPC()?H/2:(84+(H-peek-ch))/2;
+const AREA={on:false,r:200,t:null,res:null,fx:null};
+function s2m(x,y){if(KMODE){const pr=KMAP.getProjection(),c=pr.coordsFromContainerPoint(new kakao.maps.Point(x,y));return{mx:(c.getLng()-G0.lng0)*G0.kx,my:-(c.getLat()-G0.lat0)*G0.ky}}return{mx:(x-OX)/K,my:(y-OY)/K}}
+function m2s(mx,my){if(KMODE){const pr=KMAP.getProjection(),ll=new kakao.maps.LatLng(G0.lat0-my/G0.ky,G0.lng0+mx/G0.kx),p=pr.containerPointFromCoords(ll),p2=pr.containerPointFromCoords(new kakao.maps.LatLng(ll.getLat()+100/110540,ll.getLng()));return{x:p.x,y:p.y,pxm:Math.abs(p2.y-p.y)/100}}return{x:mx*K+OX,y:my*K+OY,pxm:K}}
+function visC(){const lp=$('app').classList.contains('lpc')?0:360,rp=$('app').classList.contains('rpon')?420:0;return{x:(lp+W-rp)/2,y:H/2}}
+function areaHere(){const v=visC();AREA.fx=s2m(v.x,v.y);AREA.sig='';dirty=true;updArea()}
+const rTxt=r=>r<1000?r+'m':(r/1000).toFixed(r%1000?1:0)+'km';
+function areaCenter(){if(isPC()&&AREA.fx){const p=m2s(AREA.fx.mx,AREA.fx.my);return{cx:p.x,cy:p.y,mx:AREA.fx.mx,my:AREA.fx.my,pxm:p.pxm}}const peek=isPC()?0:parseFloat(getComputedStyle(root).getPropertyValue('--peek')||148),ac=$('areaCard'),ch=!isPC()&&ac&&!ac.hidden?ac.offsetHeight+10:0;const cx=W/2,cy=isPC()?H/2:(84+(H-peek-ch))/2;
  let mx,my,pxm;if(KMODE){const pr=KMAP.getProjection(),c=pr.coordsFromContainerPoint(new kakao.maps.Point(cx,cy)),c2=pr.containerPointFromCoords(new kakao.maps.LatLng(c.getLat()+100/110540,c.getLng()));mx=(c.getLng()-G0.lng0)*G0.kx;my=-(c.getLat()-G0.lat0)*G0.ky;pxm=Math.abs(c2.y-cy)/100}
  else{mx=(cx-OX)/K;my=(cy-OY)/K;pxm=K}return{cx,cy,mx,my,pxm}}
 let GUB={};function guBase(){const cr=(IDX&&regionAt(...(()=>{const c=areaCenter();return[G0.lat0-c.my/G0.ky,G0.lng0+c.mx/G0.kx]})()))||null,code=cr?cr.code:'one';if(GUB[code])return GUB[code];const Y1=NOW-1;let o=0,nb=0,nx=0;S.forEach(sp=>{if(sp.ev||(cr&&sp.rg!==code))return;if(sp.st.open)o++;sp.ten.forEach(t=>{if(t.s>Y1)nb++;if(t.e!=null&&t.e>Y1)nx++})});return GUB[code]={o,nb:nb/o*100,nx:nx/o*100}}
@@ -1079,19 +1093,24 @@ function areaHTML(R,full){const mx=R.top.length?R.top[0][1]:1;
  if(!full)return sum;
  return sum+cmpT+`<p class="secT">많은 업종</p>${R.top.map(([c,v])=>`<div class="mrow"><span>${CS[c]}</span><div class="meter"><i style="width:${v/mx*100}%;background:${CC[c]}"></i></div><b class="r num">${v}</b></div>`).join('')||'<p class="small">영업 중인 가게가 없어요.</p>'}
  <p class="secT">자주 바뀐 자리</p><div class="rows2">${R.hotS.map(sp=>rowHTML(sp,`${esc(shortAddr(sp))} · ${sp.st.changes}번 바뀜`,'')).join('')}</div>
- <p class="one">반경 ${R.r<1000?R.r+'m':R.r/1000+'km'} 안 가게는 평균 ${R.avg?dur(R.avg):'-'} 영업했어요.<br>${R.px>=G.nx*1.3?`문 닫는 속도가 ${RG} 평균보다 빨라요.`:R.px<=G.nx*.77?`문 닫는 속도가 ${RG} 평균보다 느려요.`:`문 닫는 속도는 ${RG} 평균과 비슷해요.`}</p>`}
+ <p class="one">반경 ${rTxt(R.r)} 안 가게는 평균 ${R.avg?dur(R.avg):'-'} 영업했어요.<br>${R.px>=G.nx*1.3?`문 닫는 속도가 ${RG} 평균보다 빨라요.`:R.px<=G.nx*.77?`문 닫는 속도가 ${RG} 평균보다 느려요.`:`문 닫는 속도는 ${RG} 평균과 비슷해요.`}</p>`}
 const radHTML=()=>`<div class="bar2" id="arR">${[100,200,300,500,1000,2000].map(r=>`<button data-r="${r}" class="${r===AREA.r?'on':''}">${r<1000?r+'m':r/1000+'km'}</button>`).join('')}</div>`;
 function bindRad(box,f){box.querySelector('#arR').onclick=e=>{const b=e.target.closest('button');if(!b)return;AREA.r=+b.dataset.r;box.querySelectorAll('#arR button').forEach(x=>x.classList.toggle('on',x===b));dirty=true;f&&f()}}
 function renderArea(box){if(!AREA.on){AREA.on=true;$('mid').classList.add('areaon');dirty=true}const R=AREA.res=calcArea();
- box.innerHTML=`<h3>집중보기</h3><p class="sub" style="margin:0 0 8px">지도를 움직이면 가운데 원 안을 바로 다시 세요.</p>${radHTML()}<div id="arBody" style="margin-top:10px">${areaHTML(R,true)}</div><button class="go s" id="arOff">집중보기 끄기</button>`;
- bindRad(box,()=>updArea());goRows(box);hoverRows(box);box.querySelector('#arOff').onclick=()=>areaOff()}
-function areaOn(){showDots();AREA.on=true;$('mid').classList.add('areaon');if(!isPC())document.body.classList.add('areaon');dirty=true;if(isPC()){renderLeft('area');return}
+ box.innerHTML=`<h3>집중보기</h3><p class="sub" style="margin:0 0 8px">원 가운데를 끌면 옮겨지고, 오른쪽 손잡이를 끌면 크기가 바뀌어요.</p>${radHTML()}<button class="x" id="arHere" style="width:100%;margin-top:8px;padding:9px">지금 보이는 지도 가운데로 원 옮기기</button><div id="arBody" style="margin-top:10px">${areaHTML(R,true)}</div><button class="go s" id="arOff">집중보기 끄기</button>`;
+ bindRad(box,()=>updArea());goRows(box);hoverRows(box);box.querySelector('#arOff').onclick=()=>areaOff();box.querySelector('#arHere').onclick=areaHere}
+function areaOn(){showDots();AREA.on=true;$('mid').classList.add('areaon');if(!isPC())document.body.classList.add('areaon');dirty=true;if(isPC()){if(!AREA.fx){const v=visC();AREA.fx=s2m(v.x,v.y)}renderLeft('area');return}
  const c=$('areaCard');c.hidden=false;c.innerHTML=`<div class="ach"><b>집중보기</b><span id="acR"></span><button class="x" id="acX">끄기</button></div>${radHTML()}<div id="acB" style="margin-top:8px"></div><button class="go s" id="acM" style="margin-top:8px;padding:10px">자세히 보기</button>`;
  bindRad(c,()=>updArea());$('acX').onclick=()=>areaOff();$('acM').onclick=()=>openSheet(b=>{b.innerHTML=head('반경 '+(AREA.r<1000?AREA.r+'m':AREA.r/1000+'km')+' 자세히')+areaHTML(calcArea(),true);goRows(b)});updArea()}
 function areaOff(){AREA.on=false;AREA.sig='';$('mid').classList.remove('areaon');document.body.classList.remove('areaon');$('areaCard').hidden=true;dirty=true;if(isPC()&&leftV==='area')renderLeft('news')}
 function updArea(){if(!AREA.on)return;const c0=areaCenter(),sig=Math.round(c0.mx/5)+','+Math.round(c0.my/5)+','+AREA.r;if(sig===AREA.sig)return;AREA.sig=sig;clearTimeout(AREA.t);AREA.t=setTimeout(()=>{const R=AREA.res=calcArea();if(isPC()){const b=$('arBody');if(b&&leftV==='area'){b.classList.add('noanim');b.innerHTML=areaHTML(R,true);goRows(b);hoverRows(b)}}else{const b=$('acB');if(b)b.innerHTML=areaHTML(R,false)}},180)}
 function drawArea(){if(!AREA.on)return;const c=areaCenter(),rp=AREA.r*c.pxm;ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.moveTo(c.cx+rp,c.cy);ctx.arc(c.cx,c.cy,rp,0,Math.PI*2,true);ctx.fillStyle=dark()?'rgba(0,0,0,.45)':'rgba(20,30,50,.32)';ctx.fill('evenodd');ctx.beginPath();ctx.arc(c.cx,c.cy,rp,0,7);ctx.setLineDash([7,5]);ctx.lineWidth=2;ctx.strokeStyle='#1673ff';ctx.stroke();ctx.setLineDash([]);
- ctx.beginPath();ctx.arc(c.cx,c.cy,4,0,7);ctx.fillStyle='#1673ff';ctx.fill();ctx.font='800 12px Pretendard,"Noto Sans KR",sans-serif';ctx.textAlign='center';const t='반경 '+(AREA.r<1000?AREA.r+'m':AREA.r/1000+'km'),tw=ctx.measureText(t).width+14;ctx.fillStyle='#1673ff';ctx.beginPath();ctx.roundRect(c.cx-tw/2,c.cy-rp-24,tw,20,10);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,c.cx,c.cy-rp-10);ctx.restore()}
+ ctx.beginPath();ctx.arc(c.cx,c.cy,4,0,7);ctx.fillStyle='#1673ff';ctx.fill();ctx.font='800 12px Pretendard,"Noto Sans KR",sans-serif';ctx.textAlign='center';const t='반경 '+rTxt(AREA.r),tw=ctx.measureText(t).width+14;ctx.fillStyle='#1673ff';ctx.beginPath();ctx.roundRect(c.cx-tw/2,c.cy-rp-24,tw,20,10);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,c.cx,c.cy-rp-10);ctx.restore();if(isPC()){const hc=$('aHc'),he=$('aHe');hc.style.left=c.cx+'px';hc.style.top=c.cy+'px';he.style.left=(c.cx+rp)+'px';he.style.top=c.cy+'px';$('aHl').textContent=rTxt(AREA.r)}}
+(function(){let md=null;const mr=()=>mapEl.getBoundingClientRect();
+ const st=(e,k)=>{e.preventDefault();e.stopPropagation();md=k;e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.classList.add('dg')};
+ const mv=e=>{if(!md||!AREA.on)return;const r=mr(),x=e.clientX-r.left,y=e.clientY-r.top;if(md==='c'){AREA.fx=s2m(x,y)}else{const c=areaCenter(),m=Math.hypot(x-c.cx,y-c.cy)/c.pxm;AREA.r=Math.max(50,Math.min(3000,Math.round(m/10)*10));document.querySelectorAll('#arR button').forEach(b=>b.classList.toggle('on',+b.dataset.r===AREA.r))}dirty=true;updArea()};
+ const en=e=>{if(!md)return;md=null;e.currentTarget.classList.remove('dg');AREA.sig='';updArea()};
+ [['aHc','c'],['aHe','e']].forEach(([id,k])=>{const el=$(id);el.addEventListener('pointerdown',e=>st(e,k));el.addEventListener('pointermove',mv);el.addEventListener('pointerup',en);el.addEventListener('pointercancel',en)})})();
 
 /* ===== 창업 전 점검 ===== */
 let ckC=0,ckSpot=null;
