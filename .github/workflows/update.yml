@@ -48,6 +48,7 @@ jobs:
           key: teorok-cache-${{ github.run_id }}
 
       - name: 지금 사이트 화면 그대로 가져오기 (대표님이 직접 올린 화면을 지키려고)
+        if: github.event_name != 'push'
         run: |
           if curl -fsSL "https://teorok.azi-vision.com/index.html?v=$GITHUB_RUN_ID" -o site/index.html.new && grep -q "data/index.json" site/index.html.new; then
             mv site/index.html.new site/index.html
