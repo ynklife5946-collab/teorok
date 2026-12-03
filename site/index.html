@@ -229,6 +229,7 @@ header{position:fixed;left:0;right:0;top:0;z-index:20;height:calc(54px + env(saf
 #lp,#rp{display:none}
 #mid{position:absolute;inset:0}
 #mid .map{position:absolute;inset:0;height:auto;border:0;border-radius:0}
+.aHd{display:none}
 .mtop{position:absolute;left:10px;right:10px;top:10px;z-index:3;display:grid;gap:8px;pointer-events:none}
 .mtop>*{pointer-events:auto}
 .mtop{gap:5px}.mtop .live.card2{padding:5px 10px;gap:7px;background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:10px;box-shadow:0 2px 8px rgba(11,31,77,.08)}.mtop .live .tx{height:18px}.mtop .live .tx span{font-size:.76rem;line-height:18px}.mtop .live .dot{width:6px;height:6px}.mtop .live small{font-size:.66rem}
@@ -343,22 +344,22 @@ body.areaon #edge{opacity:0;pointer-events:none}
  #mid{position:absolute;left:0;top:0;bottom:0;right:78px}
  #mid .map{position:absolute;inset:0}
  #lp,#rp{display:flex;flex-direction:column;background:var(--card);min-height:0}
- #lp{position:absolute;left:14px;top:14px;bottom:14px;width:360px;z-index:8;border-radius:16px;border:1px solid var(--line);box-shadow:0 10px 34px rgba(11,31,77,.16);overflow:hidden;transition:transform .3s cubic-bezier(.2,.9,.3,1)}
- #app.lpc #lp{transform:translateX(calc(-100% - 24px))}
- #lpTog{display:grid!important;position:absolute;left:374px;top:30px;z-index:8;width:22px;height:54px;border-radius:0 10px 10px 0;background:var(--card);border:1px solid var(--line);border-left:0;place-items:center;color:var(--sub);box-shadow:4px 4px 12px rgba(11,31,77,.08);transition:left .3s cubic-bezier(.2,.9,.3,1)}
+ #lp{position:absolute;left:0;top:0;bottom:0;width:360px;z-index:8;border-radius:0;border:0;border-right:1px solid var(--line);box-shadow:6px 0 22px rgba(11,31,77,.08);overflow:hidden;transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+ #app.lpc #lp{transform:translateX(-100%);box-shadow:none}
+ #lpTog{display:grid!important;position:absolute;left:360px;top:30px;z-index:8;width:22px;height:54px;border-radius:0 10px 10px 0;background:var(--card);border:1px solid var(--line);border-left:0;place-items:center;color:var(--sub);box-shadow:4px 4px 12px rgba(11,31,77,.08);transition:left .3s cubic-bezier(.2,.9,.3,1)}
  #app.lpc #lpTog{left:0}#app.lpc #lpTog svg{transform:rotate(180deg)}
  #lpTog svg{width:14px;height:14px}
- #rp{position:absolute;right:92px;top:14px;bottom:14px;width:420px;z-index:8;border-radius:16px;border:1px solid var(--line);box-shadow:0 10px 34px rgba(11,31,77,.16);overflow:hidden;display:none!important}
+ #rp{position:absolute;right:78px;top:0;bottom:0;width:420px;z-index:8;border-radius:0;border:0;border-left:1px solid var(--line);box-shadow:-6px 0 22px rgba(11,31,77,.08);overflow:hidden;display:none!important}
  #app.rpon #rp{display:flex!important}
  #rail{display:flex!important;position:absolute;right:0;top:0;bottom:0;width:78px;background:var(--card);border-left:1px solid var(--line);flex-direction:column;padding:6px 0;z-index:9}
  #rail button{display:grid;justify-items:center;gap:4px;padding:11px 0 10px;font-size:.72rem;font-weight:700;color:var(--sub);position:relative;white-space:nowrap}
  #rail button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:square;stroke-linejoin:miter}
  #rail button.on{color:var(--blue)}#rail button.on::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--blue)}
  #rail button:hover{background:var(--bg)}#rail .sp{flex:1}
- #mid .yb{bottom:auto;top:14px;left:390px;transition:left .3s}#app.lpc #mid .yb{left:40px}
- #mid .fitb{bottom:auto;top:14px;right:14px}#app.rpon #mid .fitb{right:448px}
- #drawer{position:absolute;left:390px;right:16px;bottom:16px;margin:0 auto;max-width:760px;height:auto;transform:none!important;border-radius:16px;box-shadow:0 10px 30px rgba(11,31,77,.16);border:1px solid var(--line);transition:left .3s,right .3s}
- #app.lpc #drawer{left:40px}#app.rpon #drawer{right:448px}
+ #mid .yb{bottom:auto;top:14px;left:376px;transition:left .3s}#app.lpc #mid .yb{left:40px}
+ #mid .fitb{bottom:auto;top:14px;right:14px}#app.rpon #mid .fitb{right:436px}
+ #drawer{position:absolute;left:376px;right:16px;bottom:16px;margin:0 auto;max-width:760px;height:auto;transform:none!important;border-radius:16px;box-shadow:0 10px 30px rgba(11,31,77,.16);border:1px solid var(--line);transition:left .3s,right .3s}
+ #app.lpc #drawer{left:40px}#app.rpon #drawer{right:436px}
  #app.rpon:not(.lpc) #drawer .ctl{grid-template-columns:minmax(0,1fr)}#app.rpon:not(.lpc) #drawer .ctl .cats{grid-template-columns:repeat(4,minmax(0,1fr))}#app.rpon:not(.lpc) #drawer .ctl .cats button:nth-child(6n){border-right:1px solid var(--line)}#app.rpon:not(.lpc) #drawer .ctl .cats button:nth-child(4n){border-right:0}
  #drawer .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 16px;align-items:center;padding:10px 16px}
  #drawer .ctl .cats{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -374,9 +375,34 @@ body.areaon #edge{opacity:0;pointer-events:none}
  .rvbox{height:260px}
  .sheet{display:none}.dim{display:none}
  .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
- #areaCard{left:390px!important;right:auto!important;width:340px;bottom:auto!important;top:70px}#app.lpc #areaCard{left:40px!important}
+ .aHd{display:none;position:absolute;z-index:6;transform:translate(-50%,-50%);touch-action:none;user-select:none}
+ #mid.areaon .aHd{display:block}
+ #aHe{cursor:ew-resize;display:none;align-items:center;gap:6px}#mid.areaon #aHe{display:flex}
+ #aHe i{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #1673ff;box-shadow:0 2px 8px rgba(22,115,255,.45);flex:none}
+ #aHe b{position:absolute;left:24px;top:50%;transform:translateY(-50%);background:#1673ff;color:#fff;font-size:.76rem;font-weight:800;padding:3px 8px;border-radius:7px;white-space:nowrap;box-shadow:0 2px 8px rgba(22,115,255,.3)}
+ #aHc{width:30px;height:30px;border-radius:50%;background:rgba(22,115,255,.16);border:2px solid #1673ff;cursor:move;display:none;place-items:center}#mid.areaon #aHc{display:grid}
+ #aHc i{width:8px;height:8px;border-radius:50%;background:#1673ff}
+ .aHd.dg{transition:none}
+ #areaCard{left:376px!important;right:auto!important;width:340px;bottom:auto!important;top:70px}#app.lpc #areaCard{left:40px!important}
 }
 </style>
+<style>
+/* ===== 2026-12 새 웹 기능 (덧붙임만, 기존 규칙은 그대로) =====
+   지원하지 않는 폰은 이 부분을 무시하고 예전 화면 그대로 보여요. */
+@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
+  @keyframes nw-rise{from{opacity:.2}to{opacity:1}}
+  .card{animation:nw-rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 35%}
+}}
+.nw-fit{text-fit:shrink 80%}
+</style>
+<script>
+/* 2026-12 넘치는 글자 줄이기: 원래 칸 높이를 먼저 잡아 두고 켜서, 칸 크기는 그대로 둡니다. */
+(function(){try{if(!(window.CSS&&CSS.supports('text-fit','shrink 80%')))return;
+var S='.row2 .tt b,.vcard b,.qgrid button,.found small',r=0;
+function lock(){r=0;var l=document.querySelectorAll(S);for(var i=0;i<l.length;i++){var e=l[i];if(e.classList.contains('nw-fit'))continue;var h=e.getBoundingClientRect().height;if(!h)continue;e.style.minHeight=h+'px';e.classList.add('nw-fit')}}
+new MutationObserver(function(){if(!r)r=requestAnimationFrame(lock)}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lock);else lock();}catch(x){}})();
+</script>
 </head>
 <body>
 <div id="intro"><div><div class="lg"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qA1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#0d5fe8"/></linearGradient><linearGradient id="qB1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef5ff"/></linearGradient><linearGradient id="qC1" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1068f0"/><stop offset="1" stop-color="#062f94"/></linearGradient><linearGradient id="qD1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#2a8cff"/></linearGradient></defs><rect x="4" y="4" width="112" height="112" rx="30" fill="url(#qA1)"/><rect x="4" y="4" width="112" height="56" rx="30" fill="#fff" opacity=".12"/><rect x="15" y="17" width="90" height="90" rx="22" fill="#0a3fb0" opacity=".35"/><rect x="15" y="14" width="90" height="90" rx="22" fill="url(#qB1)"/><g transform="translate(60 59) scale(.78) translate(-60 -59)"><path d="M97 21L46 31L64 47Z" fill="url(#qD1)"/><path d="M97 21L64 47L86 76Z" fill="url(#qC1)"/><path d="M64 47C53 67 39 82 18 92C46 96 71 85 81 63Z" fill="url(#qC1)"/><path d="M64 47C55 63 44 75 30 84C47 82 60 74 70 58Z" fill="url(#qD1)" opacity=".55"/></g></svg></div><h1>터록</h1><p>이 자리, 몇 번 바뀌었을까</p></div></div>
@@ -392,7 +418,7 @@ body.areaon #edge{opacity:0;pointer-events:none}
   <div id="lpBody"></div>
  </aside>
  <section id="mid">
-  <div class="map" id="map"><canvas id="cv"></canvas>
+  <div class="map" id="map"><canvas id="cv"></canvas><div class="aHd" id="aHc" title="끌어서 옮기기"><i></i></div><div class="aHd" id="aHe" title="끌어서 크기 바꾸기"><i></i><b id="aHl"></b></div>
    <div class="mtop mob">
     <button class="live card2" data-live><span class="dot"></span><span class="tx tick"><span>동네 소식을 불러오고 있어요</span></span><small class="upd"></small></button>
     <div class="chip3"><button data-go="n"><small><b class="sn">▲</b> 새 허가</small><strong class="sn num" data-s="N">-</strong></button><button data-go="x"><small><b class="sx">✕</b> 문 닫음</small><strong class="sx num" data-s="X">-</strong></button><button data-go="o"><small>● 영업 중</small><strong class="num" data-s="O">-</strong></button></div>
@@ -479,7 +505,7 @@ function ingest(d,code){
  const add=d.spots.map((a,i)=>({id:o+i,rg:code,key:String(a[0]),lat:a[1],lng:a[2],x:(a[2]-lng0)*kx,y:-(a[1]-lat0)*ky,addr:a[3],bn:a[4],fl:a[5],ten:a[6].map(t=>({n:t[0],c:t[1],s:t[2],e:t[3]}))}));
  add.forEach(sp=>{sp.st=stats(sp);const md=sp.ten.map(t=>(t.e??NOW)-t.s).sort((a,b)=>a-b)[sp.ten.length>>1];sp.ev=/장터|행사|매대|축제/.test(sp.addr)||(sp.ten.length>=20&&md<.6)||(sp.ten.length>=8&&/이마트|홈플러스|롯데마트|백화점|코스트코|킴스|테크노마트|아울렛/.test(sp.addr));K2I[sp.key]=sp.id});
  S.push(...add);LBL.push(...d.labels.map(l=>({t:l[0],x:(l[2]-lng0)*kx,y:-(l[1]-lat0)*ky,n:l[3]})));
- if(d.upd>UPD)UPD=d.upd;LOADED[code]=true;BC=null;GUB={};buildBld();dirty=true}
+ if(d.upd>UPD)UPD=d.upd;LOADED[code]=true;BC=null;MK=null;AG=null;GUB={};buildBld();dirty=true}
 function regionAt(lat,lng){if(!IDX)return null;let best=null,bd=1e9;for(const r of IDX.regions){const b=r.bbox,inn=lat>=b[0]&&lat<=b[2]&&lng>=b[1]&&lng<=b[3],dd=Math.hypot(lat-r.c[0],lng-r.c[1]);if((inn?0:1)*10+dd<bd){bd=(inn?0:1)*10+dd;best=r}}return best}
 async function loadRegion(code){if(LOADED[code]||LOADING[code])return;LOADING[code]=true;try{const d=await (await fetch('data/'+code+'.json')).json();ingest(d,code);afterLoad()}catch(e){}LOADING[code]=false}
 function afterLoad(){if(!introDone||!$('yB'))return;yr.min=Math.max(1990,Math.floor(Math.min(...S.map(s=>s.ten[0].s))));buildNews();buildPulse();updCounts();renderDnews();if(isPC()&&['news'].includes(leftV))renderLeft(leftV);AREA.sig='';updArea()}
@@ -721,6 +747,7 @@ function spotView(box,id){
  <div class="tlb" id="tlb">${segs}</div><div class="tlax"><span>${Math.floor(T[0].s)}년</span><span>간판 연표 · 칸을 눌러 보세요</span><span>지금</span></div>
  <p class="one">${oneLine(sp)}</p>
  ${longWhy(sp)}
+ ${nextWhy(sp)}
  <table style="margin-top:6px"><thead><tr><th>들어온 때</th><th>가게</th><th class="r">영업 기간</th></tr></thead><tbody id="ttb">${rows}</tbody></table>
  ${canVote?`<div class="vote"><b>${esc(st.cur.n)}, 몇 년 갈까요?</b><div class="bar2" id="vote">${['1년 안','1~3년','3~5년','5년 넘게'].map((v,i)=>`<button data-v="${i}" class="${myVote===i?'on':''}">${v}</button>`).join('')}</div><p class="small" style="margin:8px 0 0">${RG} ${CN[st.cur.c]}${josa(CN[st.cur.c],'은','는')} 3년을 넘긴 곳이 ${Math.round(at(kmc,3)*100)}%예요.</p></div>`:''}
  <div class="tipb"><b>이 자리를 아시나요?</b><span class="small">동네 사람이 남긴 소식이 다른 분께 큰 도움이 돼요.</span>
@@ -819,20 +846,21 @@ function openSettings(){openSheet(box=>{box.innerHTML=`${head('설정')}${setHTM
  $('reG').onclick=()=>{back();setTimeout(()=>guide(true),300)}})}
 
 /* ===== 생존 곡선 ===== */
-let BC=null;function byCat(){if(BC)return BC;BC={};S.forEach(sp=>!sp.ev&&sp.ten.forEach(t=>{const o={d:(t.e??NOW)-t.s,dead:t.e!=null};(BC[t.c]=BC[t.c]||[]).push(o);(BC.all=BC.all||[]).push(o)}));return BC}
+const KM0=2000;/* 2000년 전에 문 닫은 가게는 전산 자료에 거의 없어서, 생존 계산은 2000년 이후 개업만 씀 */
+let BC=null;function byCat(){if(BC)return BC;BC={};S.forEach(sp=>!sp.ev&&sp.ten.forEach(t=>{if(t.s<KM0)return;const o={d:(t.e??NOW)-t.s,dead:t.e!=null};(BC[t.c]=BC[t.c]||[]).push(o);(BC.all=BC.all||[]).push(o)}));return BC}
 function km(list){const ev=list.slice().sort((a,b)=>a.d-b.d);let n=ev.length,s=1;const p=[[0,1]];for(let i=0;i<ev.length;){const t=ev[i].d;let d=0,c=0;while(i<ev.length&&ev[i].d===t){ev[i].dead?d++:c++;i++}if(d){p.push([t,s]);s*=1-d/n;p.push([t,s])}n-=d+c}return p}
 const at=(p,t)=>{let v=1;for(const[x,y]of p){if(x<=t)v=y;else break}return v};
 let survY=3;
 function rmst(p,H){let a=0,px=0,py=1;for(const[x,y]of p){if(x>H)break;a+=(x-px)*py;px=x;py=y}return a+(H-px)*py}
 function renderSurv(box){const B=byCat(),cats=CN.map((n,i)=>i).filter(i=>B[i]&&B[i].length>=12),rows=cats.map(c=>[c,at(km(B[c]),survY)]).sort((a,b)=>b[1]-a[1]),all=at(km(B.all),survY);
  box.innerHTML=`<div class="bar2" id="sy" style="margin-top:6px">${[1,3,5,10].map(y=>`<button data-y="${y}" class="${y===survY?'on':''}">${y}년 넘게</button>`).join('')}</div>
- <p class="small" style="margin:10px 0 4px">${RG}에서 문을 연 가게 중 ${survY}년 넘게 영업한 비율이에요.<br>전체 평균은 <b>${Math.round(all*100)}%</b>예요.</p>
+ <p class="small" style="margin:10px 0 4px">2000년 이후 ${RG}에서 문을 연 가게 중 ${survY}년 넘게 영업한 비율이에요.<br>전체 평균은 <b>${Math.round(all*100)}%</b>예요.</p>
  ${rows.map(([c,v],i)=>`<div class="mrow" style="grid-template-columns:4.6em minmax(0,1fr) 6.4em"><span>${CS[c]}</span><div class="meter" style="height:14px"><i style="width:${(v*100).toFixed(1)}%;background:${CC[c]};animation-delay:${i*.04}s"></i></div><b class="r num" style="font-size:.8rem">10곳 중 ${Math.round(v*10)}곳</b></div>`).join('')}
- <p class="one">${survY}년 넘게 가장 오래 영업한 업종은 ${CN[rows[0][0]]}(${Math.round(rows[0][1]*100)}%)이고, 가장 빨리 바뀐 업종은 ${CN[rows[rows.length-1][0]]}(${Math.round(rows[rows.length-1][1]*100)}%)예요.</p>`;
+ <p class="one">${survY}년 넘게 가장 오래 영업한 업종은 ${CN[rows[0][0]]}(${Math.round(rows[0][1]*100)}%)이고, 가장 빨리 바뀐 업종은 ${CN[rows[rows.length-1][0]]}(${Math.round(rows[rows.length-1][1]*100)}%)예요.</p>`+aggloHTML();
  $('sy').onclick=e=>{const b=e.target.closest('button');if(b){survY=+b.dataset.y;renderSurv(box)}}}
 
 /* ===== 오래가는 이유 (생존 분석·표준화 비율·린디 효과) ===== */
-function nearTen(c,sp,R){const L=[];S.forEach(o=>{if(o.ev||o===sp||Math.hypot(o.x-sp.x,o.y-sp.y)>R)return;o.ten.forEach(t=>{if(t.c===c)L.push(t)})});return L}
+function nearTen(c,sp,R,all){const L=[];S.forEach(o=>{if(o.ev||o===sp||Math.hypot(o.x-sp.x,o.y-sp.y)>R)return;o.ten.forEach(t=>{if(t.c===c&&(all||t.s>=KM0))L.push(t)})});return L}
 const pw=v=>Math.max(4,Math.min(100,50+25*Math.log2(Math.max(.01,v))));
 const mx2=v=>v>=10?Math.round(v)+'배':v.toFixed(1)+'배';
 function longWhy(sp){
@@ -841,13 +869,13 @@ function longWhy(sp){
  const kc=km(cat);
  let R=300,nt=nearTen(cur.c,sp,R);if(nt.length<8){R=600;nt=nearTen(cur.c,sp,R)}
  const nl=nt.map(t=>({d:(t.e??NOW)-t.s,dead:t.e!=null})),kn=nl.length>=8?km(nl):kc;
- const expR=rmst(kc,30),expN=rmst(kn,30),mult=d/(expN||1),place=expN/(expR||1);
- const top=at(kc,d)*100,topT=top<1?'1% 안':Math.round(top)+'%';
+ const HZ=NOW-KM0,old=cur.s<KM0,expR=rmst(kc,HZ),expN=rmst(kn,HZ),mult=d/(expN||1),place=expN/(expR||1);
+ const maxD=Math.max(0,...cat.map(o=>o.d)),top=d>=maxD?0:at(kc,d)*100,topT=old||top<1?'1% 안':Math.round(top)+'%';
  const atD=at(kc,d),risk=cat.filter(o=>o.d>=d+5).length,lindy=risk>=8&&atD>0?Math.round(at(kc,d+5)/atD*100):null,fresh=Math.round(at(kc,5)*100);
  const prev=sp.ten.slice(0,-1),prevAvg=prev.length?prev.reduce((a,t)=>a+(t.e-t.s),0)/prev.length:null;
- const y0=Math.floor(cur.s),y1=Math.floor(NOW),stp=Math.max(1,Math.ceil((y1-y0)/24)),ser=[];
- for(let y=y0;y<=y1;y+=stp){const m=Math.min(y+.5,NOW-.01);ser.push(nt.filter(t=>t.s<=m&&(t.e??1e9)>m).length)}
- const born=nt.filter(t=>t.s>cur.s).length,gone=nt.filter(t=>t.e!=null&&t.e>cur.s).length;
+ const y0=Math.max(KM0,Math.floor(cur.s)),y1=Math.floor(NOW),stp=Math.max(1,Math.ceil((y1-y0)/24)),ser=[];
+ const na=nearTen(cur.c,sp,R,1);for(let y=y0;y<=y1;y+=stp){const m=Math.min(y+.5,NOW-.01);ser.push(na.filter(t=>t.s<=m&&(t.e??1e9)>m).length)}
+ const from=Math.max(KM0,cur.s),born=na.filter(t=>t.s>from).length,gone=na.filter(t=>t.e!=null&&t.e>from).length;
  let verdict;
  if(mult>=2&&place<.9)verdict=`주변 ${cn}${josa(cn,'은','는')} 평균 ${dur(expN)}면 바뀌는데, 이&nbsp;집은 ${dur(d)}째예요. 자리보다 가게 자체의 힘이 커요.`;
  else if(mult>=2&&place>=1.15)verdict=`이 골목 ${cn}${josa(cn,'은','는')} 원래 오래가는 편인데, 그 안에서도 이&nbsp;집이 ${mx2(mult)} 오래 자리를 지켰어요.`;
@@ -855,17 +883,54 @@ function longWhy(sp){
  else verdict=`주변 ${cn} 평균보다 ${mx2(mult)} 오래 자리를 지켰어요.`;
  const n=ser.length,mx=Math.max(1,...ser),X=i=>n<2?50:i/(n-1)*100,Yv=v=>30-v/mx*26,pts=ser.map((v,i)=>`${X(i).toFixed(2)},${Yv(v).toFixed(1)}`).join(' ');
  const comp=born+gone===0?`그사이 반경 ${R}m에 ${cn}${josa(cn,'이','가')} 하나도 새로 안 생겼어요. 경쟁 없이 이어 온 자리예요.`
-  :`문 열 때 반경 ${R}m에 ${cn} ${ser[0]}곳, 지금 ${ser[n-1]}곳이에요. 그사이 ${born}곳이 새로 열고 ${gone}곳이 문을 닫았어요.`;
+  :`${old?'2000년에':'문 열 때'} 반경 ${R}m에 ${cn} ${ser[0]}곳, 지금 ${ser[n-1]}곳이에요. 그사이 ${born}곳이 새로 열고 ${gone}곳이 문을 닫았어요.`;
  return`<div class="why"><p class="secT" style="margin-top:14px">오래가는 이유</p>
- <div class="stat3"><div><small>${RG} ${cn} 중</small><b style="color:var(--blue)">상위 ${topT}</b></div><div><small>주변 평균의</small><b>${mx2(mult)}</b></div><div><small>5년 더 갈 확률</small>${lindy==null?'<b style="font-size:.86rem;color:var(--sub)">자료 적음</b>':'<b>'+lindy+'%</b>'}</div></div>
+ <div class="stat3"><div><small>${old?'2000년 전부터':RG+' '+cn+' 중'}</small><b style="color:var(--blue)">${old?'영업 중':'상위 '+topT}</b></div><div><small>주변 평균의</small><b>${mx2(mult)}</b></div>${old?`<div><small>영업한 기간</small><b>${Math.floor(d)}년째</b></div>`:`<div><small>5년 더 갈 확률</small>${lindy==null?'<b style="font-size:.86rem;color:var(--sub)">자료 적음</b>':'<b>'+lindy+'%</b>'}</div>`}</div>
  <div class="mrow" style="grid-template-columns:4.2em minmax(0,1fr) 3.2em"><span>자리 힘</span><div class="meter"><i style="width:${pw(place).toFixed(1)}%;background:#8fb8f0"></i></div><b class="r num" style="font-size:.8rem">${place>=1.15?'강함':place<.85?'약함':'보통'}</b></div>
  <div class="mrow" style="grid-template-columns:4.2em minmax(0,1fr) 3.2em"><span>가게 힘</span><div class="meter"><i style="width:${pw(mult).toFixed(1)}%;background:var(--blue);animation-delay:.12s"></i></div><b class="r num" style="font-size:.8rem">${mult>=2?'강함':mult<1.2?'보통':'좋음'}</b></div>
  <p class="one">${verdict}</p>
  ${n>=2?`<div style="position:relative;height:40px;margin-top:10px"><svg viewBox="0 0 100 32" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><polygon points="0,32 ${pts} 100,32" style="fill:var(--blue2)"/><polyline points="${pts}" fill="none" stroke="#1673ff" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg></div><div class="tlax"><span>${y0}년</span><span>주변 같은 업종 수</span><span>지금</span></div>`:''}
  <p class="small" style="margin:6px 0 0">${comp}</p>
  ${lindy!=null?`<p class="small" style="margin:6px 0 0">새로 연 ${cn}${josa(cn,'은','는')} 5년을 넘길 확률이 ${fresh}%인데, ${Math.floor(d)}년 된 집은 ${lindy}%예요. 오래된 가게일수록 앞으로도 오래가요.</p>`:''}
+ ${old?`<p class="small" style="margin:6px 0 0">2000년 전에 문 연 가게예요. 그 전에 문 닫은 가게는 공공 자료에 거의 남아 있지 않아서, 2000년 이후 문 연 가게들과 비교했어요.</p>`:''}
  ${prevAvg!=null?`<p class="small" style="margin:6px 0 0">이 자리에 먼저 있던 가게 ${prev.length}곳은 평균 ${dur(prevAvg)} 머물렀어요.</p>`:''}
  <p class="tip">오래됐다고 꼭 맛집은 아니에요. 자기 건물이라 임대료가 없거나, 매일 오는 단골이 있거나, 남들이 안 여는 시간에 열어도 오래갈 수 있어요.</p></div>`}
+
+/* ===== 다음에 들어올 가게 (마르코프 연쇄) =====
+   같은 자리에서 한 가게가 나간 뒤 바로 들어온 가게의 업종을 세어, 업종마다 "다음 업종" 확률을 냅니다.
+   문 닫은 기록이 온전한 2000년 이후 바뀐 경우만 씁니다. */
+let MK=null;
+function markov(){if(MK)return MK;MK={};S.forEach(sp=>{if(sp.ev)return;for(let i=1;i<sp.ten.length;i++){const a=sp.ten[i-1],b=sp.ten[i];if(a.e==null||a.e<KM0)continue;const m=MK[a.c]||(MK[a.c]={n:0,to:{}});m.n++;m.to[b.c]=(m.to[b.c]||0)+1}});return MK}
+function nextWhy(sp){
+ if(sp.ev||!sp.ten.length)return'';const last=sp.ten[sp.ten.length-1],c=last.c,m=markov()[c];
+ if(!m||m.n<15)return'';
+ const rows=Object.entries(m.to).map(([k,v])=>[+k,v/m.n]).sort((x,y)=>y[1]-x[1]).slice(0,4),same=(m.to[c]||0)/m.n;
+ const open=sp.st.open,cn=CN[c];
+ return`<div class="why"><p class="secT" style="margin-top:14px">${open?'이 가게가 나가면 다음엔':'이 자리에 다음으로 올 가게'}</p>
+ ${rows.map(([k,v],i)=>`<div class="mrow" style="grid-template-columns:5em minmax(0,1fr) 3.2em"><span>${CS[k]}</span><div class="meter"><i style="width:${(v*100).toFixed(1)}%;background:${CC[k]};animation-delay:${i*.06}s"></i></div><b class="r num" style="font-size:.8rem">${Math.round(v*100)}%</b></div>`).join('')}
+ <p class="one">${RG}에서 ${cn}${josa(cn,'이','가')} 나간 자리 ${m.n.toLocaleString()}곳 중 ${Math.round(rows[0][1]*100)}%에 ${CN[rows[0][0]]}${josa(CN[rows[0][0]],'이','가')} 들어왔어요.${rows[0][0]===c?'':` 같은 ${cn}${josa(cn,'은','는')} ${Math.round(same*100)}%였어요.`}</p>
+ <p class="small tip" style="margin:6px 0 0">같은 자리에서 가게가 바뀐 기록을 세어 확률을 냈어요(마르코프 연쇄). 2000년 이후 바뀐 경우만 썼어요.</p></div>`}
+
+/* ===== 몰려 있을 때와 혼자일 때 (집적 효과·경쟁) =====
+   문을 연 그때 반경 100m 안에 같은 업종이 몇 곳 영업 중이었는지로 나눠 3년 생존율을 비교합니다.
+   관계를 보여 줄 뿐, 몰려서 오래간다는 원인까지 증명하지는 않아요. */
+let AG=null;
+function agglo(){if(AG)return AG;const G={},cell=100,key=(x,y)=>Math.floor(x/cell)+','+Math.floor(y/cell),L=[];
+ S.forEach(sp=>{if(sp.ev)return;sp.ten.forEach(t=>{const o={x:sp.x,y:sp.y,t,sp};L.push(o);const k=key(sp.x,sp.y);(G[k]||(G[k]=[])).push(o)})});
+ const grp={};
+ L.forEach(o=>{const t=o.t;if(t.s<KM0)return;const cx=Math.floor(o.x/cell),cy=Math.floor(o.y/cell);let n=0;
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const B=G[(cx+dx)+','+(cy+dy)];if(!B)continue;for(const q of B){if(q.sp===o.sp||q.t.c!==t.c)continue;if(q.t.s<=t.s&&(q.t.e??1e9)>t.s&&Math.hypot(q.x-o.x,q.y-o.y)<=100)n++}}
+  const g=grp[t.c]||(grp[t.c]={lo:[],hi:[]}),it={d:(t.e??NOW)-t.s,dead:t.e!=null};if(n===0)g.lo.push(it);else if(n>=3)g.hi.push(it)});
+ AG=[];for(const c in grp){const g=grp[c];if(CN[c]==='기타'||g.lo.length<15||g.hi.length<15)continue;AG.push([+c,at(km(g.lo),3),at(km(g.hi),3),g.lo.length,g.hi.length])}
+ AG.sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]));return AG}
+function aggloHTML(){const A0=agglo();if(A0.length<2)return'';const A=A0.length>8?A0.slice(0,4).concat(A0.slice(-4)):A0;
+ const top=A0[0],bot=A0[A0.length-1];
+ return`<p class="secT" style="margin-top:18px">몰려 있을 때와 혼자일 때</p>
+ <p class="small" style="margin:0 0 6px">문 열 때 반경 100m 안에 같은 업종이 3곳 이상 있었는지, 하나도 없었는지로 나눠 3년 넘게 영업한 비율을 비교했어요.</p>
+ <div class="mrow" style="grid-template-columns:4.6em minmax(0,1fr) minmax(0,1fr);font-size:.72rem;color:var(--sub);margin:4px 0"><span></span><span>혼자일 때</span><span>몰려 있을 때</span></div>
+ ${A.map(([c,lo,hi],i)=>`<div class="mrow" style="grid-template-columns:4.6em minmax(0,1fr) minmax(0,1fr)"><span>${CS[c]}</span><div class="meter" style="position:relative"><i style="width:${(lo*100).toFixed(1)}%;background:#9fb6d6;animation-delay:${i*.04}s"></i></div><div class="meter"><i style="width:${(hi*100).toFixed(1)}%;background:${hi-lo>=.05?'var(--blue)':hi-lo<=-.05?'var(--red)':'#8fb8f0'};animation-delay:${i*.04}s"></i></div></div>`).join('')}
+ <p class="small" style="margin:6px 0 0">차이가 가장 큰 업종 ${A.length}개만 보여 드려요.</p><p class="one">${CS[top[0]]}${josa(CS[top[0]],'은','는')} 몰려 있을 때 더 오래가고(${Math.round(top[1]*100)}% → ${Math.round(top[2]*100)}%), ${CS[bot[0]]}${josa(CS[bot[0]],'은','는')} 혼자일 때 더 오래가요(${Math.round(bot[2]*100)}% → ${Math.round(bot[1]*100)}%).</p>
+ <p class="small tip" style="margin:6px 0 0">같은 업종이 모이면 손님이 함께 늘기도 하고(집적 효과), 서로 손님을 나눠 갖기도 해요(경쟁). 관계를 보여 드릴 뿐, 몰려서 오래간다고 증명하는 건 아니에요.</p>`}
 
 /* ===== 소식 ===== */
 let newsF='all';
@@ -1005,8 +1070,13 @@ function openBld(b){hot=-1;const L=b.sp.slice().sort((a,c)=>c.st.changes-a.st.ch
  <p class="secT">자리별 기록</p><div class="rows2">${L.map(sp=>rowHTML(sp,`${esc(sp.fl||'층 정보 없음')} · ${sp.st.changes}번 바뀜`,sp.st.open?`<span class="pill n">${dur(NOW-sp.st.cur.s)}째</span>`:'<span class="pill v">빈 자리</span>')).join('')}</div>`;goRows(box);hoverRows(box)})}
 
 /* ===== 집중보기 ===== */
-const AREA={on:false,r:200,t:null,res:null};
-function areaCenter(){const peek=isPC()?0:parseFloat(getComputedStyle(root).getPropertyValue('--peek')||148),ac=$('areaCard'),ch=!isPC()&&ac&&!ac.hidden?ac.offsetHeight+10:0;const cx=W/2,cy=isPC()?H/2:(84+(H-peek-ch))/2;
+const AREA={on:false,r:200,t:null,res:null,fx:null};
+function s2m(x,y){if(KMODE){const pr=KMAP.getProjection(),c=pr.coordsFromContainerPoint(new kakao.maps.Point(x,y));return{mx:(c.getLng()-G0.lng0)*G0.kx,my:-(c.getLat()-G0.lat0)*G0.ky}}return{mx:(x-OX)/K,my:(y-OY)/K}}
+function m2s(mx,my){if(KMODE){const pr=KMAP.getProjection(),ll=new kakao.maps.LatLng(G0.lat0-my/G0.ky,G0.lng0+mx/G0.kx),p=pr.containerPointFromCoords(ll),p2=pr.containerPointFromCoords(new kakao.maps.LatLng(ll.getLat()+100/110540,ll.getLng()));return{x:p.x,y:p.y,pxm:Math.abs(p2.y-p.y)/100}}return{x:mx*K+OX,y:my*K+OY,pxm:K}}
+function visC(){const lp=$('app').classList.contains('lpc')?0:360,rp=$('app').classList.contains('rpon')?420:0;return{x:(lp+W-rp)/2,y:H/2}}
+function areaHere(){const v=visC();AREA.fx=s2m(v.x,v.y);AREA.sig='';dirty=true;updArea()}
+const rTxt=r=>r<1000?r+'m':(r/1000).toFixed(r%1000?1:0)+'km';
+function areaCenter(){if(isPC()&&AREA.fx){const p=m2s(AREA.fx.mx,AREA.fx.my);return{cx:p.x,cy:p.y,mx:AREA.fx.mx,my:AREA.fx.my,pxm:p.pxm}}const peek=isPC()?0:parseFloat(getComputedStyle(root).getPropertyValue('--peek')||148),ac=$('areaCard'),ch=!isPC()&&ac&&!ac.hidden?ac.offsetHeight+10:0;const cx=W/2,cy=isPC()?H/2:(84+(H-peek-ch))/2;
  let mx,my,pxm;if(KMODE){const pr=KMAP.getProjection(),c=pr.coordsFromContainerPoint(new kakao.maps.Point(cx,cy)),c2=pr.containerPointFromCoords(new kakao.maps.LatLng(c.getLat()+100/110540,c.getLng()));mx=(c.getLng()-G0.lng0)*G0.kx;my=-(c.getLat()-G0.lat0)*G0.ky;pxm=Math.abs(c2.y-cy)/100}
  else{mx=(cx-OX)/K;my=(cy-OY)/K;pxm=K}return{cx,cy,mx,my,pxm}}
 let GUB={};function guBase(){const cr=(IDX&&regionAt(...(()=>{const c=areaCenter();return[G0.lat0-c.my/G0.ky,G0.lng0+c.mx/G0.kx]})()))||null,code=cr?cr.code:'one';if(GUB[code])return GUB[code];const Y1=NOW-1;let o=0,nb=0,nx=0;S.forEach(sp=>{if(sp.ev||(cr&&sp.rg!==code))return;if(sp.st.open)o++;sp.ten.forEach(t=>{if(t.s>Y1)nb++;if(t.e!=null&&t.e>Y1)nx++})});return GUB[code]={o,nb:nb/o*100,nx:nx/o*100}}
@@ -1023,19 +1093,24 @@ function areaHTML(R,full){const mx=R.top.length?R.top[0][1]:1;
  if(!full)return sum;
  return sum+cmpT+`<p class="secT">많은 업종</p>${R.top.map(([c,v])=>`<div class="mrow"><span>${CS[c]}</span><div class="meter"><i style="width:${v/mx*100}%;background:${CC[c]}"></i></div><b class="r num">${v}</b></div>`).join('')||'<p class="small">영업 중인 가게가 없어요.</p>'}
  <p class="secT">자주 바뀐 자리</p><div class="rows2">${R.hotS.map(sp=>rowHTML(sp,`${esc(shortAddr(sp))} · ${sp.st.changes}번 바뀜`,'')).join('')}</div>
- <p class="one">반경 ${R.r<1000?R.r+'m':R.r/1000+'km'} 안 가게는 평균 ${R.avg?dur(R.avg):'-'} 영업했어요.<br>${R.px>=G.nx*1.3?`문 닫는 속도가 ${RG} 평균보다 빨라요.`:R.px<=G.nx*.77?`문 닫는 속도가 ${RG} 평균보다 느려요.`:`문 닫는 속도는 ${RG} 평균과 비슷해요.`}</p>`}
+ <p class="one">반경 ${rTxt(R.r)} 안 가게는 평균 ${R.avg?dur(R.avg):'-'} 영업했어요.<br>${R.px>=G.nx*1.3?`문 닫는 속도가 ${RG} 평균보다 빨라요.`:R.px<=G.nx*.77?`문 닫는 속도가 ${RG} 평균보다 느려요.`:`문 닫는 속도는 ${RG} 평균과 비슷해요.`}</p>`}
 const radHTML=()=>`<div class="bar2" id="arR">${[100,200,300,500,1000,2000].map(r=>`<button data-r="${r}" class="${r===AREA.r?'on':''}">${r<1000?r+'m':r/1000+'km'}</button>`).join('')}</div>`;
 function bindRad(box,f){box.querySelector('#arR').onclick=e=>{const b=e.target.closest('button');if(!b)return;AREA.r=+b.dataset.r;box.querySelectorAll('#arR button').forEach(x=>x.classList.toggle('on',x===b));dirty=true;f&&f()}}
 function renderArea(box){if(!AREA.on){AREA.on=true;$('mid').classList.add('areaon');dirty=true}const R=AREA.res=calcArea();
- box.innerHTML=`<h3>집중보기</h3><p class="sub" style="margin:0 0 8px">지도를 움직이면 가운데 원 안을 바로 다시 세요.</p>${radHTML()}<div id="arBody" style="margin-top:10px">${areaHTML(R,true)}</div><button class="go s" id="arOff">집중보기 끄기</button>`;
- bindRad(box,()=>updArea());goRows(box);hoverRows(box);box.querySelector('#arOff').onclick=()=>areaOff()}
-function areaOn(){showDots();AREA.on=true;$('mid').classList.add('areaon');if(!isPC())document.body.classList.add('areaon');dirty=true;if(isPC()){renderLeft('area');return}
+ box.innerHTML=`<h3>집중보기</h3><p class="sub" style="margin:0 0 8px">원 가운데를 끌면 옮겨지고, 오른쪽 손잡이를 끌면 크기가 바뀌어요.</p>${radHTML()}<button class="x" id="arHere" style="width:100%;margin-top:8px;padding:9px">지금 보이는 지도 가운데로 원 옮기기</button><div id="arBody" style="margin-top:10px">${areaHTML(R,true)}</div><button class="go s" id="arOff">집중보기 끄기</button>`;
+ bindRad(box,()=>updArea());goRows(box);hoverRows(box);box.querySelector('#arOff').onclick=()=>areaOff();box.querySelector('#arHere').onclick=areaHere}
+function areaOn(){showDots();AREA.on=true;$('mid').classList.add('areaon');if(!isPC())document.body.classList.add('areaon');dirty=true;if(isPC()){if(!AREA.fx){const v=visC();AREA.fx=s2m(v.x,v.y)}renderLeft('area');return}
  const c=$('areaCard');c.hidden=false;c.innerHTML=`<div class="ach"><b>집중보기</b><span id="acR"></span><button class="x" id="acX">끄기</button></div>${radHTML()}<div id="acB" style="margin-top:8px"></div><button class="go s" id="acM" style="margin-top:8px;padding:10px">자세히 보기</button>`;
  bindRad(c,()=>updArea());$('acX').onclick=()=>areaOff();$('acM').onclick=()=>openSheet(b=>{b.innerHTML=head('반경 '+(AREA.r<1000?AREA.r+'m':AREA.r/1000+'km')+' 자세히')+areaHTML(calcArea(),true);goRows(b)});updArea()}
 function areaOff(){AREA.on=false;AREA.sig='';$('mid').classList.remove('areaon');document.body.classList.remove('areaon');$('areaCard').hidden=true;dirty=true;if(isPC()&&leftV==='area')renderLeft('news')}
 function updArea(){if(!AREA.on)return;const c0=areaCenter(),sig=Math.round(c0.mx/5)+','+Math.round(c0.my/5)+','+AREA.r;if(sig===AREA.sig)return;AREA.sig=sig;clearTimeout(AREA.t);AREA.t=setTimeout(()=>{const R=AREA.res=calcArea();if(isPC()){const b=$('arBody');if(b&&leftV==='area'){b.classList.add('noanim');b.innerHTML=areaHTML(R,true);goRows(b);hoverRows(b)}}else{const b=$('acB');if(b)b.innerHTML=areaHTML(R,false)}},180)}
 function drawArea(){if(!AREA.on)return;const c=areaCenter(),rp=AREA.r*c.pxm;ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.moveTo(c.cx+rp,c.cy);ctx.arc(c.cx,c.cy,rp,0,Math.PI*2,true);ctx.fillStyle=dark()?'rgba(0,0,0,.45)':'rgba(20,30,50,.32)';ctx.fill('evenodd');ctx.beginPath();ctx.arc(c.cx,c.cy,rp,0,7);ctx.setLineDash([7,5]);ctx.lineWidth=2;ctx.strokeStyle='#1673ff';ctx.stroke();ctx.setLineDash([]);
- ctx.beginPath();ctx.arc(c.cx,c.cy,4,0,7);ctx.fillStyle='#1673ff';ctx.fill();ctx.font='800 12px Pretendard,"Noto Sans KR",sans-serif';ctx.textAlign='center';const t='반경 '+(AREA.r<1000?AREA.r+'m':AREA.r/1000+'km'),tw=ctx.measureText(t).width+14;ctx.fillStyle='#1673ff';ctx.beginPath();ctx.roundRect(c.cx-tw/2,c.cy-rp-24,tw,20,10);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,c.cx,c.cy-rp-10);ctx.restore()}
+ ctx.beginPath();ctx.arc(c.cx,c.cy,4,0,7);ctx.fillStyle='#1673ff';ctx.fill();ctx.font='800 12px Pretendard,"Noto Sans KR",sans-serif';ctx.textAlign='center';const t='반경 '+rTxt(AREA.r),tw=ctx.measureText(t).width+14;ctx.fillStyle='#1673ff';ctx.beginPath();ctx.roundRect(c.cx-tw/2,c.cy-rp-24,tw,20,10);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,c.cx,c.cy-rp-10);ctx.restore();if(isPC()){const hc=$('aHc'),he=$('aHe');hc.style.left=c.cx+'px';hc.style.top=c.cy+'px';he.style.left=(c.cx+rp)+'px';he.style.top=c.cy+'px';$('aHl').textContent=rTxt(AREA.r)}}
+(function(){let md=null;const mr=()=>mapEl.getBoundingClientRect();
+ const st=(e,k)=>{e.preventDefault();e.stopPropagation();md=k;e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.classList.add('dg')};
+ const mv=e=>{if(!md||!AREA.on)return;const r=mr(),x=e.clientX-r.left,y=e.clientY-r.top;if(md==='c'){AREA.fx=s2m(x,y)}else{const c=areaCenter(),m=Math.hypot(x-c.cx,y-c.cy)/c.pxm;AREA.r=Math.max(50,Math.min(3000,Math.round(m/10)*10));document.querySelectorAll('#arR button').forEach(b=>b.classList.toggle('on',+b.dataset.r===AREA.r))}dirty=true;updArea()};
+ const en=e=>{if(!md)return;md=null;e.currentTarget.classList.remove('dg');AREA.sig='';updArea()};
+ [['aHc','c'],['aHe','e']].forEach(([id,k])=>{const el=$(id);el.addEventListener('pointerdown',e=>st(e,k));el.addEventListener('pointermove',mv);el.addEventListener('pointerup',en);el.addEventListener('pointercancel',en)})})();
 
 /* ===== 창업 전 점검 ===== */
 let ckC=0,ckSpot=null;
