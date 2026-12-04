@@ -70,7 +70,7 @@ def run(ep, cond, pages, store, done):
     todo = [p for p in pages if p not in done]
     with ThreadPoolExecutor(8) as ex:
         for i in range(0, len(todo), 24):
-            if left() < 120:
+            if left() < max(120, STOP):
                 return False
             chunk = todo[i:i + 24]
             for p, (tot, items) in zip(chunk, ex.map(lambda p: call(ep, p, cond), chunk)):
@@ -95,14 +95,54 @@ def main():
                         b.write(a.read())
     regions = json.load(open(os.path.join(ROOT, 'tools', 'regions.json'), encoding='utf-8'))
     today = datetime.date.today().isoformat()
+
+    def state(rg):
+        # (다 받았는지, 가장 오래된 갱신 날짜)
+        full, old = True, '9999'
+        for ep in EPS:
+            m = load_meta(os.path.join(CACHE, rg['code'], ep + '.json.gz'))
+            if not m.get('complete'):
+                full = False
+            old = min(old, m.get('synced') or '0000')
+        return full, old
+
+    st = {rg['code']: state(rg) for rg in regions}
+    new = [rg for rg in regions if not st[rg['code']][0]]
+    upd = sorted([rg for rg in regions if st[rg['code']][0]], key=lambda rg: st[rg['code']][1])
+    print('다 받은 지역', len(upd), '/ 새로 받는 지역', len(new), flush=True)
+    # 1) 새 지역 채우기: 시간의 40%까지  2) 오래된 지역부터 갱신  3) 남은 시간은 다시 새 지역
+    work(new, today, MAX_SEC * 0.6)
+    work(upd, today, 180)
+    work(new, today, 180)
+    print('이번 회차 끝', flush=True)
+
+
+def load_meta(path):
+    if not os.path.exists(path):
+        return {}
+    try:
+        return load(path)['meta']
+    except Exception:
+        return {}
+
+
+STOP = 0
+
+
+def work(regions, today, stop_left):
+    global STOP
+    STOP = stop_left - 60
     for rg in regions:
         for ep in EPS:
-            if left() < 180:
-                print('시간이 다 돼서 여기까지 받았어요', flush=True)
+            if left() < stop_left:
+                if stop_left <= 180:
+                    print('시간이 다 돼서 여기까지 받았어요', flush=True)
                 return
             path = os.path.join(CACHE, rg['code'], ep + '.json.gz')
             c = load(path)
             m = c['meta']
+            if m.get('complete') and m.get('synced') == today:
+                continue
             base = {'cond[LOTNO_ADDR::LIKE]': rg['prefix']}
             if m.get('complete'):
                 since = (datetime.date.fromisoformat(m['synced']) - datetime.timedelta(days=3)).isoformat()

@@ -124,5 +124,115 @@
   "code": "gangdong",
   "name": "강동구",
   "prefix": "서울특별시 강동구"
+ },
+ {
+  "code": "bundang",
+  "name": "분당구",
+  "prefix": "경기도 성남시 분당구"
+ },
+ {
+  "code": "suji",
+  "name": "수지구",
+  "prefix": "경기도 용인시 수지구"
+ },
+ {
+  "code": "giheung",
+  "name": "기흥구",
+  "prefix": "경기도 용인시 기흥구"
+ },
+ {
+  "code": "yeongtong",
+  "name": "영통구",
+  "prefix": "경기도 수원시 영통구"
+ },
+ {
+  "code": "paldal",
+  "name": "팔달구",
+  "prefix": "경기도 수원시 팔달구"
+ },
+ {
+  "code": "ilsandong",
+  "name": "일산동구",
+  "prefix": "경기도 고양시 일산동구"
+ },
+ {
+  "code": "ilsanseo",
+  "name": "일산서구",
+  "prefix": "경기도 고양시 일산서구"
+ },
+ {
+  "code": "dongan",
+  "name": "동안구",
+  "prefix": "경기도 안양시 동안구"
+ },
+ {
+  "code": "sujeong",
+  "name": "수정구",
+  "prefix": "경기도 성남시 수정구"
+ },
+ {
+  "code": "jungwon",
+  "name": "중원구",
+  "prefix": "경기도 성남시 중원구"
+ },
+ {
+  "code": "jangan",
+  "name": "장안구",
+  "prefix": "경기도 수원시 장안구"
+ },
+ {
+  "code": "gwonseon",
+  "name": "권선구",
+  "prefix": "경기도 수원시 권선구"
+ },
+ {
+  "code": "deogyang",
+  "name": "덕양구",
+  "prefix": "경기도 고양시 덕양구"
+ },
+ {
+  "code": "cheoin",
+  "name": "처인구",
+  "prefix": "경기도 용인시 처인구"
+ },
+ {
+  "code": "manan",
+  "name": "만안구",
+  "prefix": "경기도 안양시 만안구"
+ },
+ {
+  "code": "sangnok",
+  "name": "상록구",
+  "prefix": "경기도 안산시 상록구"
+ },
+ {
+  "code": "danwon",
+  "name": "단원구",
+  "prefix": "경기도 안산시 단원구"
+ },
+ {
+  "code": "bupyeong",
+  "name": "부평구",
+  "prefix": "인천광역시 부평구"
+ },
+ {
+  "code": "namdong",
+  "name": "남동구",
+  "prefix": "인천광역시 남동구"
+ },
+ {
+  "code": "yeonsu",
+  "name": "연수구",
+  "prefix": "인천광역시 연수구"
+ },
+ {
+  "code": "gyeyang",
+  "name": "계양구",
+  "prefix": "인천광역시 계양구"
+ },
+ {
+  "code": "michuhol",
+  "name": "미추홀구",
+  "prefix": "인천광역시 미추홀구"
  }
 ]

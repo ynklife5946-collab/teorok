@@ -37,7 +37,7 @@ jobs:
         if: github.event_name != 'push'
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-          MAX_MIN: '300'
+          MAX_MIN: '280'
         run: python tools/fetch.py
 
       - name: 받은 자료 보관
