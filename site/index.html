@@ -57,7 +57,8 @@ header .lg2{width:32px;height:32px;border-radius:9px;background:none;display:gri
 header .lg2 i{display:block;width:14px;height:3px;border-radius:2px;background:#1673ff;margin:1.5px 0}
 header .lg2 i:nth-child(1){opacity:.4}header .lg2 i:nth-child(2){opacity:.7}
 header b{font-size:1.3rem;font-weight:900;letter-spacing:-.5px}
-header .area{margin-left:auto;font-size:.8rem;opacity:.9;white-space:nowrap}
+header .area{margin-left:auto;font-size:.84rem;font-weight:700;color:inherit;white-space:nowrap;display:flex;align-items:center;gap:4px;padding:6px 8px 6px 10px;border-radius:9px;background:rgba(255,255,255,.14)}header .area::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);opacity:.85}header .area:active{background:rgba(255,255,255,.26)}
+.rgsel .sgt{margin:14px 0 6px;font-size:.8rem;color:var(--sub);font-weight:700}.rgsel .qgrid button{font-size:.86rem}.rgsel .here{width:100%;padding:13px;border-radius:12px;background:var(--blue2);color:var(--blue);font-weight:800;font-size:.92rem;margin-top:4px}.rgsel .rq{width:100%;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:.92rem;background:var(--card);color:var(--ink)}
 header .me{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:.8rem;flex:none}
 header .me{position:relative}header .me img{position:absolute;left:50%;top:50%;max-width:none}
 .wrap{padding:12px max(4vw,16px);display:grid;gap:12px;max-width:1240px;margin:0 auto}
@@ -409,7 +410,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <header><span class="lg2"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qA2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#0d5fe8"/></linearGradient><linearGradient id="qB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef5ff"/></linearGradient><linearGradient id="qC2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1068f0"/><stop offset="1" stop-color="#062f94"/></linearGradient><linearGradient id="qD2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#2a8cff"/></linearGradient></defs><rect x="4" y="4" width="112" height="112" rx="30" fill="url(#qA2)"/><rect x="4" y="4" width="112" height="56" rx="30" fill="#fff" opacity=".12"/><rect x="15" y="17" width="90" height="90" rx="22" fill="#0a3fb0" opacity=".35"/><rect x="15" y="14" width="90" height="90" rx="22" fill="url(#qB2)"/><g transform="translate(60 59) scale(.78) translate(-60 -59)"><path d="M97 21L46 31L64 47Z" fill="url(#qD2)"/><path d="M97 21L64 47L86 76Z" fill="url(#qC2)"/><path d="M64 47C53 67 39 82 18 92C46 96 71 85 81 63Z" fill="url(#qC2)"/><path d="M64 47C55 63 44 75 30 84C47 82 60 74 70 58Z" fill="url(#qD2)" opacity=".55"/></g></svg></span><b>터록</b>
  <button class="live pc" data-live><span class="dot"></span><span class="tx tick"><span>동네 소식을 불러오고 있어요</span></span><small class="upd"></small></button>
  <div class="hstat pc" style="display:none"><button data-go="n">▲ 새로 허가<b data-s="N">-</b></button><button data-go="x">✕ 문 닫음<b data-s="X">-</b></button><button data-go="o">● 영업 중<b data-s="O">-</b></button></div>
- <span class="area" id="areaNm">구로구</span><button class="me" id="meBtn" aria-label="내 정보">나</button></header>
+ <button class="area" id="areaNm" aria-label="동네 바꾸기">구로구</button><button class="me" id="meBtn" aria-label="내 정보">나</button></header>
 
 <div id="app">
  <aside id="lp">
@@ -512,9 +513,9 @@ function afterLoad(){if(!introDone||!$('yB'))return;yr.min=Math.max(1990,Math.fl
 function viewLL(){if(KMODE){const b=KMAP.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast();return[sw.getLat(),sw.getLng(),ne.getLat(),ne.getLng()]}if(!G0||!W)return null;const {lat0,lng0,kx,ky}=G0,x0=(0-OX)/K,x1=(W-OX)/K,y0=(0-OY)/K,y1=(H-OY)/K;return[lat0-y1/ky,lng0+x0/kx,lat0-y0/ky,lng0+x1/kx]}
 let lazyT=null;function lazyLoad(){if(!IDX||!dataReady)return;clearTimeout(lazyT);lazyT=setTimeout(()=>{const v=viewLL();if(!v)return;
  const span=(v[2]-v[0]);if(span>.35)return;for(const r of IDX.regions){const b=r.bbox;if(!(b[2]<v[0]||b[0]>v[2]||b[3]<v[1]||b[1]>v[3]))loadRegion(r.code)}
- const c=regionAt((v[0]+v[2])/2,(v[1]+v[3])/2);if(c&&c.name!==RG){RG=c.name;const a=$('areaNm');if(a)a.textContent=c.name}},350)}
+ const c=regionAt((v[0]+v[2])/2,(v[1]+v[3])/2);if(c&&c.name!==RG){RG=c.name;const a=$('areaNm');if(a)a.textContent=c.name}if(c&&LS.lastRg!==c.code){LS.lastRg=c.code;save()}},350)}
 (async()=>{try{let d=null,code='one';
- try{const r=await fetch('data/index.json');if(r.ok){IDX=await r.json();code=IDX.start}}catch(e){}
+ try{const r=await fetch('data/index.json');if(r.ok){IDX=await r.json();code=IDX.regions.some(x=>x.code===LS.lastRg)?LS.lastRg:IDX.start}}catch(e){}
  if(IDX){d=await (await fetch('data/'+code+'.json')).json();const st=IDX.regions.find(r=>r.code===code)||IDX.regions[0];RG=st.name;NOW=IDX.now;const an=$('areaNm');if(an)an.textContent=RG}
  else{d=await (await fetch('data.json')).json();NOW=d.now;if(d.region){RG=d.region;const an=$('areaNm');if(an)an.textContent=RG}}
  UPD=d.upd||'';ingest(d,code);const F=d.focus;FR=F;const {lat0,lng0,kx,ky}=G0;FOCUS={x0:(F[1]-lng0)*kx,x1:(F[3]-lng0)*kx,y0:-(F[2]-lat0)*ky,y1:-(F[0]-lat0)*ky};
@@ -585,7 +586,7 @@ function initK(){try{const dv=document.createElement('div');dv.id='kmap';dv.styl
  KMAP=new kakao.maps.Map(dv,{center:new kakao.maps.LatLng(FR?(FR[0]+FR[2])/2:37.485,FR?(FR[1]+FR[3])/2:126.895),level:4});KMODE=true;cv.style.pointerEvents='none';mapEl.classList.add('kk');
  ['bounds_changed','zoom_changed','idle'].forEach(ev=>kakao.maps.event.addListener(KMAP,ev,()=>dirty=true));
  kakao.maps.event.addListener(KMAP,'click',e=>{const pt=KMAP.getProjection().containerPointFromCoords(e.latLng);tap(pt.x,pt.y)});
- fit();dirty=true}catch(e){KMODE=false}}
+ fit();if(PEND){KMAP.setLevel(3);KMAP.setCenter(new kakao.maps.LatLng(PEND.la,PEND.ln));PEND=null}dirty=true}catch(e){KMODE=false}}
 const GEO={};
 function bldPos(sp,cb){const k=sp.addr.split(',')[0].trim();if(GEO[k])return cb(GEO[k]);const fb=new kakao.maps.LatLng(sp.lat,sp.lng);
  try{new kakao.maps.services.Geocoder().addressSearch(k,(r,st)=>{const p=st===kakao.maps.services.Status.OK&&r[0]?new kakao.maps.LatLng(+r[0].y,+r[0].x):fb;GEO[k]=p;cb(p)})}catch(e){cb(fb)}}
@@ -627,7 +628,7 @@ $$('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go;if(k==='o'){NONE=
 $$('[data-live]').forEach(b=>b.onclick=()=>{const id=b.querySelector('.tick').dataset.id;if(id)openSpot(+id)});
 
 /* ===== 시작 ===== */
-function maybeStart(){if(!dataReady||!introDone)return;$('loading').remove();loadKakao();
+function maybeStart(){if(!dataReady||!introDone)return;$('loading').remove();loadKakao();if(!LS.lastRg&&!LS.geoAsk){LS.geoAsk=1;save();setTimeout(()=>goHere(true),1500)}
  yr.max=NOW;yr.min=Math.max(1990,Math.floor(Math.min(...S.map(s=>s.ten[0].s))));resize();fit();buildNews();tick();setInterval(tick,3200);
  $$('.upd').forEach(u=>u.textContent=UPD.slice(5,10).replace('-','.')+' 갱신');
  const n30=NEWS.filter(n=>n.y>NOW-1/12);countUp('sN',n30.filter(n=>n.k==='n').length);countUp('sX',n30.filter(n=>n.k==='x').length);countUp('sO',S.filter(s=>s.st.open).length);
@@ -657,7 +658,17 @@ function bindSearch(inp,out){
   if(b.dataset.rg){remember();const r=IDX.regions.find(x=>x.code===b.dataset.rg);fin(()=>goRegion(r));return}
   remember();if(b.dataset.bk){const bd=BMAP[b.dataset.bk];fin(()=>goBld(bd));return}
   const sp=S[+b.dataset.id];fin(()=>goTo(sp))}}
-function goRegion(r){loadRegion(r.code);const F=r.focus;if(KMODE){KMAP.setBounds(new kakao.maps.LatLngBounds(new kakao.maps.LatLng(F[0],F[1]),new kakao.maps.LatLng(F[2],F[3])))}else{const {lat0,lng0,kx,ky}=G0,x0=(F[1]-lng0)*kx,x1=(F[3]-lng0)*kx,y0=-(F[2]-lat0)*ky,y1=-(F[0]-lat0)*ky;K=Math.min(W/((x1-x0)*1.08),H/((y1-y0)*1.08));OX=W/2-(x0+x1)/2*K;OY=H/2-(y0+y1)/2*K}dirty=true;RG=r.name;const a=$('areaNm');if(a)a.textContent=r.name;toast(r.name+'로 왔어요')}
+function goRegion(r){loadRegion(r.code);const F=r.focus;if(KMODE){KMAP.setBounds(new kakao.maps.LatLngBounds(new kakao.maps.LatLng(F[0],F[1]),new kakao.maps.LatLng(F[2],F[3])))}else{const {lat0,lng0,kx,ky}=G0,x0=(F[1]-lng0)*kx,x1=(F[3]-lng0)*kx,y0=-(F[2]-lat0)*ky,y1=-(F[0]-lat0)*ky;K=Math.min(W/((x1-x0)*1.08),H/((y1-y0)*1.08));OX=W/2-(x0+x1)/2*K;OY=H/2-(y0+y1)/2*K}dirty=true;FR=F;RG=r.name;LS.lastRg=r.code;save();const a=$('areaNm');if(a)a.textContent=r.name;toast(r.name+'로 왔어요')}
+const SIDO={'서울특별시':'서울','경기도':'경기','인천광역시':'인천','부산광역시':'부산','대구광역시':'대구','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종'};
+let PEND=null;function inRg(lat,lng){if(!IDX)return null;return IDX.regions.find(r=>{const b=r.bbox;return lat>=b[0]&&lat<=b[2]&&lng>=b[1]&&lng<=b[3]})||null}
+function goHere(first){if(!navigator.geolocation){if(!first)toast('이 폰에서는 위치를 쓸 수 없어요');return}if(!first)toast('지금 계신 곳을 찾고 있어요');
+ navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,ln=p.coords.longitude,r=inRg(la,ln);if(!r){if(!first)toast('계신 곳은 아직 준비 중이에요. 동네를 골라 주세요');return}goRegion(r);PEND={la,ln};if(KMODE){KMAP.setLevel(3);KMAP.setCenter(new kakao.maps.LatLng(la,ln));PEND=null}},()=>{if(!first)toast('위치를 못 찾았어요. 동네를 골라 주세요')},{timeout:9000,maximumAge:600000})}
+function regionSheet(){openSheet(box=>{if(!IDX){box.innerHTML=head('동네 고르기');return}const G={};IDX.regions.forEach(r=>{const g=SIDO[r.sido]||r.sido||'지역';(G[g]=G[g]||[]).push(r)});
+ box.innerHTML=`${head('동네 고르기')}<div class="rgsel"><button class="here" data-here>지금 내 위치로 보기</button><input class="rq" id="rgQ" placeholder="구 이름 직접 넣기 (예: 분당)" autocomplete="off">${Object.entries(G).map(([g,L])=>`<div class="sgt">${esc(g)}</div><div class="qgrid">${L.sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(r=>`<button data-rgc="${r.code}" class="${r.name===RG?'on':''}">${esc(r.name)}</button>`).join('')}</div>`).join('')}</div>`;
+ const q=box.querySelector('#rgQ');q.oninput=()=>{const v=q.value.trim();box.querySelectorAll('[data-rgc]').forEach(b=>b.style.opacity=!v||b.textContent.includes(v)?1:.25)};
+ q.onkeydown=e=>{if(e.key!=='Enter')return;const v=q.value.trim();const r=v&&IDX.regions.find(r=>r.name.includes(v));if(r){back();goRegion(r)}else toast('그 이름의 동네는 아직 없어요')};
+ box.onclick=e=>{const b=e.target.closest('[data-rgc],[data-here]');if(!b)return;if(b.dataset.here!=null){back();goHere(false);return}const r=IDX.regions.find(x=>x.code===b.dataset.rgc);back();goRegion(r)}})}
+$('areaNm').onclick=regionSheet;
 function goBld(b){const sp=b.sp[0];if(KMODE){KMAP.setLevel(2);KMAP.setCenter(new kakao.maps.LatLng(sp.lat,sp.lng))}else{K=Math.max(K,2.6);OX=W/2-sp.x*K;OY=H/2-sp.y*K}dirty=true;openBld(b)}
 function goTo(sp){if(KMODE){KMAP.setLevel(2);KMAP.setCenter(new kakao.maps.LatLng(sp.lat,sp.lng))}else{K=Math.max(K,2.2);OX=W/2-sp.x*K;OY=H/2-sp.y*K}dirty=true;openSpot(sp.id)}
 bindSearch($('q'),$('found'));bindSearch($('q2'),$('found2'));
