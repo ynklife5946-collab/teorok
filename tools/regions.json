@@ -234,5 +234,105 @@
   "code": "michuhol",
   "name": "미추홀구",
   "prefix": "인천광역시 미추홀구"
+ },
+ {
+  "code": "uijeongbu",
+  "name": "의정부시",
+  "prefix": "경기도 의정부시"
+ },
+ {
+  "code": "namyangju",
+  "name": "남양주시",
+  "prefix": "경기도 남양주시"
+ },
+ {
+  "code": "hanam",
+  "name": "하남시",
+  "prefix": "경기도 하남시"
+ },
+ {
+  "code": "gwangmyeong",
+  "name": "광명시",
+  "prefix": "경기도 광명시"
+ },
+ {
+  "code": "siheung",
+  "name": "시흥시",
+  "prefix": "경기도 시흥시"
+ },
+ {
+  "code": "gimpo",
+  "name": "김포시",
+  "prefix": "경기도 김포시"
+ },
+ {
+  "code": "paju",
+  "name": "파주시",
+  "prefix": "경기도 파주시"
+ },
+ {
+  "code": "pyeongtaek",
+  "name": "평택시",
+  "prefix": "경기도 평택시"
+ },
+ {
+  "code": "guri",
+  "name": "구리시",
+  "prefix": "경기도 구리시"
+ },
+ {
+  "code": "gunpo",
+  "name": "군포시",
+  "prefix": "경기도 군포시"
+ },
+ {
+  "code": "uiwang",
+  "name": "의왕시",
+  "prefix": "경기도 의왕시"
+ },
+ {
+  "code": "osan",
+  "name": "오산시",
+  "prefix": "경기도 오산시"
+ },
+ {
+  "code": "gwacheon",
+  "name": "과천시",
+  "prefix": "경기도 과천시"
+ },
+ {
+  "code": "icheon",
+  "name": "이천시",
+  "prefix": "경기도 이천시"
+ },
+ {
+  "code": "gwangju_gg",
+  "name": "광주시",
+  "prefix": "경기도 광주시"
+ },
+ {
+  "code": "yangju",
+  "name": "양주시",
+  "prefix": "경기도 양주시"
+ },
+ {
+  "code": "anseong",
+  "name": "안성시",
+  "prefix": "경기도 안성시"
+ },
+ {
+  "code": "pocheon",
+  "name": "포천시",
+  "prefix": "경기도 포천시"
+ },
+ {
+  "code": "yeoju",
+  "name": "여주시",
+  "prefix": "경기도 여주시"
+ },
+ {
+  "code": "dongducheon",
+  "name": "동두천시",
+  "prefix": "경기도 동두천시"
  }
 ]
