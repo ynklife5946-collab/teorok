@@ -334,5 +334,590 @@
   "code": "dongducheon",
   "name": "동두천시",
   "prefix": "경기도 동두천시"
+ },
+ {
+  "code": "busan_jung",
+  "name": "부산 중구",
+  "prefix": "부산광역시 중구"
+ },
+ {
+  "code": "busan_seo",
+  "name": "부산 서구",
+  "prefix": "부산광역시 서구"
+ },
+ {
+  "code": "busan_dong",
+  "name": "부산 동구",
+  "prefix": "부산광역시 동구"
+ },
+ {
+  "code": "busan_yeongdo",
+  "name": "부산 영도구",
+  "prefix": "부산광역시 영도구"
+ },
+ {
+  "code": "busan_busanjin",
+  "name": "부산 부산진구",
+  "prefix": "부산광역시 부산진구"
+ },
+ {
+  "code": "busan_dongnae",
+  "name": "부산 동래구",
+  "prefix": "부산광역시 동래구"
+ },
+ {
+  "code": "busan_nam",
+  "name": "부산 남구",
+  "prefix": "부산광역시 남구"
+ },
+ {
+  "code": "busan_buk",
+  "name": "부산 북구",
+  "prefix": "부산광역시 북구"
+ },
+ {
+  "code": "busan_haeundae",
+  "name": "부산 해운대구",
+  "prefix": "부산광역시 해운대구"
+ },
+ {
+  "code": "busan_saha",
+  "name": "부산 사하구",
+  "prefix": "부산광역시 사하구"
+ },
+ {
+  "code": "busan_geumjeong",
+  "name": "부산 금정구",
+  "prefix": "부산광역시 금정구"
+ },
+ {
+  "code": "busan_gangseo",
+  "name": "부산 강서구",
+  "prefix": "부산광역시 강서구"
+ },
+ {
+  "code": "busan_yeonje",
+  "name": "부산 연제구",
+  "prefix": "부산광역시 연제구"
+ },
+ {
+  "code": "busan_suyeong",
+  "name": "부산 수영구",
+  "prefix": "부산광역시 수영구"
+ },
+ {
+  "code": "busan_sasang",
+  "name": "부산 사상구",
+  "prefix": "부산광역시 사상구"
+ },
+ {
+  "code": "busan_gijang",
+  "name": "부산 기장군",
+  "prefix": "부산광역시 기장군"
+ },
+ {
+  "code": "daegu_jung",
+  "name": "대구 중구",
+  "prefix": "대구광역시 중구"
+ },
+ {
+  "code": "daegu_dong",
+  "name": "대구 동구",
+  "prefix": "대구광역시 동구"
+ },
+ {
+  "code": "daegu_seo",
+  "name": "대구 서구",
+  "prefix": "대구광역시 서구"
+ },
+ {
+  "code": "daegu_nam",
+  "name": "대구 남구",
+  "prefix": "대구광역시 남구"
+ },
+ {
+  "code": "daegu_buk",
+  "name": "대구 북구",
+  "prefix": "대구광역시 북구"
+ },
+ {
+  "code": "daegu_suseong",
+  "name": "대구 수성구",
+  "prefix": "대구광역시 수성구"
+ },
+ {
+  "code": "daegu_dalseo",
+  "name": "대구 달서구",
+  "prefix": "대구광역시 달서구"
+ },
+ {
+  "code": "daegu_dalseong",
+  "name": "대구 달성군",
+  "prefix": "대구광역시 달성군"
+ },
+ {
+  "code": "daejeon_dong",
+  "name": "대전 동구",
+  "prefix": "대전광역시 동구"
+ },
+ {
+  "code": "daejeon_jung",
+  "name": "대전 중구",
+  "prefix": "대전광역시 중구"
+ },
+ {
+  "code": "daejeon_seo",
+  "name": "대전 서구",
+  "prefix": "대전광역시 서구"
+ },
+ {
+  "code": "daejeon_yuseong",
+  "name": "대전 유성구",
+  "prefix": "대전광역시 유성구"
+ },
+ {
+  "code": "daejeon_daedeok",
+  "name": "대전 대덕구",
+  "prefix": "대전광역시 대덕구"
+ },
+ {
+  "code": "ulsan_jung",
+  "name": "울산 중구",
+  "prefix": "울산광역시 중구"
+ },
+ {
+  "code": "ulsan_nam",
+  "name": "울산 남구",
+  "prefix": "울산광역시 남구"
+ },
+ {
+  "code": "ulsan_dong",
+  "name": "울산 동구",
+  "prefix": "울산광역시 동구"
+ },
+ {
+  "code": "ulsan_buk",
+  "name": "울산 북구",
+  "prefix": "울산광역시 북구"
+ },
+ {
+  "code": "ulsan_ulju",
+  "name": "울산 울주군",
+  "prefix": "울산광역시 울주군"
+ },
+ {
+  "code": "sejong",
+  "name": "세종시",
+  "prefix": "세종특별자치시"
+ },
+ {
+  "code": "cheongju_sd",
+  "name": "상당구",
+  "prefix": "충청북도 청주시 상당구"
+ },
+ {
+  "code": "cheongju_sw",
+  "name": "서원구",
+  "prefix": "충청북도 청주시 서원구"
+ },
+ {
+  "code": "cheongju_hd",
+  "name": "흥덕구",
+  "prefix": "충청북도 청주시 흥덕구"
+ },
+ {
+  "code": "cheongju_cw",
+  "name": "청원구",
+  "prefix": "충청북도 청주시 청원구"
+ },
+ {
+  "code": "chungju",
+  "name": "충주시",
+  "prefix": "충청북도 충주시"
+ },
+ {
+  "code": "jecheon",
+  "name": "제천시",
+  "prefix": "충청북도 제천시"
+ },
+ {
+  "code": "boeun",
+  "name": "보은군",
+  "prefix": "충청북도 보은군"
+ },
+ {
+  "code": "okcheon",
+  "name": "옥천군",
+  "prefix": "충청북도 옥천군"
+ },
+ {
+  "code": "yeongdong",
+  "name": "영동군",
+  "prefix": "충청북도 영동군"
+ },
+ {
+  "code": "jeungpyeong",
+  "name": "증평군",
+  "prefix": "충청북도 증평군"
+ },
+ {
+  "code": "jincheon",
+  "name": "진천군",
+  "prefix": "충청북도 진천군"
+ },
+ {
+  "code": "goesan",
+  "name": "괴산군",
+  "prefix": "충청북도 괴산군"
+ },
+ {
+  "code": "eumseong",
+  "name": "음성군",
+  "prefix": "충청북도 음성군"
+ },
+ {
+  "code": "danyang",
+  "name": "단양군",
+  "prefix": "충청북도 단양군"
+ },
+ {
+  "code": "cheonan_dn",
+  "name": "동남구",
+  "prefix": "충청남도 천안시 동남구"
+ },
+ {
+  "code": "cheonan_sb",
+  "name": "서북구",
+  "prefix": "충청남도 천안시 서북구"
+ },
+ {
+  "code": "asan",
+  "name": "아산시",
+  "prefix": "충청남도 아산시"
+ },
+ {
+  "code": "gongju",
+  "name": "공주시",
+  "prefix": "충청남도 공주시"
+ },
+ {
+  "code": "boryeong",
+  "name": "보령시",
+  "prefix": "충청남도 보령시"
+ },
+ {
+  "code": "seosan",
+  "name": "서산시",
+  "prefix": "충청남도 서산시"
+ },
+ {
+  "code": "nonsan",
+  "name": "논산시",
+  "prefix": "충청남도 논산시"
+ },
+ {
+  "code": "gyeryong",
+  "name": "계룡시",
+  "prefix": "충청남도 계룡시"
+ },
+ {
+  "code": "dangjin",
+  "name": "당진시",
+  "prefix": "충청남도 당진시"
+ },
+ {
+  "code": "geumsan",
+  "name": "금산군",
+  "prefix": "충청남도 금산군"
+ },
+ {
+  "code": "buyeo",
+  "name": "부여군",
+  "prefix": "충청남도 부여군"
+ },
+ {
+  "code": "seocheon",
+  "name": "서천군",
+  "prefix": "충청남도 서천군"
+ },
+ {
+  "code": "cheongyang",
+  "name": "청양군",
+  "prefix": "충청남도 청양군"
+ },
+ {
+  "code": "hongseong",
+  "name": "홍성군",
+  "prefix": "충청남도 홍성군"
+ },
+ {
+  "code": "yesan",
+  "name": "예산군",
+  "prefix": "충청남도 예산군"
+ },
+ {
+  "code": "taean",
+  "name": "태안군",
+  "prefix": "충청남도 태안군"
+ },
+ {
+  "code": "pohang_nam",
+  "name": "포항 남구",
+  "prefix": "경상북도 포항시 남구"
+ },
+ {
+  "code": "pohang_buk",
+  "name": "포항 북구",
+  "prefix": "경상북도 포항시 북구"
+ },
+ {
+  "code": "gumi",
+  "name": "구미시",
+  "prefix": "경상북도 구미시"
+ },
+ {
+  "code": "gyeongsan",
+  "name": "경산시",
+  "prefix": "경상북도 경산시"
+ },
+ {
+  "code": "gyeongju",
+  "name": "경주시",
+  "prefix": "경상북도 경주시"
+ },
+ {
+  "code": "andong",
+  "name": "안동시",
+  "prefix": "경상북도 안동시"
+ },
+ {
+  "code": "gimcheon",
+  "name": "김천시",
+  "prefix": "경상북도 김천시"
+ },
+ {
+  "code": "yeongju",
+  "name": "영주시",
+  "prefix": "경상북도 영주시"
+ },
+ {
+  "code": "yeongcheon",
+  "name": "영천시",
+  "prefix": "경상북도 영천시"
+ },
+ {
+  "code": "sangju",
+  "name": "상주시",
+  "prefix": "경상북도 상주시"
+ },
+ {
+  "code": "mungyeong",
+  "name": "문경시",
+  "prefix": "경상북도 문경시"
+ },
+ {
+  "code": "chilgok",
+  "name": "칠곡군",
+  "prefix": "경상북도 칠곡군"
+ },
+ {
+  "code": "uiseong",
+  "name": "의성군",
+  "prefix": "경상북도 의성군"
+ },
+ {
+  "code": "cheongsong",
+  "name": "청송군",
+  "prefix": "경상북도 청송군"
+ },
+ {
+  "code": "yeongyang",
+  "name": "영양군",
+  "prefix": "경상북도 영양군"
+ },
+ {
+  "code": "yeongdeok",
+  "name": "영덕군",
+  "prefix": "경상북도 영덕군"
+ },
+ {
+  "code": "cheongdo",
+  "name": "청도군",
+  "prefix": "경상북도 청도군"
+ },
+ {
+  "code": "goryeong",
+  "name": "고령군",
+  "prefix": "경상북도 고령군"
+ },
+ {
+  "code": "seongju",
+  "name": "성주군",
+  "prefix": "경상북도 성주군"
+ },
+ {
+  "code": "yecheon",
+  "name": "예천군",
+  "prefix": "경상북도 예천군"
+ },
+ {
+  "code": "bonghwa",
+  "name": "봉화군",
+  "prefix": "경상북도 봉화군"
+ },
+ {
+  "code": "uljin",
+  "name": "울진군",
+  "prefix": "경상북도 울진군"
+ },
+ {
+  "code": "ulleung",
+  "name": "울릉군",
+  "prefix": "경상북도 울릉군"
+ },
+ {
+  "code": "cw_uichang",
+  "name": "의창구",
+  "prefix": "경상남도 창원시 의창구"
+ },
+ {
+  "code": "cw_seongsan",
+  "name": "성산구",
+  "prefix": "경상남도 창원시 성산구"
+ },
+ {
+  "code": "cw_happo",
+  "name": "마산합포구",
+  "prefix": "경상남도 창원시 마산합포구"
+ },
+ {
+  "code": "cw_hoewon",
+  "name": "마산회원구",
+  "prefix": "경상남도 창원시 마산회원구"
+ },
+ {
+  "code": "cw_jinhae",
+  "name": "진해구",
+  "prefix": "경상남도 창원시 진해구"
+ },
+ {
+  "code": "gimhae",
+  "name": "김해시",
+  "prefix": "경상남도 김해시"
+ },
+ {
+  "code": "yangsan",
+  "name": "양산시",
+  "prefix": "경상남도 양산시"
+ },
+ {
+  "code": "jinju",
+  "name": "진주시",
+  "prefix": "경상남도 진주시"
+ },
+ {
+  "code": "geoje",
+  "name": "거제시",
+  "prefix": "경상남도 거제시"
+ },
+ {
+  "code": "tongyeong",
+  "name": "통영시",
+  "prefix": "경상남도 통영시"
+ },
+ {
+  "code": "sacheon",
+  "name": "사천시",
+  "prefix": "경상남도 사천시"
+ },
+ {
+  "code": "miryang",
+  "name": "밀양시",
+  "prefix": "경상남도 밀양시"
+ },
+ {
+  "code": "uiryeong",
+  "name": "의령군",
+  "prefix": "경상남도 의령군"
+ },
+ {
+  "code": "haman",
+  "name": "함안군",
+  "prefix": "경상남도 함안군"
+ },
+ {
+  "code": "changnyeong",
+  "name": "창녕군",
+  "prefix": "경상남도 창녕군"
+ },
+ {
+  "code": "goseong_gn",
+  "name": "경남 고성군",
+  "prefix": "경상남도 고성군"
+ },
+ {
+  "code": "namhae",
+  "name": "남해군",
+  "prefix": "경상남도 남해군"
+ },
+ {
+  "code": "hadong",
+  "name": "하동군",
+  "prefix": "경상남도 하동군"
+ },
+ {
+  "code": "sancheong",
+  "name": "산청군",
+  "prefix": "경상남도 산청군"
+ },
+ {
+  "code": "hamyang",
+  "name": "함양군",
+  "prefix": "경상남도 함양군"
+ },
+ {
+  "code": "geochang",
+  "name": "거창군",
+  "prefix": "경상남도 거창군"
+ },
+ {
+  "code": "hapcheon",
+  "name": "합천군",
+  "prefix": "경상남도 합천군"
+ },
+ {
+  "code": "jeju",
+  "name": "제주시",
+  "prefix": "제주특별자치도 제주시"
+ },
+ {
+  "code": "seogwipo",
+  "name": "서귀포시",
+  "prefix": "제주특별자치도 서귀포시"
+ },
+ {
+  "code": "ganghwa",
+  "name": "강화군",
+  "prefix": "인천광역시 강화군"
+ },
+ {
+  "code": "ongjin",
+  "name": "옹진군",
+  "prefix": "인천광역시 옹진군"
+ },
+ {
+  "code": "gapyeong",
+  "name": "가평군",
+  "prefix": "경기도 가평군"
+ },
+ {
+  "code": "yangpyeong",
+  "name": "양평군",
+  "prefix": "경기도 양평군"
+ },
+ {
+  "code": "yeoncheon",
+  "name": "연천군",
+  "prefix": "경기도 연천군"
  }
 ]

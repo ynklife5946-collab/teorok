@@ -661,7 +661,7 @@ function bindSearch(inp,out){
   remember();if(b.dataset.bk){const bd=BMAP[b.dataset.bk];fin(()=>goBld(bd));return}
   const sp=S[+b.dataset.id];fin(()=>goTo(sp))}}
 function goRegion(r){loadRegion(r.code);const F=r.focus;if(KMODE){KMAP.setBounds(new kakao.maps.LatLngBounds(new kakao.maps.LatLng(F[0],F[1]),new kakao.maps.LatLng(F[2],F[3])))}else{const {lat0,lng0,kx,ky}=G0,x0=(F[1]-lng0)*kx,x1=(F[3]-lng0)*kx,y0=-(F[2]-lat0)*ky,y1=-(F[0]-lat0)*ky;K=Math.min(W/((x1-x0)*1.08),H/((y1-y0)*1.08));OX=W/2-(x0+x1)/2*K;OY=H/2-(y0+y1)/2*K}dirty=true;FR=F;RG=r.name;LS.lastRg=r.code;save();const a=$('areaNm');if(a)a.textContent=r.name;toast(r.name+'로 왔어요')}
-const SIDO={'서울특별시':'서울','경기도':'경기','인천광역시':'인천','부산광역시':'부산','대구광역시':'대구','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종'};
+const SIDO={'서울특별시':'서울','경기도':'경기','인천광역시':'인천','부산광역시':'부산','대구광역시':'대구','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','충청북도':'충북','충청남도':'충남','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주','강원특별자치도':'강원','전북특별자치도':'전북'};
 let PEND=null;function inRg(lat,lng){if(!IDX)return null;return IDX.regions.find(r=>{const b=r.bbox;return lat>=b[0]&&lat<=b[2]&&lng>=b[1]&&lng<=b[3]})||null}
 function goHere(first){if(!navigator.geolocation){if(!first)toast('이 폰에서는 위치를 쓸 수 없어요');return}if(!first)toast('지금 계신 곳을 찾고 있어요');
  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,ln=p.coords.longitude,r=inRg(la,ln);if(!r){if(!first)toast('계신 곳은 아직 준비 중이에요. 동네를 골라 주세요');return}goRegion(r);PEND={la,ln};if(KMODE){KMAP.setLevel(3);KMAP.setCenter(new kakao.maps.LatLng(la,ln));PEND=null}},()=>{if(!first)toast('위치를 못 찾았어요. 동네를 골라 주세요')},{timeout:9000,maximumAge:600000})}

@@ -2,8 +2,7 @@ name: 터록 자료 갱신과 배포
 
 on:
   schedule:
-    - cron: '0 18 * * *'   # 매일 새벽 3시(한국 시간)
-    - cron: '0 6 * * *'    # 매일 오후 3시(처음 채울 때 빨리 채우려고)
+    - cron: '17 0,6,12,18 * * *'   # 하루 4번(전국 처음 채우는 동안, 다 채우면 하루 1번으로 줄임)
   workflow_dispatch:        # 버튼으로 바로 돌리기
   push:
     branches: [main]        # 화면 파일을 바꿔 올리면 바로 배포
@@ -38,6 +37,7 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           MAX_MIN: '280'
+          KEEP_FOR_UPDATE: '0.25'
         run: python tools/fetch.py
 
       - name: 받은 자료 보관

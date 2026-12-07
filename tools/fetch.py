@@ -111,7 +111,7 @@ def main():
     upd = sorted([rg for rg in regions if st[rg['code']][0]], key=lambda rg: st[rg['code']][1])
     print('다 받은 지역', len(upd), '/ 새로 받는 지역', len(new), flush=True)
     # 1) 새 지역 채우기: 시간의 40%까지  2) 오래된 지역부터 갱신  3) 남은 시간은 다시 새 지역
-    work(new, today, MAX_SEC * 0.6)
+    work(new, today, MAX_SEC * float(os.environ.get('KEEP_FOR_UPDATE', '0.6')))
     work(upd, today, 180)
     work(new, today, 180)
     print('이번 회차 끝', flush=True)
