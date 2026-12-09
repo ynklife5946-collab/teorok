@@ -111,6 +111,20 @@ def main():
     upd = sorted([rg for rg in regions if st[rg['code']][0]], key=lambda rg: st[rg['code']][1])
     print('다 받은 지역', len(upd), '/ 새로 받는 지역', len(new), flush=True)
     # 1) 새 지역 채우기: 시간의 40%까지  2) 오래된 지역부터 갱신  3) 남은 시간은 다시 새 지역
+    shard = os.environ.get('SHARD', '')
+    if shard:
+        # 여러 일꾼이 새 지역을 나눠 받음(i/N 중 내 몫만), 갱신은 안 함
+        i, n = map(int, shard.split('/'))
+        mine = [rg for k, rg in enumerate(new) if k % n == i]
+        print('내 몫', [rg['name'] for rg in mine], flush=True)
+        work(mine, today, 180)
+        open(os.path.join(ROOT, 'shard_codes.txt'), 'w').write('\n'.join(rg['code'] for rg in mine))
+        print('이번 회차 끝', flush=True)
+        return
+    if os.environ.get('ONLY_UPDATE'):
+        work(upd, today, 180)
+        print('이번 회차 끝', flush=True)
+        return
     work(new, today, MAX_SEC * float(os.environ.get('KEEP_FOR_UPDATE', '0.6')))
     work(upd, today, 180)
     work(new, today, 180)

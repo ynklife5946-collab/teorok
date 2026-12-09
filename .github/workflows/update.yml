@@ -12,7 +12,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  shard:
+    # 새 지역을 일꾼 4명이 나눠 동시에 받음(공개 저장소라 무료)
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 받아 둔 자료 꺼내기
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: teorok-cache-${{ github.run_id }}
+          restore-keys: teorok-cache-
+      - name: 새 지역 나눠 받기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          MAX_MIN: '300'
+          SHARD: ${{ matrix.i }}/4
+        run: python tools/fetch.py
+      - name: 내 몫 묶기
+        if: always()
+        run: |
+          touch shard_codes.txt
+          dirs=""; for c in $(cat shard_codes.txt); do [ -d "cache/$c" ] && dirs="$dirs cache/$c"; done
+          if [ -n "$dirs" ]; then tar czf shard.tgz $dirs; else tar czf shard.tgz --files-from /dev/null; fi
+      - name: 내 몫 넘기기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.i }}
+          path: shard.tgz
+          retention-days: 2
+
   update:
+    needs: shard
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -32,12 +74,26 @@ jobs:
           key: teorok-cache-${{ github.run_id }}
           restore-keys: teorok-cache-
 
-      - name: 공공데이터 받기
+      - name: 일꾼들이 받은 새 지역 합치기
+        if: github.event_name != 'push'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+
+      - name: 합친 자료 풀기
+        if: github.event_name != 'push'
+        run: |
+          mkdir -p cache
+          for f in shards/*/shard.tgz; do [ -f "$f" ] && tar xzf "$f"; done
+          ls cache | wc -l
+
+      - name: 다 받은 지역 갱신
         if: github.event_name != 'push'
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-          MAX_MIN: '280'
-          KEEP_FOR_UPDATE: '0.25'
+          MAX_MIN: '150'
+          ONLY_UPDATE: '1'
         run: python tools/fetch.py
 
       - name: 받은 자료 보관
