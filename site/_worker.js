@@ -657,6 +657,7 @@ async function handleBeforeApi(req, env, url) {
   if (req.method !== 'GET') return bJson(req, { error: 'method' }, 405, 'no-store');
   const name = url.pathname.slice('/api/before/'.length);
   try {
+    if (name === 'bld') return beforeBld(req, env, url);
     if (name === 'regions') {
       const idx = await getIndex(env, url);
       return bJson(req, {
@@ -741,4 +742,53 @@ async function handleBeforeApi(req, env, url) {
   } catch (e) {
     return bJson(req, { error: 'fail', msg: e && e.userMsg ? e.userMsg : '잠시 뒤 다시 시도해 주세요.' }, 200, 'no-store');
   }
+}
+
+
+// ── 건물 정보(건축물대장): 준공연도·층수·용도·호실별 면적 ──
+// 주소의 법정동코드(b)·번(bun)·지(ji)는 화면이 카카오 주소 검색으로 알아내서 보냄
+async function bldApi(env, op, q) {
+  const u = 'https://apis.data.go.kr/1613000/BldRgstHubService/' + op + '?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, _type: 'json', numOfRows: '100', pageNo: '1', ...q });
+  const r = await fetch(u, { cf: { cacheTtl: 86400 } });
+  if (!r.ok) return [];
+  let j; try { j = await r.json(); } catch (e) { return []; }
+  const it = j && j.response && j.response.body && j.response.body.items;
+  const a = it && it.item;
+  return Array.isArray(a) ? a : a ? [a] : [];
+}
+async function beforeBld(req, env, url) {
+  if (!env.DATA_GO_KR_KEY) return bJson(req, { error: 'nokey' }, 200, 'no-store');
+  const b = (url.searchParams.get('b') || '').replace(/\D/g, '');
+  const bun = (url.searchParams.get('bun') || '').replace(/\D/g, '');
+  const ji = (url.searchParams.get('ji') || '0').replace(/\D/g, '') || '0';
+  if (b.length !== 10 || !bun) return bJson(req, { error: 'addr' }, 200, 'no-store');
+  const hos = (url.searchParams.get('ho') || '').split(',').map((x) => x.replace(/\D/g, '')).filter(Boolean).slice(0, 12);
+  const cacheKey = new Request('https://cache.before/bld/' + b + '/' + bun + '/' + ji + '/' + hos.join('_'));
+  const cache = caches.default;
+  const hit = await cache.match(cacheKey);
+  if (hit) return new Response(hit.body, { headers: bHeaders(req, { 'cache-control': 'public, max-age=86400' }) });
+  const base = { sigunguCd: b.slice(0, 5), bjdongCd: b.slice(5), platGbCd: '0', bun: bun.padStart(4, '0'), ji: ji.padStart(4, '0') };
+  const titles = await bldApi(env, 'getBrTitleInfo', base);
+  const main = titles.filter((t) => String(t.mainAtchGbCdNm || '').includes('주')).sort((x, y) => (+y.totArea || 0) - (+x.totArea || 0))[0] || titles[0];
+  const out = { ok: true, ho: {} };
+  if (main) {
+    out.name = main.bldNm || '';
+    out.done = String(main.useAprDay || '').trim();
+    out.use = main.mainPurpsCdNm || '';
+    out.up = +main.grndFlrCnt || 0;
+    out.down = +main.ugrndFlrCnt || 0;
+    out.area = +main.totArea || 0;
+    out.dongs = titles.length;
+  }
+  // 호실별 전용면적(전유부)
+  await Promise.all(hos.map(async (h) => {
+    const rows = await bldApi(env, 'getBrExposPubuseAreaInfo', { ...base, hoNm: h + '호' });
+    let rs = rows.filter((r) => String(r.exposPubuseGbCdNm || '').includes('전유'));
+    if (!rs.length) rs = (await bldApi(env, 'getBrExposPubuseAreaInfo', { ...base, hoNm: h })).filter((r) => String(r.exposPubuseGbCdNm || '').includes('전유'));
+    const area = rs.reduce((v, r) => v + (+r.area || 0), 0);
+    if (area) out.ho[h] = { area: +area.toFixed(1), use: (rs[0].mainPurpsCdNm || rs[0].etcPurps || '').trim(), flr: (rs[0].flrNoNm || '').trim() };
+  }));
+  const body = JSON.stringify(out);
+  if (main || Object.keys(out.ho).length) await cache.put(cacheKey, new Response(body, { headers: { 'cache-control': 'public, max-age=604800' } }));
+  return new Response(body, { headers: bHeaders(req, { 'cache-control': 'public, max-age=86400' }) });
 }

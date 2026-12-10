@@ -117,6 +117,13 @@ jobs:
       - name: 지역별 파일 만들기
         run: python tools/build.py
 
+      - name: 서버에 공공데이터 키 넣기 (건축물대장 조회용, 키는 화면에 안 보임)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: printf '%s' "$DATA_GO_KR_KEY" | npx --yes wrangler@3 pages secret put DATA_GO_KR_KEY --project-name teorok >/dev/null 2>&1 && echo "키 넣기 끝" || echo "키 넣기 실패(배포는 계속)"
+
       - name: 클라우드플레어에 올리기
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

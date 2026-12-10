@@ -168,6 +168,9 @@ button.dist{font-size:inherit;height:auto}
 .hero .chain b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero .chain span{grid-column:2;color:var(--sub);font-size:.84rem;white-space:nowrap;font-variant-numeric:tabular-nums}
 .placego{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:13px;background:#fee500;color:#191919;font-weight:800;margin-top:10px;text-decoration:none}
+.bld{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:11px 13px;border-radius:13px;background:var(--fill);font-weight:700;font-size:.92rem;line-height:1.45}
+.bld svg.i{width:18px;height:18px;color:var(--blue);margin-top:1px}
+.ar{font-weight:600;color:var(--sub);font-size:.86em}
 /* 빈 화면 */
 .empty{text-align:center;padding:48px 20px}
 .empty .ic{width:64px;height:64px;border-radius:18px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;margin:0 auto 14px}
@@ -462,14 +465,14 @@ function unitHTML(u,i,now,k,isFocus){const closed=u.t.filter(t=>t[3]!=null).leng
  const label=u.label||'층·호 표시 없음';
  const sub=cur.length?'지금 '+cur.map(t=>t[0]).join(', '):'지금은 기록상 빈 자리';
  const open=isFocus||(k&&squash(label+' '+u.t.map(t=>t[0]).join(' ')).includes(squash(k)));
- return `<div class="unit${open?' open':''}"><button class="uhead press" data-u="${i}"><div class="ubadge ${lv}">${u.t.length}</div><div class="ut"><b>${esc(label)}</b><small>${closed?closed+'번 바뀜 · ':''}${esc(sub)}</small></div>${IC.chev}</button>
+ return `<div class="unit${open?' open':''}"><button class="uhead press" data-u="${i}"><div class="ubadge ${lv}">${u.t.length}</div><div class="ut"><b>${esc(label)}<span class="ar" data-ho="${(label.match(/(\d+)\s*호/)||[])[1]||''}"></span></b><small>${closed?closed+'번 바뀜 · ':''}${esc(sub)}</small></div>${IC.chev}</button>
  <div class="ubody"><div class="tl">${u.t.slice().reverse().map(t=>{const e=t[3]==null?now:t[3];return `<div class="trow"><b>${esc(t[0])}<span class="tag ${t[3]==null?'o':'c'}">${t[3]==null?'영업 중':'폐업'}</span></b><span class="d">${dur(e-t[2])}</span><span class="p">${esc(CATS[t[1]]||'')} · ${ym(t[2])} ~ ${t[3]==null?'지금':ym(t[3])}</span><span class="track"><i class="${t[3]==null?'o':''}" style="left:${((t[2]-min)/span*100).toFixed(1)}%;width:${Math.max(1.5,(e-t[2])/span*100).toFixed(1)}%"></i></span></div>`}).join('')}</div>
  <div class="axis"><span>${Math.floor(min)}</span><span>지금</span></div></div></div>`}
 const squash=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
 const ymd=g=>{const y=Math.floor(g),m=Math.min(12,Math.floor((g-y)*12)+1);return y+'.'+String(m).padStart(2,'0')};
 function heroHTML(b,d){if(b.focus<0||!b.units[b.focus])return '';const u=b.units[b.focus],L=u.t.slice().sort((a,c)=>c[2]-a[2]),top=L[0],open=top[3]==null;
  const yrs=Math.floor(d.now-top[2])+1;
- const head=`<div class="ht">${esc(top[0])}<span class="tag ${open?'o':'c'}">${open?'영업 중':'폐업'}</span></div><div class="hs">${esc(u.label||'층·호 표시 없음')} · ${esc(CATS[top[1]]||'')} · ${ymd(top[2])}부터${open?' 영업 중 ('+yrs+'년차)':' '+ymd(top[3])+'까지 '+dur(top[3]-top[2])+' 영업'}</div>`;
+ const head=`<div class="ht">${esc(top[0])}<span class="tag ${open?'o':'c'}">${open?'영업 중':'폐업'}</span></div><div class="hs">${esc(u.label||'층·호 표시 없음')}<span class="ar" data-ho="${(u.label.match(/(\d+)\s*호/)||[])[1]||''}"></span> · ${esc(CATS[top[1]]||'')} · ${ymd(top[2])}부터${open?' 영업 중 ('+yrs+'년차)':' '+ymd(top[3])+'까지 '+dur(top[3]-top[2])+' 영업'}</div>`;
  const prev=L.slice(1);
  return `<div class="hero">${head}${prev.length?'<div class="chain">'+prev.map((t,i)=>`<div><i>${i===0?'바로 전':'그 전'}</i><b>${esc(t[0])}</b><span>${ymd(t[2])}~${t[3]==null?'지금':ymd(t[3])} · ${dur((t[3]==null?d.now:t[3])-t[2])}</span></div>`).join('')+'</div>':'<div class="hs" style="margin-top:8px">이 자리에서 이 가게 전 기록은 없어요.</div>'}</div>`}
 function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한식','카페','치킨·호프','주점','분식','일식','미용실','헬스장'];
@@ -478,6 +481,7 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
  <section class="card">${o.ex?'<span class="ex">'+IC.info.replace('class="i"','class="i" style="width:14px;height:14px"')+'예시 결과예요</span>':''}
   <h1 class="addr">${esc(b.a)}</h1>
   <p class="addr2"><span>${esc(d.region.full)}</span>${o.zip?'<em>우편번호 '+esc(o.zip)+'</em>':''}${o.bld?'<em>'+esc(o.bld)+'</em>':''}${b.lot?'<em>지번 '+esc(b.lot)+'</em>':''}<span id="distBox"></span></p>
+  <div id="bldBox"></div>
   ${heroHTML(b,d)}
   <div class="geo"><div class="rv" id="mapMini"><span class="rvno">지도를 불러오고 있어요</span></div><div class="rv" id="rvMini"><span class="rvno">로드뷰를 불러오고 있어요</span></div></div>
   <div id="placeBox"></div><div id="navBox"></div>
@@ -504,7 +508,7 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
  $('mapBtn').onclick=()=>{ev('to_teorok');location.href='https://teorok.azi-vision.com/'};
  const op=document.querySelector('.unit.open');if(op)setTimeout(()=>op.scrollIntoView({behavior:'smooth',block:'center'}),300);
  const fu=b.focus>=0?b.units[b.focus]:null,cur=fu?fu.t.filter(t=>t[3]==null).pop():null;
- const here={full:d.region.full+' '+b.a,lat:b.lat,lng:b.lng,name:b.a,store:cur?cur[0]:(fu?fu.t[fu.t.length-1][0]:'')};CUR=here;miniMap(here);miniRV(here);distance(here,false)}
+ const here={full:d.region.full+' '+b.a,lat:b.lat,lng:b.lng,name:b.a,store:cur?cur[0]:(fu?fu.t[fu.t.length-1][0]:'')};CUR=here;miniMap(here);loadKakao().then(()=>posOf(here,()=>bldInfo(here,b))).catch(()=>{});miniRV(here);distance(here,false)}
 async function miniMap(h){const el=$('mapMini');if(!el)return;try{await loadKakao()}catch(e){el.innerHTML=rvNo('지도를 불러오지 못했어요');return}
  posOf(h,t=>{if(!el.isConnected||CUR!==h)return;el.innerHTML='<div class="rvin"></div><a class="rvbig press" target="_blank" rel="noopener">크게 보기</a>';
   const m=new kakao.maps.Map(el.querySelector('.rvin'),{center:t,level:3,draggable:false,scrollwheel:false,disableDoubleClickZoom:true});new kakao.maps.Marker({position:t,map:m});
@@ -513,7 +517,21 @@ async function miniMap(h){const el=$('mapMini');if(!el)return;try{await loadKaka
 /* 로드뷰(카카오) */
 const KAKAO_KEY=location.hostname.startsWith('before.')?'920345b9eed86071d51c2c1b79600001':'3915a0f72cb12ca5a2067638e6ab9193';let kReady=null,CUR=null;const GEO={};
 function loadKakao(){return kReady||(kReady=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_KEY+'&autoload=false&libraries=services';sc.onload=()=>{try{kakao.maps.load(ok)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}))}
-function posOf(h,cb){if(GEO[h.full])return cb(GEO[h.full]);const fb=new kakao.maps.LatLng(h.lat,h.lng);try{new kakao.maps.services.Geocoder().addressSearch(h.full,(r,st)=>{const p=st===kakao.maps.services.Status.OK&&r[0]?new kakao.maps.LatLng(+r[0].y,+r[0].x):fb;GEO[h.full]=p;cb(p)})}catch(e){cb(fb)}}
+const ADR={};
+function posOf(h,cb){if(GEO[h.full])return cb(GEO[h.full]);const fb=new kakao.maps.LatLng(h.lat,h.lng);try{new kakao.maps.services.Geocoder().addressSearch(h.full,(r,st)=>{const ok=st===kakao.maps.services.Status.OK&&r[0];const p=ok?new kakao.maps.LatLng(+r[0].y,+r[0].x):fb;
+ if(ok&&r[0].address)ADR[h.full]={b:r[0].address.b_code,bun:r[0].address.main_address_no,ji:r[0].address.sub_address_no||'0',bld:r[0].road_address&&r[0].road_address.building_name||'',zip:r[0].road_address&&r[0].road_address.zone_no||''};
+ if(!GEO[h.full])GEO[h.full]=p;cb(GEO[h.full])})}catch(e){cb(fb)}}
+/* 건물 정보(건축물대장): 준공연도·층수·용도·호실 면적 */
+async function bldInfo(h,b){const box=$('bldBox');if(!box)return;const a=ADR[h.full];if(!a||!a.b)return;
+ const hos=[...new Set(b.units.map(u=>(u.label.match(/(\d+)\s*호/)||[])[1]).filter(Boolean))].slice(0,12);
+ try{const d=await (await fetch(API+'bld?'+new URLSearchParams({b:a.b,bun:a.bun,ji:a.ji,ho:hos.join(',')}))).json();if(CUR!==h||!d.ok)return;
+  const yr=d.done&&d.done.length>=4?d.done.slice(0,4):'';const parts=[];
+  if(d.name||a.bld)parts.push(esc(d.name||a.bld));if(yr)parts.push(yr+'년 준공 ('+(new Date().getFullYear()-+yr)+'년 된 건물)');
+  if(d.up)parts.push('지상 '+d.up+'층'+(d.down?' · 지하 '+d.down+'층':''));if(d.use)parts.push(esc(d.use));
+  if(parts.length)box.innerHTML='<div class="bld">'+IC.shop+'<span>'+parts.join(' · ')+'</span></div>';
+  if(a.zip&&!document.querySelector('.addr2 .zipt'))document.querySelector('.addr2 span').insertAdjacentHTML('afterend','<em class="zipt">우편번호 '+esc(a.zip)+'</em>');
+  for(const [ho,v] of Object.entries(d.ho||{})){document.querySelectorAll('[data-ho="'+ho+'"]').forEach(el=>{el.textContent=' · '+v.area+'㎡'+(v.area?' ('+(v.area/3.3058).toFixed(1)+'평)':'')})}
+ }catch(e){}}
 function findPano(h,cb){posOf(h,t=>{const rc=new kakao.maps.RoadviewClient();rc.getNearestPanoId(t,40,id=>{if(id)return cb(id,t);rc.getNearestPanoId(t,90,id2=>cb(id2,t))})})}
 function aimRV(rv,t){kakao.maps.event.addListener(rv,'init',()=>{const p=rv.getPosition(),a1=p.getLat()*Math.PI/180,a2=t.getLat()*Math.PI/180,dl=(t.getLng()-p.getLng())*Math.PI/180;
  const pan=(Math.atan2(Math.sin(dl)*Math.cos(a2),Math.cos(a1)*Math.sin(a2)-Math.sin(a1)*Math.cos(a2)*Math.cos(dl))*180/Math.PI+360)%360;rv.setViewpoint({pan,tilt:0,zoom:0})})}
