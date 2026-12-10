@@ -45,6 +45,8 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/mcp' || url.pathname === '/mcp/') return handleMcp(req, env, url);
+    if (url.pathname.startsWith('/api/before/')) return handleBeforeApi(req, env, url);
+    if (url.hostname.startsWith('before.') || url.pathname === '/before' || url.pathname.startsWith('/before/')) return serveBefore(req, env, url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     if (!env.DB) return json(req, { error: 'no db' }, 503);
@@ -367,17 +369,11 @@ function tokRe(tok) {
   return /^\d/.test(tok) ? new RegExp('(^|[^\\d])' + e + '(?![\\d])') : new RegExp(e);
 }
 
-async function toolPlace(env, url, a) {
-  const address = norm(a.address), keyword = norm(a.keyword);
-  if (!address) throw userErr('주소를 넣어 주세요. 예: "서울 구로구 디지털로 300"');
-  const idx = await getIndex(env, url);
-  const fr = findRegion(idx, address);
-  if (!fr.rg) throw regionMiss(idx, fr, address);
-  const o = await getRegion(env, url, fr.rg.code);
-  const now = o.d.now;
 
+// 주소 나머지(길 이름·번호·층호)와 가게 이름으로 맞는 자리를 찾아 건물별로 묶음 — AI 창구와 BEFORE가 같이 씀
+function matchBuildings(o, restText, keyword) {
   // 주소 나머지를 길 이름·번호·층호로 나눔
-  let rest = fr.rest.replace(/\([^)]*\)/g, ' ').replace(/,/g, ' ');
+  let rest = String(restText || '').replace(/\([^)]*\)/g, ' ').replace(/,/g, ' ');
   rest = rest.replace(/(\S+(?:로|길))\s*(\d+(?:-\d+)?)/, '$1 $2');
   const toks = norm(rest + ' ' + keyword).split(' ').filter(Boolean)
     .map((w) => w.replace(/번지$/, ''));
@@ -402,20 +398,32 @@ async function toolPlace(env, url, a) {
     if (!roadTok && sc === 0) continue;
     scored.push({ sp, sc, miss });
   }
-  if (!scored.length) {
-    throw userErr(fullName(fr.rg) + '에서 "' + norm(fr.rest + ' ' + keyword) + '"에 맞는 자리를 찾지 못했어요. 도로명 주소(길 이름과 건물 번호)로 다시 물어봐 주세요. 터록은 인허가가 필요한 업종(음식점·카페·미용실·병원·약국·헬스장 등)만 담고 있어요.');
-  }
+  if (!scored.length) return [];
   const best = Math.max(...scored.map((x) => x.sc - x.miss));
   let hits = scored.filter((x) => x.sc - x.miss === best).map((x) => x.sp);
 
-  // 건물(주소 앞부분)별로 묶기
   const B = new Map();
   for (const sp of hits) {
-    const base = sp[3].split(',')[0].trim();
+    const base = cleanBase(sp[3]);
     if (!B.has(base)) B.set(base, []);
     B.get(base).push(sp);
   }
-  const blds = [...B.entries()].sort((x, y) => y[1].length - x[1].length);
+  return [...B.entries()].sort((x, y) => y[1].length - x[1].length);
+}
+
+async function toolPlace(env, url, a) {
+  const address = norm(a.address), keyword = norm(a.keyword);
+  if (!address) throw userErr('주소를 넣어 주세요. 예: "서울 구로구 디지털로 300"');
+  const idx = await getIndex(env, url);
+  const fr = findRegion(idx, address);
+  if (!fr.rg) throw regionMiss(idx, fr, address);
+  const o = await getRegion(env, url, fr.rg.code);
+  const now = o.d.now;
+
+  const blds = matchBuildings(o, fr.rest, keyword);
+  if (!blds.length) {
+    throw userErr(fullName(fr.rg) + '에서 "' + norm(fr.rest + ' ' + keyword) + '"에 맞는 자리를 찾지 못했어요. 도로명 주소(길 이름과 건물 번호)로 다시 물어봐 주세요. 터록은 인허가가 필요한 업종(음식점·카페·미용실·병원·약국·헬스장 등)만 담고 있어요.');
+  }
   const lines = [];
   lines.push('터록 자료 기준 (' + fullName(fr.rg) + ', 행정안전부 인허가 공개데이터, ' + (o.d.upd || '').slice(0, 10) + ' 갱신)');
   if (blds.length > 1) lines.push('맞는 건물이 ' + blds.length + '곳이라 앞의 ' + Math.min(3, blds.length) + '곳만 보여 줍니다. 더 정확히 하려면 건물 번호나 층·호수를 넣어 주세요.');
@@ -527,4 +535,157 @@ async function toolArea(env, url, a) {
   lines.push('참고: 인허가 업종만 담겨 있고(옷가게·학원 등 제외), 같은 사장이 이름만 바꾼 경우 따로 셀 수 있어요.');
   lines.push('지도에서 보기: ' + SITE + '/');
   return lines.join('\n');
+}
+
+
+// ───────────────────────── BEFORE (이 자리, 전에는?) ─────────────────────────
+// before.azi-vision.com (또는 teorok.azi-vision.com/before/) — 주소 몇 글자로 바로 결과가 나오는 가벼운 화면
+// 화면 파일은 /before/ 폴더, 자료는 아래 /api/before/* 에서 주소 하나 몫만 보냄
+
+const B_ORIGINS = ['https://before.azi-vision.com', 'https://teorok.azi-vision.com'];
+function bHeaders(req, extra) {
+  const o = req.headers.get('origin') || '';
+  return {
+    'content-type': 'application/json; charset=utf-8',
+    'access-control-allow-origin': B_ORIGINS.includes(o) ? o : B_ORIGINS[0],
+    vary: 'origin',
+    ...extra,
+  };
+}
+const bJson = (req, data, status = 200, cache = 'public, max-age=600') =>
+  new Response(JSON.stringify(data), { status, headers: bHeaders(req, { 'cache-control': cache }) });
+
+async function serveBefore(req, env, url) {
+  const onSub = url.hostname.startsWith('before.');
+  let path = url.pathname;
+  if (!onSub && (path === '/before')) return Response.redirect(url.origin + '/before/' + url.search, 301);
+  if (onSub) path = '/before' + (path === '/' ? '/' : path);
+  if (path === '/before/' || path === '/before/index.html') {
+    const r = await env.ASSETS.fetch(new Request(new URL('/before/index.html', url.origin).toString()));
+    let html = await r.text();
+    const a = norm(url.searchParams.get('a')).replace(/[<>"&]/g, '').slice(0, 60);
+    const base = onSub ? 'https://before.azi-vision.com/' : SITE + '/before/';
+    const canon = a ? base + '?' + new URLSearchParams({ r: (url.searchParams.get('r') || '').slice(0, 20), a }).toString() : base;
+    if (a) {
+      const t = a + ', 전에 무슨 가게가 있었을까?';
+      html = html.replace(/<title>[^<]*<\/title>/, '<title>' + t + ' | BEFORE</title>')
+        .replace(/(<meta property="og:title" content=")[^"]*/, '$1' + t)
+        .replace(/(<meta name="description" content=")[^"]*/, '$1' + a + ' 자리에 들어왔다 나간 가게와 각각 버틴 기간을 바로 확인해요.');
+    }
+    html = html.replace(/(<meta property="og:url" content=")[^"]*/, '$1' + canon).replace(/(<link rel="canonical" href=")[^"]*/, '$1' + canon);
+    return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+  }
+  return env.ASSETS.fetch(new Request(new URL(path + url.search, url.origin).toString(), req));
+}
+
+const cleanBase = (addr) => String(addr).split(',')[0].replace(/[)\]\s]+$/, '').trim();
+
+function regionBases(o) {
+  if (o.bases) return o.bases;
+  const M = new Map();
+  for (const sp of o.d.spots) {
+    const base = cleanBase(sp[3]);
+    let b = M.get(base);
+    if (!b) { b = { base, n: 0, open: [], names: [] }; M.set(base, b); }
+    for (const t of sp[6]) {
+      if ((t[3] == null ? o.d.now : t[3]) - t[2] < TEMP) continue;
+      b.n++;
+      b.names.push(t[0]);
+      if (t[3] == null) b.open.push(t[0]);
+    }
+  }
+  o.bases = [...M.values()].filter((b) => b.n);
+  for (const b of o.bases) b.key = squash(b.base);
+  return o.bases;
+}
+
+async function regionFor(env, url, req) {
+  const idx = await getIndex(env, url);
+  const code = (url.searchParams.get('r') || '').slice(0, 20);
+  let rg = idx.regions.find((r) => r.code === code) || null;
+  let rest = norm(url.searchParams.get('q') || url.searchParams.get('a') || '');
+  const fr = findRegion(idx, rest);
+  if (fr.rg) { rg = fr.rg; rest = fr.rest; }
+  return { idx, rg, rest };
+}
+
+async function handleBeforeApi(req, env, url) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: bHeaders(req, { 'access-control-allow-methods': 'GET', 'access-control-max-age': '86400' }) });
+  if (req.method !== 'GET') return bJson(req, { error: 'method' }, 405, 'no-store');
+  const name = url.pathname.slice('/api/before/'.length);
+  try {
+    if (name === 'regions') {
+      const idx = await getIndex(env, url);
+      return bJson(req, {
+        cats: CN, upd: idx.upd,
+        regions: idx.regions.map((r) => ({ code: r.code, name: r.name, sido: r.sido, prefix: fullName(r), c: r.c, n: r.n })),
+      });
+    }
+    const { idx, rg, rest } = await regionFor(env, url, req);
+    if (!rg) return bJson(req, { error: 'region', msg: '지역을 먼저 골라 주세요.' }, 200, 'no-store');
+    const o = await getRegion(env, url, rg.code);
+    const region = { code: rg.code, name: rg.name, full: fullName(rg) };
+
+    if (name === 'suggest') {
+      const toks = norm(rest).split(' ').filter(Boolean).map(squash).slice(0, 5);
+      if (!toks.length) return bJson(req, { region, items: [] });
+      const pre = squash(fullName(rg));
+      const out = [];
+      for (const b of regionBases(o)) {
+        const addrPart = b.key.slice(pre.length);
+        if (!b.words) b.words = b.base.slice(fullName(rg).length).trim().toLowerCase().split(/\s+/);
+        let sc = 0, ok = true, hitName = null;
+        for (const w of toks) {
+          if (addrPart.includes(w)) { sc += b.words.includes(w) ? 4 : b.words.some((x) => x.startsWith(w)) ? 3 : 1; continue; }
+          const nm = b.names.find((x) => squash(x).includes(w));
+          if (nm) { sc += 1; hitName = hitName || nm; continue; }
+          ok = false; break;
+        }
+        if (!ok) continue;
+        out.push({ sc: sc + Math.min(b.n, 30) / 100, a: b.base.slice(fullName(rg).length).trim(), full: b.base, n: b.n, now: b.open.slice(-2), hit: hitName });
+        if (out.length > 400) break;
+      }
+      out.sort((x, y) => y.sc - x.sc || y.n - x.n);
+      return bJson(req, { region, items: out.slice(0, 8).map(({ sc, ...x }) => x) });
+    }
+
+    if (name === 'place') {
+      const blds = matchBuildings(o, rest, norm(url.searchParams.get('k')));
+      const now = o.d.now;
+      const area = regionStats(o, -1, null);
+      const out = blds.slice(0, 3).map(([base, sps]) => {
+        const allUnits = sps.map((sp) => ({
+          label: norm(sp[5] || sp[4]) || '',
+          t: sp[6].filter((t) => (t[3] == null ? now : t[3]) - t[2] >= TEMP),
+        })).filter((u) => u.t.length).sort((x, y) => y.t.length - x.t.length);
+        const units = allUnits.slice(0, 60);
+        const all = allUnits.flatMap((u) => u.t);
+        const closed = all.filter((t) => t[3] != null);
+        const cats = {};
+        for (const t of all) cats[t[1]] = (cats[t[1]] || 0) + 1;
+        const cmp = Object.keys(cats).map(Number).filter((c) => c !== 17).sort((a, b) => cats[b] - cats[a]).slice(0, 4).map((c) => {
+          const st = regionStats(o, c, null), here = closed.filter((t) => t[1] === c);
+          return { c, med: st.med, s3: st.s3, here: here.length ? here.reduce((s, t) => s + t[3] - t[2], 0) / here.length : null, n: here.length };
+        });
+        return {
+          base, a: base.slice(fullName(rg).length).trim(), units, unitCount: allUnits.length, cmp,
+          total: all.length, closed: closed.length, open: all.length - closed.length,
+          avg: closed.length ? closed.reduce((s, t) => s + t[3] - t[2], 0) / closed.length : null,
+          first: all.length ? Math.min(...all.map((t) => t[2])) : null,
+        };
+      });
+      return bJson(req, { region, now, upd: o.d.upd, areaMed: area.med, areaS3: area.s3, buildings: out, more: Math.max(0, blds.length - 3) });
+    }
+
+    if (name === 'area') {
+      const c = matchCat(url.searchParams.get('c') || '');
+      const road = squash(url.searchParams.get('road') || '') || null;
+      if (c == null) return bJson(req, { region, error: 'cat' });
+      const st = regionStats(o, c, road), all = regionStats(o, -1, road);
+      return bJson(req, { region, c, cat: c >= 0 ? CN[c] : '전체 업종', ...st, allS3: all.s3, allMed: all.med });
+    }
+    return bJson(req, { error: 'not found' }, 404, 'no-store');
+  } catch (e) {
+    return bJson(req, { error: 'fail', msg: e && e.userMsg ? e.userMsg : '잠시 뒤 다시 시도해 주세요.' }, 200, 'no-store');
+  }
 }

@@ -1,0 +1,17 @@
+{
+  "name": "BEFORE - 이 자리, 전에는?",
+  "short_name": "BEFORE",
+  "description": "주소만 넣으면 그 자리에 들어왔다 나간 가게와 버틴 기간이 바로 나와요",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#3a5cff",
+  "lang": "ko",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
