@@ -55,7 +55,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 6px 0 14px;height:56px;transition:border-color .15s,box-shadow .15s}
 .search:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 14%,transparent)}
 .search svg.i{color:var(--faint)}
-.search input{flex:1;border:0;outline:0;background:transparent;font-size:1.06rem;height:100%}
+.search input{flex:1;border:0;outline:0;background:transparent;font-size:1.08rem;height:100%;font-weight:800;color:var(--blue)}
+.search input::placeholder{font-weight:500}
 .search input::placeholder{color:var(--faint)}
 .search input::-webkit-search-cancel-button{display:none}
 .zip{display:flex;align-items:center;gap:4px;height:42px;padding:0 11px;border-radius:11px;background:var(--fill);font-size:.86rem;font-weight:700;color:var(--sub);white-space:nowrap}
@@ -144,6 +145,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 /* 로드뷰·거리 */
 .rv{position:relative;height:190px;border-radius:16px;overflow:hidden;background:var(--fill);margin-top:14px;display:grid;place-items:center;color:var(--sub);font-size:.86rem}
 .rv .rvin{position:absolute;inset:0}
+.geo{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+.geo .rv{margin-top:0}
+@media(min-width:560px){.geo{grid-template-columns:1fr 1fr}}
 .rv .rvbig{position:absolute;right:8px;bottom:8px;z-index:3;font-size:.8rem;font-weight:800;background:rgba(255,255,255,.94);color:#101828;padding:7px 11px;border-radius:9px}
 .rv .rvno{display:flex;flex-direction:column;align-items:center;gap:6px}
 #rvBig{height:min(560px,64vh);border-radius:14px;overflow:hidden;background:var(--fill);display:grid;place-items:center;color:var(--sub)}
@@ -457,7 +461,7 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
  <section class="card">${o.ex?'<span class="ex">'+IC.info.replace('class="i"','class="i" style="width:14px;height:14px"')+'예시 결과예요</span>':''}
   <h1 class="addr">${esc(b.a)}</h1>
   <p class="addr2"><span>${esc(d.region.full)}</span>${o.zip?'<em>우편번호 '+esc(o.zip)+'</em>':''}${o.bld?'<em>'+esc(o.bld)+'</em>':''}<span id="distBox"></span></p>
-  <div class="rv" id="rvMini"><span class="rvno">로드뷰를 불러오고 있어요</span></div>
+  <div class="geo"><div class="rv" id="mapMini"><span class="rvno">지도를 불러오고 있어요</span></div><div class="rv" id="rvMini"><span class="rvno">로드뷰를 불러오고 있어요</span></div></div>
   <div id="navBox"></div>
   <div class="big"><div><span>가게 기록</span><b>${b.total}<small>곳</small></b></div><div class="r"><span>문 닫은 가게</span><b>${b.closed}<small>곳</small></b></div><div><span>평균 영업</span><b>${durHTML(b.avg)}</b></div></div>
   <div class="verdict ${v.c}">${v.c==='bad'?IC.warn:v.c==='good'?IC.ok:IC.info}<span>${esc(v.t)}</span></div>
@@ -481,7 +485,11 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
  $('shareBtn').onclick=()=>share(d,b);
  $('mapBtn').onclick=()=>{ev('to_teorok');location.href='https://teorok.azi-vision.com/'};
  const op=document.querySelector('.unit.open');if(op)setTimeout(()=>op.scrollIntoView({behavior:'smooth',block:'center'}),300);
- const here={full:d.region.full+' '+b.a,lat:b.lat,lng:b.lng,name:b.a};CUR=here;miniRV(here);distance(here,false)}
+ const here={full:d.region.full+' '+b.a,lat:b.lat,lng:b.lng,name:b.a};CUR=here;miniMap(here);miniRV(here);distance(here,false)}
+async function miniMap(h){const el=$('mapMini');if(!el)return;try{await loadKakao()}catch(e){el.innerHTML=rvNo('지도를 불러오지 못했어요');return}
+ posOf(h,t=>{if(!el.isConnected||CUR!==h)return;el.innerHTML='<div class="rvin"></div><a class="rvbig press" target="_blank" rel="noopener">크게 보기</a>';
+  const m=new kakao.maps.Map(el.querySelector('.rvin'),{center:t,level:3,draggable:false,scrollwheel:false,disableDoubleClickZoom:true});new kakao.maps.Marker({position:t,map:m});
+  el.querySelector('.rvbig').href='https://map.kakao.com/link/map/'+encodeURIComponent(h.name)+','+t.getLat()+','+t.getLng()})}
 
 /* 로드뷰(카카오) */
 const KAKAO_KEY=location.hostname.startsWith('before.')?'920345b9eed86071d51c2c1b79600001':'3915a0f72cb12ca5a2067638e6ab9193';let kReady=null,CUR=null;const GEO={};
