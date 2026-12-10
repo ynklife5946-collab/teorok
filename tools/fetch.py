@@ -117,7 +117,15 @@ def main():
         i, n = map(int, shard.split('/'))
         mine = [rg for k, rg in enumerate(new) if k % n == i]
         print('내 몫', [rg['name'] for rg in mine], flush=True)
-        work(mine, today, 180)
+        # 실패한 곳은 다시 시도하며, 시간이 남는 동안 몇 바퀴든 돎
+        for k in range(30):
+            todo = [rg for rg in mine if not state(rg)[0]]
+            print('바퀴', k + 1, '남은 지역', len(todo), flush=True)
+            if not todo or left() < 900:
+                break
+            work(todo, today, 600)
+            if k:
+                time.sleep(30)
         open(os.path.join(ROOT, 'shard_codes.txt'), 'w').write('\n'.join(rg['code'] for rg in mine))
         print('이번 회차 끝', flush=True)
         return
