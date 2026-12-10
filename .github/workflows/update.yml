@@ -92,7 +92,7 @@ jobs:
         if: github.event_name != 'push'
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-          MAX_MIN: '150'
+          MAX_MIN: '30'
           ONLY_UPDATE: '1'
         run: python tools/fetch.py
 
