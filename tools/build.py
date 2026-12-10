@@ -71,11 +71,20 @@ def build(rg,rows):
       fl=fm.group(1).replace(' ','') if fm else ''
       hm=re.search(r'(\d+)\s*(?:,\s*\d+)*\s*(?:일부)?\s*호',rest)
       ho=hm.group(1) if hm else ''
+      # 묶음(uk)은 예전 그대로, 보여 주는 층·호(fl2)만 지번 주소에서도 찾아 채움
+      ho2,fl2=ho,fl
+      if not ho2:
+        hm=re.search(r'(\d+)\s*호',lot) or re.search(r'(\d+)\s*호',road)
+        ho2=hm.group(1) if hm else ''
+      if not fl2:
+        fm2=re.search(r'(지하\s*\d+|B\d+|\d+)\s*층',lot)
+        fl2=fm2.group(1).replace(' ','') if fm2 else ''
+      lm=re.match(P+r' (\S+ [\d-]+)',lot)
       lng,lat=TR.transform(x,y)
       if not (33<lat<39 and 124<lng<132): continue
       rd=re.match(P+r' (\S+?(?:로|길))\s',road)
       recs.append(dict(n=(r.get('BPLC_NM') or '').strip(),c=CI[cat(ep,r.get('BZSTAT_SE_NM') or r.get('SNTTN_BZSTAT_NM'),r.get('BPLC_NM') or '')],s=s,e=e,addr=re.sub(r'\s*\([^)]*동[^)]*\)','',addr),rest=rest,
-        bk=(round(x/3),round(y/3)),uk=fl+'|'+ho,fl=((fl+'층 ') if fl else '')+((ho+'호') if ho else ''),lat=lat,lng=lng,road=rd.group(1) if rd else None))
+        bk=(round(x/3),round(y/3)),uk=fl+'|'+ho,lot=lm.group(1) if lm else '',fl=((fl2+'층 ') if fl2 else '')+((ho2+'호') if ho2 else ''),lat=lat,lng=lng,road=rd.group(1) if rd else None))
   if not recs: return None
   G=defaultdict(list)
   for r in recs: G[(r['bk'],r['uk'])].append(r)
@@ -104,7 +113,7 @@ def build(rg,rows):
       k0=key;j=2
       while key in seenk: key=k0+'-'+str(j);j+=1
       seenk.add(key)
-      spots.append([key,round(lat,6),round(lng,6),last['addr'],last['rest'][:60],last['fl'],[[t['n'],t['c'],t['s'],t['e']] for t in ln]])
+      spots.append([key,round(lat,6),round(lng,6),last['addr'],last['rest'][:60],last['fl'],[[t['n'],t['c'],t['s'],t['e']] for t in ln],f'{bk[0]}_{bk[1]}',next((t['lot'] for t in ln if t['lot']),'')])
   rs=defaultdict(list)
   for r in recs:
     if r['road']: rs[r['road']].append((r['lat'],r['lng']))

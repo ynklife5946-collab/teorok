@@ -157,6 +157,17 @@ button.dist{font-size:inherit;height:auto}
 .navgo{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:13px;background:var(--blue2);color:var(--blue);font-weight:800;margin-top:10px;text-decoration:none}
 .rg button.pend{opacity:.45}
 .rg button.pend small{opacity:1}
+/* 찾은 가게 한눈에 */
+.hero{margin-top:14px;padding:16px;border-radius:16px;background:var(--blue2)}
+.hero .ht{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.12rem;color:var(--ink)}
+.hero .ht .tag{margin-left:0}
+.hero .hs{color:var(--sub);font-size:.9rem;margin-top:2px}
+.hero .chain{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--blue) 30%,transparent)}
+.hero .chain div{display:grid;grid-template-columns:42px 1fr;gap:0 8px;align-items:baseline;font-size:.96rem}
+.hero .chain i{font-style:normal;color:var(--faint);font-size:.8rem;font-weight:700;white-space:nowrap}
+.hero .chain b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .chain span{grid-column:2;color:var(--sub);font-size:.84rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.placego{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:13px;background:#fee500;color:#191919;font-weight:800;margin-top:10px;text-decoration:none}
 /* 빈 화면 */
 .empty{text-align:center;padding:48px 20px}
 .empty .ic{width:64px;height:64px;border-radius:18px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;margin:0 auto 14px}
@@ -446,30 +457,37 @@ function verdict(b,d){if(b.avg==null||d.areaMed==null)return b.open?{c:'mid',t:'
  if(r<.6)return{c:'bad',t:`이 건물 가게들은 평균 ${dur(b.avg)} 만에 나갔어요. ${d.region.name} 평균(${dur(d.areaMed)})보다 훨씬 빨리 바뀌는 자리예요.`};
  if(r<.9)return{c:'mid',t:`문 닫은 가게들은 평균 ${dur(b.avg)} 영업했어요. ${d.region.name} 평균(${dur(d.areaMed)})보다 조금 짧아요.`};
  return{c:'good',t:`문 닫은 가게들도 평균 ${dur(b.avg)} 영업했어요. ${d.region.name} 평균(${dur(d.areaMed)})보다 오래 가는 자리예요.`}}
-function unitHTML(u,i,now,k){const closed=u.t.filter(t=>t[3]!=null).length,cur=u.t.filter(t=>t[3]==null);const lv=closed>=3?'h':closed>=1?'m':'l';
+function unitHTML(u,i,now,k,isFocus){const closed=u.t.filter(t=>t[3]!=null).length,cur=u.t.filter(t=>t[3]==null);const lv=closed>=3?'h':closed>=1?'m':'l';
  const min=Math.min(...u.t.map(t=>t[2])),span=Math.max(now-min,1);
  const label=u.label||'층·호 표시 없음';
  const sub=cur.length?'지금 '+cur.map(t=>t[0]).join(', '):'지금은 기록상 빈 자리';
- const open=k&&squash(label+' '+u.t.map(t=>t[0]).join(' ')).includes(squash(k));
+ const open=isFocus||(k&&squash(label+' '+u.t.map(t=>t[0]).join(' ')).includes(squash(k)));
  return `<div class="unit${open?' open':''}"><button class="uhead press" data-u="${i}"><div class="ubadge ${lv}">${u.t.length}</div><div class="ut"><b>${esc(label)}</b><small>${closed?closed+'번 바뀜 · ':''}${esc(sub)}</small></div>${IC.chev}</button>
  <div class="ubody"><div class="tl">${u.t.slice().reverse().map(t=>{const e=t[3]==null?now:t[3];return `<div class="trow"><b>${esc(t[0])}<span class="tag ${t[3]==null?'o':'c'}">${t[3]==null?'영업 중':'폐업'}</span></b><span class="d">${dur(e-t[2])}</span><span class="p">${esc(CATS[t[1]]||'')} · ${ym(t[2])} ~ ${t[3]==null?'지금':ym(t[3])}</span><span class="track"><i class="${t[3]==null?'o':''}" style="left:${((t[2]-min)/span*100).toFixed(1)}%;width:${Math.max(1.5,(e-t[2])/span*100).toFixed(1)}%"></i></span></div>`}).join('')}</div>
  <div class="axis"><span>${Math.floor(min)}</span><span>지금</span></div></div></div>`}
 const squash=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
+const ymd=g=>{const y=Math.floor(g),m=Math.min(12,Math.floor((g-y)*12)+1);return y+'.'+String(m).padStart(2,'0')};
+function heroHTML(b,d){if(b.focus<0||!b.units[b.focus])return '';const u=b.units[b.focus],L=u.t.slice().sort((a,c)=>c[2]-a[2]),top=L[0],open=top[3]==null;
+ const yrs=Math.floor(d.now-top[2])+1;
+ const head=`<div class="ht">${esc(top[0])}<span class="tag ${open?'o':'c'}">${open?'영업 중':'폐업'}</span></div><div class="hs">${esc(u.label||'층·호 표시 없음')} · ${esc(CATS[top[1]]||'')} · ${ymd(top[2])}부터${open?' 영업 중 ('+yrs+'년차)':' '+ymd(top[3])+'까지 '+dur(top[3]-top[2])+' 영업'}</div>`;
+ const prev=L.slice(1);
+ return `<div class="hero">${head}${prev.length?'<div class="chain">'+prev.map((t,i)=>`<div><i>${i===0?'바로 전':'그 전'}</i><b>${esc(t[0])}</b><span>${ymd(t[2])}~${t[3]==null?'지금':ymd(t[3])} · ${dur((t[3]==null?d.now:t[3])-t[2])}</span></div>`).join('')+'</div>':'<div class="hs" style="margin-top:8px">이 자리에서 이 가게 전 기록은 없어요.</div>'}</div>`}
 function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한식','카페','치킨·호프','주점','분식','일식','미용실','헬스장'];
  const UL=b.units.length>8?b.units.slice(0,8):b.units;
  main.innerHTML=`<div class="grid"><div>
  <section class="card">${o.ex?'<span class="ex">'+IC.info.replace('class="i"','class="i" style="width:14px;height:14px"')+'예시 결과예요</span>':''}
   <h1 class="addr">${esc(b.a)}</h1>
-  <p class="addr2"><span>${esc(d.region.full)}</span>${o.zip?'<em>우편번호 '+esc(o.zip)+'</em>':''}${o.bld?'<em>'+esc(o.bld)+'</em>':''}<span id="distBox"></span></p>
+  <p class="addr2"><span>${esc(d.region.full)}</span>${o.zip?'<em>우편번호 '+esc(o.zip)+'</em>':''}${o.bld?'<em>'+esc(o.bld)+'</em>':''}${b.lot?'<em>지번 '+esc(b.lot)+'</em>':''}<span id="distBox"></span></p>
+  ${heroHTML(b,d)}
   <div class="geo"><div class="rv" id="mapMini"><span class="rvno">지도를 불러오고 있어요</span></div><div class="rv" id="rvMini"><span class="rvno">로드뷰를 불러오고 있어요</span></div></div>
-  <div id="navBox"></div>
+  <div id="placeBox"></div><div id="navBox"></div>
   <div class="big"><div><span>가게 기록</span><b>${b.total}<small>곳</small></b></div><div class="r"><span>문 닫은 가게</span><b>${b.closed}<small>곳</small></b></div><div><span>평균 영업</span><b>${durHTML(b.avg)}</b></div></div>
   <div class="verdict ${v.c}">${v.c==='bad'?IC.warn:v.c==='good'?IC.ok:IC.info}<span>${esc(v.t)}</span></div>
   ${d.more?'<p class="hint" style="margin:10px 0 0">비슷한 주소가 '+(d.more+1)+'곳 있어요. 건물 번호까지 써 주시면 더 정확해요.</p>':''}
   <div class="acts"><button class="btn press" id="shareBtn">${IC.share}결과 보내기</button><button class="btn ghost press" id="mapBtn">${IC.map}지도로 주변 보기</button></div>
  </section>
  <section class="card" style="margin-top:14px"><h2 class="h3">자리별 과거</h2><p class="hint">숫자는 그 자리에 들어온 가게 수예요. 누르면 가게가 바뀐 순서가 나와요.</p>
-  <div class="units" id="units">${UL.map((u,i)=>unitHTML(u,i,d.now,o.k)).join('')}</div>
+  <div class="units" id="units">${UL.map((u,i)=>unitHTML(u,i,d.now,o.k,b.focus===i)).join('')}</div>
   ${b.units.length>8?'<button class="more press" id="moreU">자리 '+(b.units.length-8)+'곳 더 보기</button>':''}${b.unitCount>b.units.length?'<p class="hint" style="margin:10px 0 0">기록이 많은 자리 '+b.units.length+'곳까지 보여 드려요. 층·호수를 같이 쓰면 원하는 자리만 볼 수 있어요.</p>':''}
  </section></div>
  <div class="side"><section class="card"><h2 class="h3">이 동네에서 이 업종은?</h2><p class="hint">하고 싶은 업종을 고르면 ${esc(d.region.name)}에서 같은 업종이 보통 얼마나 영업하는지 알려 드려요.</p>
@@ -485,7 +503,8 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
  $('shareBtn').onclick=()=>share(d,b);
  $('mapBtn').onclick=()=>{ev('to_teorok');location.href='https://teorok.azi-vision.com/'};
  const op=document.querySelector('.unit.open');if(op)setTimeout(()=>op.scrollIntoView({behavior:'smooth',block:'center'}),300);
- const here={full:d.region.full+' '+b.a,lat:b.lat,lng:b.lng,name:b.a};CUR=here;miniMap(here);miniRV(here);distance(here,false)}
+ const fu=b.focus>=0?b.units[b.focus]:null,cur=fu?fu.t.filter(t=>t[3]==null).pop():null;
+ const here={full:d.region.full+' '+b.a,lat:b.lat,lng:b.lng,name:b.a,store:cur?cur[0]:(fu?fu.t[fu.t.length-1][0]:'')};CUR=here;miniMap(here);miniRV(here);distance(here,false)}
 async function miniMap(h){const el=$('mapMini');if(!el)return;try{await loadKakao()}catch(e){el.innerHTML=rvNo('지도를 불러오지 못했어요');return}
  posOf(h,t=>{if(!el.isConnected||CUR!==h)return;el.innerHTML='<div class="rvin"></div><a class="rvbig press" target="_blank" rel="noopener">크게 보기</a>';
   const m=new kakao.maps.Map(el.querySelector('.rvin'),{center:t,level:3,draggable:false,scrollwheel:false,disableDoubleClickZoom:true});new kakao.maps.Marker({position:t,map:m});
@@ -499,7 +518,12 @@ function findPano(h,cb){posOf(h,t=>{const rc=new kakao.maps.RoadviewClient();rc.
 function aimRV(rv,t){kakao.maps.event.addListener(rv,'init',()=>{const p=rv.getPosition(),a1=p.getLat()*Math.PI/180,a2=t.getLat()*Math.PI/180,dl=(t.getLng()-p.getLng())*Math.PI/180;
  const pan=(Math.atan2(Math.sin(dl)*Math.cos(a2),Math.cos(a1)*Math.sin(a2)-Math.sin(a1)*Math.cos(a2)*Math.cos(dl))*180/Math.PI+360)%360;rv.setViewpoint({pan,tilt:0,zoom:0})})}
 const rvNo=t=>'<span class="rvno">'+IC.map+'<span>'+t+'</span></span>';
+function findPlace(h,cb){if(!h.store)return cb(null);posOf(h,t=>{try{new kakao.maps.services.Places().keywordSearch(h.store.replace(/\(.*?\)/g,''),(r,st)=>{if(st!==kakao.maps.services.Status.OK||!r.length)return cb(null);
+ const near=r.filter(p=>Math.abs(+p.y-t.getLat())<.0015&&Math.abs(+p.x-t.getLng())<.0018);cb(near[0]||null)},{location:t,radius:200,sort:kakao.maps.services.SortBy.DISTANCE})}catch(e){cb(null)}})}
 async function miniRV(h){const el=$('rvMini');if(!el)return;try{await loadKakao()}catch(e){el.innerHTML=rvNo('로드뷰를 불러오지 못했어요');return}
+ findPlace(h,p=>{if(CUR!==h)return;if(p){GEO[h.full]=new kakao.maps.LatLng(+p.y,+p.x);h.place=p;$('placeBox').innerHTML=`<a class="placego press" href="${esc(p.place_url)}" target="_blank" rel="noopener">${IC.shop}카카오맵에서 ${esc(p.place_name)} 사진·메뉴 보기</a>`}
+ drawRV(h,el)})}
+function drawRV(h,el){
  if(!h.lat&&!h.full){el.innerHTML=rvNo('위치 정보가 없어요');return}
  findPano(h,(id,t)=>{if(!el.isConnected||CUR!==h)return;if(!id){el.innerHTML=rvNo('이 근처엔 로드뷰 사진이 없어요');return}
   el.innerHTML='<div class="rvin"></div><button class="rvbig press">크게 보기</button>';const rv=new kakao.maps.Roadview(el.querySelector('.rvin'));aimRV(rv,t);rv.setPanoId(id,t);

@@ -404,13 +404,45 @@ function matchBuildings(o, restText, keyword) {
   const best = Math.max(...scored.map((x) => x.sc - x.miss));
   let hits = scored.filter((x) => x.sc - x.miss === best).map((x) => x.sp);
 
+  // 같은 건물(좌표가 같은 곳)의 옛 기록(지번 주소만 있는 것)까지 함께 묶음
+  const byBk = bkIndex(o);
   const B = new Map();
   for (const sp of hits) {
-    const base = cleanBase(sp[3]);
-    if (!B.has(base)) B.set(base, []);
-    B.get(base).push(sp);
+    const k = sp[7] || cleanBase(sp[3]);
+    if (B.has(k)) continue;
+    const all = sp[7] ? byBk.get(sp[7]) || [sp] : hits.filter((x) => cleanBase(x[3]) === k);
+    B.set(k, all);
   }
-  return [...B.entries()].sort((x, y) => y[1].length - x[1].length);
+  return [...B.values()].map((sps) => [bestBase(sps), sps]).sort((x, y) => y[1].length - x[1].length);
+}
+
+function bkIndex(o) {
+  if (o.bk) return o.bk;
+  const M = new Map();
+  for (const sp of o.d.spots) if (sp[7]) { if (!M.has(sp[7])) M.set(sp[7], []); M.get(sp[7]).push(sp); }
+  o.bk = M;
+  return M;
+}
+// 도로명 주소가 있는 기록을 건물 대표 주소로
+function bestBase(sps) {
+  const road = sps.map((sp) => cleanBase(sp[3])).filter((b) => /(로|길)\s*\d/.test(b));
+  const pick = road.length ? road : sps.map((sp) => cleanBase(sp[3]));
+  const cnt = {};
+  for (const b of pick) cnt[b] = (cnt[b] || 0) + 1;
+  return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+}
+// 호수가 적히지 않은 옛 기록 줄을, 바로 뒤를 이은 호실 줄에 붙임(그 줄이 하나뿐일 때만)
+function mergeUnits(units) {
+  const named = units.filter((u) => u.label), bare = units.filter((u) => !u.label);
+  const keep = [];
+  for (const u of bare) {
+    const end = Math.max(...u.t.map((t) => t[3] == null ? 9999 : t[3]));
+    if (end > 9000) { keep.push(u); continue; }
+    const cand = named.filter((n) => { const st = Math.min(...n.t.map((t) => t[2])); return st >= end - 0.05 && st - end < 3; });
+    if (cand.length === 1) { const n = cand[0]; n.t = u.t.concat(n.t).sort((a, b) => a[2] - b[2]); n.merged = true; }
+    else keep.push(u);
+  }
+  return named.concat(keep);
 }
 
 async function toolPlace(env, url, a) {
@@ -435,14 +467,16 @@ async function toolPlace(env, url, a) {
     // 자리(같은 호실에서 차례로 바뀐 가게 줄)별로 정리
     let allTen = [], temp = 0;
     const seen = {};
-    const units = sps.map((sp) => {
+    const units = mergeUnits(sps.map((sp) => {
       const real = sp[6].filter((t) => (t[3] == null ? now : t[3]) - t[2] >= TEMP);
       temp += sp[6].length - real.length;
       allTen.push(...real);
-      let u = norm(sp[5] || sp[4]) || '층·호 미상';
-      seen[u] = (seen[u] || 0) + 1;
-      return [u, real];
-    }).filter(([, r]) => r.length).sort((x, y) => y[1].length - x[1].length);
+      return { label: unitLabel(sp), t: real };
+    }).filter((u) => u.t.length)).map((u) => {
+      const l = u.label || '층·호 미상';
+      seen[l] = (seen[l] || 0) + 1;
+      return [l, u.t];
+    }).sort((x, y) => y[1].length - x[1].length);
     const cnt = {};
     for (const x of units) if (seen[x[0]] > 1) { cnt[x[0]] = (cnt[x[0]] || 0) + 1; x[0] += ' (' + cnt[x[0]] + ')'; }
 
@@ -580,6 +614,13 @@ async function serveBefore(req, env, url) {
   return env.ASSETS.fetch(new Request(new URL(path + url.search, url.origin).toString(), req));
 }
 
+// 층·호 표시: 도로명 주소의 층호가 없으면 지번 주소의 건물명 뒤 호수라도
+const unitLabel = (sp) => {
+  const l = norm(sp[5] || '');
+  if (l) return l;
+  const m = String(sp[3]).match(/(지하\s*\d+층|\d+층)?\s*(\d+)\s*호/);
+  return m ? norm((m[1] || '') + ' ' + m[2] + '호') : norm(sp[4] && /\d/.test(sp[4]) ? sp[4] : '');
+};
 const cleanBase = (addr) => String(addr).split(',')[0].replace(/[)\]\s]+$/, '').trim();
 
 function regionBases(o) {
@@ -657,10 +698,17 @@ async function handleBeforeApi(req, env, url) {
       const now = o.d.now;
       const area = regionStats(o, -1, null);
       const out = blds.slice(0, 3).map(([base, sps]) => {
-        const allUnits = sps.map((sp) => ({
-          label: norm(sp[5] || sp[4]) || '',
+        const allUnits = mergeUnits(sps.map((sp) => ({
+          label: unitLabel(sp),
           t: sp[6].filter((t) => (t[3] == null ? now : t[3]) - t[2] >= TEMP),
-        })).filter((u) => u.t.length).sort((x, y) => y.t.length - x.t.length);
+        })).filter((u) => u.t.length)).sort((x, y) => y.t.length - x.t.length);
+        // 찾는 가게(이름·층호)가 있는 자리를 앞으로
+        const kw = squash(url.searchParams.get('k') || '') , qs = norm(rest).split(' ').filter((w) => w.length >= 2 && !/^\d/.test(w) && !/(로|길)$/.test(w)).map(squash);
+        const want = [kw, ...qs].filter(Boolean);
+        let focus = -1;
+        if (want.length) focus = allUnits.findIndex((u) => want.some((w) => squash(u.label + ' ' + u.t.map((t) => t[0]).join(' ')).includes(w)));
+        if (focus > 0) allUnits.unshift(allUnits.splice(focus, 1)[0]), focus = 0;
+        if (focus < 0 && allUnits.length && allUnits.length <= 3) focus = 0;
         const units = allUnits.slice(0, 60);
         const all = allUnits.flatMap((u) => u.t);
         const closed = all.filter((t) => t[3] != null);
@@ -672,7 +720,8 @@ async function handleBeforeApi(req, env, url) {
         });
         const lat = sps.reduce((v, sp) => v + sp[1], 0) / sps.length, lng = sps.reduce((v, sp) => v + sp[2], 0) / sps.length;
         return {
-          base, a: base.slice(fullName(rg).length).trim(), units, unitCount: allUnits.length, cmp, lat: +lat.toFixed(6), lng: +lng.toFixed(6),
+          base, a: base.slice(fullName(rg).length).trim(), units, unitCount: allUnits.length, cmp, lat: +lat.toFixed(6), lng: +lng.toFixed(6), focus,
+          lot: sps.map((sp) => sp[8]).find(Boolean) || '',
           total: all.length, closed: closed.length, open: all.length - closed.length,
           avg: closed.length ? closed.reduce((s, t) => s + t[3] - t[2], 0) / closed.length : null,
           first: all.length ? Math.min(...all.map((t) => t[2])) : null,
