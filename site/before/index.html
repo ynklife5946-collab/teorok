@@ -51,7 +51,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .chip svg.i{width:18px;height:18px;color:var(--blue)}
 .icbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--sub)}
 .icbtn:active{background:var(--fill)}
-.sbox{max-width:1640px;margin:0 auto;padding:4px 16px 12px;position:relative}
+.sbox{max-width:1640px;margin:0 auto;padding:4px 16px 8px;position:relative}
 .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 6px 0 14px;height:56px;transition:border-color .15s,box-shadow .15s}
 .search:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 14%,transparent)}
 .search svg.i{color:var(--faint)}
@@ -71,7 +71,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .sug small{display:block;color:var(--sub);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sug .n{margin-left:auto;font-weight:800;color:var(--blue);font-size:.9rem;white-space:nowrap;flex:none}
 .sug .none{padding:16px;color:var(--sub);font-size:.94rem}
-.tip{color:var(--faint);font-size:.84rem;margin:8px 4px 0}
+.tip{color:var(--faint);font-size:.84rem;margin:6px 4px 0}
 
 /* 결과 */
 .grid{display:grid;gap:14px;grid-template-columns:1fr}
@@ -210,15 +210,15 @@ button.dist{font-size:inherit;height:auto}
 .fit.y span{color:var(--green)}.fit.n span{color:var(--red)}.fit.m span{color:var(--faint)}
 .fituse{margin:0 0 10px;font-size:.94rem}
 .agent input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;outline:0;margin-top:12px}
-.chips{max-width:1640px;margin:0 auto;padding:0 16px 10px;display:flex;flex-wrap:wrap;gap:6px}
-.chips button{height:32px;padding:0 11px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:.84rem;font-weight:700;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{max-width:1640px;margin:8px auto 0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.chips button{height:28px;padding:0 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:.8rem;font-weight:700;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips button.sv{border-color:#ffb020}
 .wrap>.card,.wrap>.secs{max-width:none}
 @media(min-width:900px){.secs{display:grid;grid-template-columns:1fr 1fr;align-items:start}.sec[data-sec=units]{grid-column:1/-1}}
 @media print{.top,.chips,#intro,.acts,.purp,.geo,#placeBox,#navBox,.agent,.fil,.star,.cats,.own,.toast,.sheet,.ov{display:none!important}
  body{background:#fff}.card{break-inside:avoid;border:1px solid #ddd}.ubody{display:block!important}.secb{display:block!important}.sech svg{display:none}.secs{display:block}.sec{margin-top:10px}.sec.dim{display:none}
  .wrap::before{content:"BEFORE 자리 보고서 · before.azi-vision.com";display:block;font-weight:800;margin:0 0 10px}}
-@media(max-width:600px){.wrap{padding-left:8px;padding-right:8px}.sbox{padding-left:8px;padding-right:8px}.chips{padding-left:8px;padding-right:8px}.card{padding:16px 14px;border-radius:18px}}
+@media(max-width:600px){.wrap{padding-left:8px;padding-right:8px}.sbox{padding-left:8px;padding-right:8px}.card{padding:16px 14px;border-radius:18px}}
 @media(min-width:1280px){.secs{grid-template-columns:1fr 1fr 1fr}.sec[data-sec=units]{grid-column:1/-1}}
 @media(min-width:1000px){.sheet{max-width:760px}}
 /* 빈 화면 */
@@ -549,7 +549,7 @@ function setSum(id,t){const e=$('sum_'+id);if(e)e.textContent=t}
 function applyOrder(){const L=ORDER[PURP]||ORDER.start;document.querySelectorAll('.sec').forEach(e=>{const i=L.indexOf(e.dataset.sec);e.style.order=i<0?99:i});
  document.querySelectorAll('#purp button').forEach(x=>x.classList.toggle('on',x.dataset.p===PURP));$('agentBox')&&($('agentBox').hidden=PURP!=='agent')}
 function unitSum(u,now){const n=u.t.length,cl=u.t.filter(t=>t[3]!=null),op=n-cl.length,avg=n?u.t.reduce((a,t)=>a+((t[3]==null?now:t[3])-t[2]),0)/n:0;return `${n}건 · 평균 ${dur(avg)} · 영업 중 ${op}`}
-function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한식','카페','치킨·호프','주점','분식','일식','미용실','헬스장'];
+function render(d,o){$('tip').hidden=true;const b=d.buildings[0];const v=verdict(b,d);const top=['한식','카페','치킨·호프','주점','분식','일식','미용실','헬스장'];
  const fu=b.focus>=0?b.units[b.focus]:b.units[0];const last=fu?fu.t[fu.t.length-1]:null;
  const labels=b.units.map(u=>u.label||'층·호 미상');
  main.innerHTML=`
@@ -735,7 +735,7 @@ async function share(d,b){const u=new URL(location.origin+location.pathname);u.s
  const text=`${b.a} — 가게 ${b.total}곳이 거쳐 갔고 ${b.closed}곳이 문 닫았어요${b.avg!=null?' (평균 '+dur(b.avg)+' 영업)':''}.`;ev('share');
  try{if(navigator.share){await navigator.share({title:'BEFORE · 이 자리, 전에는?',text,url:u.href});return}await navigator.clipboard.writeText(text+'\n'+u.href);toast('주소를 복사했어요. 카톡에 붙여 넣어 보내세요')}catch(e){}}
 
-function showHome(fromPop){LAST=null;const u=new URL(location.href);u.search='';history.replaceState(history.state,'',u);$('q').value='';$('clr').hidden=true;
+function showHome(fromPop){$('tip').hidden=false;LAST=null;const u=new URL(location.href);u.search='';history.replaceState(history.state,'',u);$('q').value='';$('clr').hidden=true;
  const SV=saved(),R=SV.map(x=>({...x,sv:1})).concat((set.recent?(S('recent')||[]):[]).filter(x=>!isSaved(x.r,x.a)));
  if(set.ex){go({...EXAMPLE,ex:true},true);return}
  main.innerHTML=`<div class="empty"><div class="ic">${IC.clock}</div><h2>이 자리, 전에는 뭐였을까?</h2><p>계약하기 전에 주소부터 넣어 보세요.<br>들어왔다 나간 가게와 영업 기간이 바로 나와요.</p>
