@@ -439,7 +439,7 @@ function mergeUnits(units) {
     const end = Math.max(...u.t.map((t) => t[3] == null ? 9999 : t[3]));
     if (end > 9000) { keep.push(u); continue; }
     const cand = named.filter((n) => { const st = Math.min(...n.t.map((t) => t[2])); return st >= end - 0.05 && st - end < 3; });
-    if (cand.length === 1) { const n = cand[0]; n.t = u.t.concat(n.t).sort((a, b) => a[2] - b[2]); n.merged = true; }
+    if (cand.length === 1) { const n = cand[0]; n.t = u.t.map((t) => t.length > 4 ? t : t.concat(1)).concat(n.t).sort((a, b) => a[2] - b[2]); n.merged = true; }
     else keep.push(u);
   }
   return named.concat(keep);
@@ -658,6 +658,8 @@ async function handleBeforeApi(req, env, url) {
   const name = url.pathname.slice('/api/before/'.length);
   try {
     if (name === 'bld') return beforeBld(req, env, url);
+    if (name === 'stores') return beforeStores(req, env, url);
+    if (name === 'trade') return beforeTrade(req, env, url);
     if (name === 'regions') {
       const idx = await getIndex(env, url);
       return bJson(req, {
@@ -731,6 +733,43 @@ async function handleBeforeApi(req, env, url) {
       return bJson(req, { region, now, upd: o.d.upd, areaMed: area.med, areaS3: area.s3, buildings: out, more: Math.max(0, blds.length - 3) });
     }
 
+    if (name === 'near') {
+      const lat = +url.searchParams.get('lat'), lng = +url.searchParams.get('lng');
+      const rad = Math.min(1000, Math.max(100, +url.searchParams.get('rad') || 300));
+      const c = matchCat(url.searchParams.get('c') || '');
+      const last = +url.searchParams.get('last');
+      const now = o.d.now, out = { region };
+      if (lat && lng && c != null) {
+        const ky = 110540, kx = 111320 * Math.cos(lat * Math.PI / 180);
+        let open = 0, opened3 = 0, closed3 = 0, life = 0, nc = 0; const names = [];
+        for (const sp of o.d.spots) {
+          const dy = (sp[1] - lat) * ky, dx = (sp[2] - lng) * kx;
+          if (dy * dy + dx * dx > rad * rad) continue;
+          for (const t of sp[6]) {
+            if (c >= 0 && t[1] !== c) continue;
+            const end = t[3] == null ? now : t[3];
+            if (end - t[2] < TEMP) continue;
+            if (t[3] == null) { open++; names.push([t[0], t[2], Math.round(Math.sqrt(dx * dx + dy * dy))]); }
+            if (t[2] >= now - 3) opened3++;
+            if (t[3] != null && t[3] >= now - 3) { closed3++; }
+            if (t[3] != null) { life += t[3] - t[2]; nc++; }
+          }
+        }
+        names.sort((a, b) => a[2] - b[2]);
+        out.local = { cat: c >= 0 ? CN[c] : '전체 업종', rad, open, opened3, closed3, avg: nc ? life / nc : null, near: names.slice(0, 5) };
+      }
+      if (!isNaN(last) && url.searchParams.has('last')) {
+        if (!o.trans) {
+          const T = {};
+          for (const sp of o.d.spots) { const L = sp[6]; for (let i = 0; i + 1 < L.length; i++) { const a = L[i][1], b = L[i + 1][1]; if (L[i + 1][2] - (L[i][3] || 0) > 3) continue; (T[a] = T[a] || {})[b] = (T[a][b] || 0) + 1; } }
+          o.trans = T;
+        }
+        const row = o.trans[last] || {}, tot = Object.values(row).reduce((a, b) => a + b, 0);
+        out.next = { from: CN[last], n: tot, top: Object.entries(row).filter(([k]) => +k !== 17).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => ({ cat: CN[k], p: v / tot })) };
+      }
+      return bJson(req, out);
+    }
+
     if (name === 'area') {
       const c = matchCat(url.searchParams.get('c') || '');
       const road = squash(url.searchParams.get('road') || '') || null;
@@ -779,6 +818,12 @@ async function beforeBld(req, env, url) {
     out.down = +main.ugrndFlrCnt || 0;
     out.area = +main.totArea || 0;
     out.dongs = titles.length;
+    out.elev = (+main.rideUseElvtCnt || 0) + (+main.emgenUseElvtCnt || 0);
+    out.park = (+main.indrMechUtcnt || 0) + (+main.indrAutoUtcnt || 0) + (+main.oudrMechUtcnt || 0) + (+main.oudrAutoUtcnt || 0);
+    out.quake = main.rserthqkDsgnApplyYn === '1' ? 'Y' : main.rserthqkDsgnApplyYn === '0' ? 'N' : '';
+    out.strct = main.strctCdNm || '';
+    out.etc = (main.etcPurps || '').trim().slice(0, 60);
+    for (const k of Object.keys(main)) if (/viol|wibang|위반/i.test(k)) out.viol = main[k];
   }
   // 호실별 전용면적(전유부)
   await Promise.all(hos.map(async (h) => {
@@ -790,5 +835,60 @@ async function beforeBld(req, env, url) {
   }));
   const body = JSON.stringify(out);
   if (main || Object.keys(out.ho).length) await cache.put(cacheKey, new Response(body, { headers: { 'cache-control': 'public, max-age=604800' } }));
+  return new Response(body, { headers: bHeaders(req, { 'cache-control': 'public, max-age=86400' }) });
+}
+
+
+// ── 지금 영업 중인 모든 가게(소상공인시장진흥공단 상가정보): 인허가에 없는 옷가게·학원·사무실까지 ──
+async function beforeStores(req, env, url) {
+  if (!env.DATA_GO_KR_KEY) return bJson(req, { error: 'nokey' }, 200, 'no-store');
+  const lat = +url.searchParams.get('lat'), lng = +url.searchParams.get('lng');
+  if (!lat || !lng) return bJson(req, { error: 'pos' }, 200, 'no-store');
+  const u = 'https://apis.data.go.kr/B553077/api/open/sdsc2/storeListInRadius?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, radius: '25', cx: String(lng), cy: String(lat), type: 'json', numOfRows: '100', pageNo: '1' });
+  try {
+    const r = await fetch(u, { cf: { cacheTtl: 86400 } });
+    const j = await r.json();
+    const items = (j && j.body && j.body.items) || [];
+    if (!Array.isArray(items) || !items.length) return bJson(req, { error: (j && j.header && j.header.resultMsg) || 'none' });
+    return bJson(req, { ok: true, items: items.slice(0, 60).map((x) => ({ n: x.bizesNm, b: x.brchNm || '', cat: x.indsSclsNm || x.indsMclsNm || '', flr: x.flrNo || '', ho: x.hoNo || '', bld: x.bldNm || '', addr: x.rdnmAdr || '' })) }, 200, 'public, max-age=86400');
+  } catch (e) { return bJson(req, { error: 'fail' }, 200, 'no-store'); }
+}
+
+// ── 상가 매매 실거래가(국토부 상업업무용): 이 동네(법정동) 최근 12개월 ──
+async function beforeTrade(req, env, url) {
+  if (!env.DATA_GO_KR_KEY) return bJson(req, { error: 'nokey' }, 200, 'no-store');
+  const b = (url.searchParams.get('b') || '').replace(/\D/g, '');
+  const dong = norm(url.searchParams.get('dong') || '');
+  const bun = (url.searchParams.get('bun') || '').replace(/\D/g, '');
+  if (b.length !== 10) return bJson(req, { error: 'addr' }, 200, 'no-store');
+  const cacheKey = new Request('https://cache.before/trade/' + b + '/' + bun);
+  const hit = await caches.default.match(cacheKey);
+  if (hit) return new Response(hit.body, { headers: bHeaders(req, { 'cache-control': 'public, max-age=86400' }) });
+  const now = new Date(), months = [];
+  for (let i = 1; i <= 12; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0')); }
+  const rows = [];
+  let err = null;
+  await Promise.all(months.map(async (m) => {
+    const u = 'https://apis.data.go.kr/1613000/RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, LAWD_CD: b.slice(0, 5), DEAL_YMD: m, numOfRows: '1000', pageNo: '1', _type: 'json' });
+    try {
+      const r = await fetch(u, { cf: { cacheTtl: 86400 } });
+      const t = await r.text();
+      let j; try { j = JSON.parse(t); } catch (e) { err = 'format'; return; }
+      const h = j.response && j.response.header;
+      if (h && h.resultCode && h.resultCode !== '00' && h.resultCode !== '000') { err = h.resultMsg || h.resultCode; return; }
+      let it = j.response && j.response.body && j.response.body.items && j.response.body.items.item;
+      it = Array.isArray(it) ? it : it ? [it] : [];
+      for (const x of it) if (!dong || String(x.umdNm || '').trim() === dong) rows.push(x);
+    } catch (e) { err = 'fail'; }
+  }));
+  if (!rows.length) return bJson(req, { error: err || 'none' }, 200, 'no-store');
+  const list = rows.map((x) => {
+    const price = +String(x.dealAmount || '').replace(/,/g, '') || 0, area = +x.buildingAr || +x.plottageAr || 0;
+    return { ym: String(x.dealYear) + '.' + String(x.dealMonth).padStart(2, '0'), price, area, use: x.buildingUse || '', flr: x.floor || '', jibun: x.jibun || '', type: x.buildingType || '', same: bun && String(x.jibun || '').replace(/\*/g, '').split('-')[0] === bun };
+  }).filter((x) => x.price && x.area);
+  const pp = list.map((x) => x.price / (x.area / 3.3058)).sort((a, b) => a - b);
+  const out = { ok: true, dong, n: list.length, median: pp.length ? Math.round(pp[Math.floor(pp.length / 2)]) : null, recent: list.sort((a, b) => (a.ym < b.ym ? 1 : -1)).slice(0, 6) };
+  const body = JSON.stringify(out);
+  await caches.default.put(cacheKey, new Response(body, { headers: { 'cache-control': 'public, max-age=604800' } }));
   return new Response(body, { headers: bHeaders(req, { 'cache-control': 'public, max-age=86400' }) });
 }

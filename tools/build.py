@@ -84,7 +84,7 @@ def build(rg,rows):
       if not (33<lat<39 and 124<lng<132): continue
       rd=re.match(P+r' (\S+?(?:로|길))\s',road)
       recs.append(dict(n=(r.get('BPLC_NM') or '').strip(),c=CI[cat(ep,r.get('BZSTAT_SE_NM') or r.get('SNTTN_BZSTAT_NM'),r.get('BPLC_NM') or '')],s=s,e=e,addr=re.sub(r'\s*\([^)]*동[^)]*\)','',addr),rest=rest,
-        bk=(round(x/3),round(y/3)),uk=fl+'|'+ho,lot=lm.group(1) if lm else '',fl=((fl2+'층 ') if fl2 else '')+((ho2+'호') if ho2 else ''),lat=lat,lng=lng,road=rd.group(1) if rd else None))
+        bk=(round(x/3),round(y/3)),uk=fl+'|'+ho,lot=lm.group(1) if lm else '',nh=not ho2,fl=((fl2+'층 ') if fl2 else '')+((ho2+'호') if ho2 else ''),lat=lat,lng=lng,road=rd.group(1) if rd else None))
   if not recs: return None
   G=defaultdict(list)
   for r in recs: G[(r['bk'],r['uk'])].append(r)
@@ -113,7 +113,7 @@ def build(rg,rows):
       k0=key;j=2
       while key in seenk: key=k0+'-'+str(j);j+=1
       seenk.add(key)
-      spots.append([key,round(lat,6),round(lng,6),last['addr'],last['rest'][:60],last['fl'],[[t['n'],t['c'],t['s'],t['e']] for t in ln],f'{bk[0]}_{bk[1]}',next((t['lot'] for t in ln if t['lot']),'')])
+      spots.append([key,round(lat,6),round(lng,6),last['addr'],last['rest'][:60],last['fl'],[[t['n'],t['c'],t['s'],t['e']]+([1] if t.get('nh') else []) for t in ln],f'{bk[0]}_{bk[1]}',next((t['lot'] for t in ln if t['lot']),'')])
   rs=defaultdict(list)
   for r in recs:
     if r['road']: rs[r['road']].append((r['lat'],r['lng']))
