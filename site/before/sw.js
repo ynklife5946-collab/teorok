@@ -1,5 +1,5 @@
 // BEFORE 오프라인·설치용. 화면 파일만 보관하고, 검색 결과(/api/)는 늘 새로 받음
-const C = 'before-v11';
+const C = 'before-v12';
 const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

@@ -53,7 +53,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .icbtn:active{background:var(--fill)}
 .sbox{max-width:1640px;margin:0 auto;padding:4px 16px 8px;position:relative}
 .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 6px 0 14px;height:56px;transition:border-color .15s,box-shadow .15s}
-.search:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 14%,transparent)}
+.search:focus-within{border-color:var(--blue);box-shadow:none}
+.search input:focus,.search input:focus-visible{outline:none;box-shadow:none}
 .search svg.i{color:var(--faint)}
 .search input{flex:1;border:0;outline:0;background:transparent;font-size:1.08rem;height:100%;font-weight:800;color:var(--blue)}
 .search input::placeholder{font-weight:500}
@@ -211,8 +212,12 @@ button.dist{font-size:inherit;height:auto}
 .fituse{margin:0 0 10px;font-size:.94rem}
 .agent input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;outline:0;margin-top:12px}
 .chips{max-width:1640px;margin:8px auto 0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
-.chips button{height:28px;padding:0 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:.8rem;font-weight:700;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chips button.sv{border-color:#ffb020}
+.chips .chip{display:inline-flex;align-items:center;height:28px;border-radius:8px;background:var(--card);border:1px solid var(--line);max-width:48%;overflow:hidden}
+.chips .chip.sv{border-color:#ffb020}
+.chips .chip>button:first-child{padding:0 2px 0 10px;font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;height:100%}
+.chips .x{width:24px;height:100%;display:grid;place-items:center;color:var(--faint);flex:none}
+.chips .x svg{width:12px;height:12px;stroke:currentColor;stroke-width:2;fill:none}
+.chips .clrall{height:28px;padding:0 6px;font-size:.78rem;font-weight:700;color:var(--faint)}
 .wrap>.card,.wrap>.secs{max-width:none}
 @media(min-width:900px){.secs{display:grid;grid-template-columns:1fr 1fr;align-items:start}.sec[data-sec=units]{grid-column:1/-1}}
 @media print{.top,.chips,#intro,.acts,.purp,.geo,#placeBox,#navBox,.agent,.fil,.star,.cats,.own,.toast,.sheet,.ov{display:none!important}
@@ -323,7 +328,7 @@ button.dist{font-size:inherit;height:auto}
   </div>
   <div class="sug" id="sug" hidden></div>
   <div class="chips" id="chips" hidden></div>
-  <p class="tip help" id="tip">몇 글자만 쳐도 아래에 주소가 떠요. 결과에 우편번호도 같이 나와요.</p>
+  <p class="tip" id="tip" hidden></p>
  </div>
 </header>
 
@@ -338,8 +343,9 @@ button.dist{font-size:inherit;height:auto}
   <div class="grp">화면</div>
   <div class="row"><div class="t"><b>화면 밝기</b></div><div class="seg" id="segTheme"><button data-v="auto">자동</button><button data-v="light">밝게</button><button data-v="dark">어둡게</button></div></div>
   <div class="row"><div class="t"><b>글자 크기</b></div><div class="seg" id="segFs"><button data-v="s">작게</button><button data-v="m">보통</button><button data-v="l">크게</button></div></div>
-  <div class="row"><div class="t"><b>도움말 보이기</b><small>검색창 아래 안내 문구</small></div><button class="tog" id="togHelp" aria-label="도움말 보이기"></button></div>
+  <div class="row"><div class="t"><b>도움말 보이기</b><small>화면 곳곳의 작은 안내 문구</small></div><button class="tog" id="togHelp" aria-label="도움말 보이기"></button></div>
   <div class="row"><div class="t"><b>최근 검색 기억하기</b><small>이 기기에만 저장돼요</small></div><button class="tog" id="togRecent" aria-label="최근 검색 기억하기"></button></div>
+  <button class="row press" id="rowClear" style="width:100%;text-align:left"><div class="t"><b>검색 기록 모두 지우기</b><small>최근 검색과 보관함을 이 기기에서 지워요</small></div></button>
   <div class="grp">지역·안내</div>
   <button class="row press" id="rowRegion" style="width:100%;text-align:left"><div class="t"><b>지역 설정</b><small id="rowRegionSub">선택 안 함</small></div><svg class="i go" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
   <button class="row press" id="rowGuide" style="width:100%;text-align:left"><div class="t"><b>이용 안내</b><small>처음 쓰는 법을 다시 볼 수 있어요</small></div><svg class="i go" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -451,6 +457,8 @@ $('rgBody').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dat
 $('rFind').oninput=drawRegions;
 function openRegions(){rgSido=REG?REG.prefix.split(' ')[0]:null;$('rFind').value='';drawRegions();showSheet('regSheet')}
 $('regionBtn').onclick=openRegions;$('rowRegion').onclick=openRegions;
+{let armed=0;$('rowClear').onclick=()=>{const b=$('rowClear').querySelector('b');if(!armed){armed=1;b.textContent='한 번 더 누르면 모두 지워져요';b.style.color='var(--red)';setTimeout(()=>{armed=0;b.textContent='검색 기록 모두 지우기';b.style.color=''},3000);return}
+ armed=0;S('recent',[]);S('saved',[]);b.textContent='검색 기록 모두 지우기';b.style.color='';drawChips();const sb=$('starBtn');if(sb)sb.innerHTML=starSVG(false);toast('검색 기록과 보관함을 모두 지웠어요.')}}
 $('hereBtn').onclick=()=>{if(!navigator.geolocation){toast('이 기기에선 위치를 쓸 수 없어요');return}$('hereBtn').textContent='위치를 찾는 중…';
  navigator.geolocation.getCurrentPosition(p=>{const{latitude:a,longitude:o}=p.coords;let best=null,bd=1e9;for(const r of REGIONS){if(!r.c)continue;const d=(r.c[0]-a)**2+((r.c[1]-o)*Math.cos(a*Math.PI/180))**2;if(d<bd){bd=d;best=r}}
   resetHere();if(best&&bd<0.04){setRegion(best);closeSheets();$('q').focus()}else toast('근처 지역 자료가 아직 없어요')},()=>{resetHere();toast('위치를 못 가져왔어요. 직접 골라 주세요')},{timeout:8000,maximumAge:600000})};
@@ -549,7 +557,7 @@ function setSum(id,t){const e=$('sum_'+id);if(e)e.textContent=t}
 function applyOrder(){const L=ORDER[PURP]||ORDER.start;document.querySelectorAll('.sec').forEach(e=>{const i=L.indexOf(e.dataset.sec);e.style.order=i<0?99:i});
  document.querySelectorAll('#purp button').forEach(x=>x.classList.toggle('on',x.dataset.p===PURP));$('agentBox')&&($('agentBox').hidden=PURP!=='agent')}
 function unitSum(u,now){const n=u.t.length,cl=u.t.filter(t=>t[3]!=null),op=n-cl.length,avg=n?u.t.reduce((a,t)=>a+((t[3]==null?now:t[3])-t[2]),0)/n:0;return `${n}건 · 평균 ${dur(avg)} · 영업 중 ${op}`}
-function render(d,o){$('tip').hidden=true;const b=d.buildings[0];const v=verdict(b,d);const top=['한식','카페','치킨·호프','주점','분식','일식','미용실','헬스장'];
+function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한식','카페','치킨·호프','주점','분식','일식','미용실','헬스장'];
  const fu=b.focus>=0?b.units[b.focus]:b.units[0];const last=fu?fu.t[fu.t.length-1]:null;
  const labels=b.units.map(u=>u.label||'층·호 미상');
  main.innerHTML=`
@@ -684,9 +692,11 @@ function saved(){return S('saved')||[]}
 function isSaved(r,a){return saved().some(x=>x.r===r&&x.a===a)}
 function toggleSave(r,rn,a,t){let L=saved();const on=!isSaved(r,a);L=L.filter(x=>!(x.r===r&&x.a===a));if(on)L.unshift({r,rn,a,t});S('saved',L.slice(0,30));drawChips();return on}
 function starSVG(on){return `<svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px;${on?'fill:#ffb020;stroke:#ffb020':''}"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>`}
-function drawChips(){const box=$('chips');if(!box)return;const L=saved().slice(0,4).map(x=>({...x,s:1})).concat((set.recent?(S('recent')||[]):[]).filter(x=>!isSaved(x.r,x.a)).slice(0,4));
- box.innerHTML=L.slice(0,6).map((x,i)=>`<button class="press${x.s?' sv':''}" data-i="${i}">${x.s?'★ ':''}${esc(x.a)}</button>`).join('');box.hidden=!L.length;
- box.onclick=e=>{const t=e.target.closest('button');if(!t)return;const x=L[+t.dataset.i];$('q').value=x.a;$('clr').hidden=false;go({r:x.r,q:x.a})}}
+function drawChips(){const box=$('chips');if(!box)return;const L=saved().slice(0,4).map(x=>({...x,s:1})).concat((set.recent?(S('recent')||[]):[]).filter(x=>!isSaved(x.r,x.a)).slice(0,4)).slice(0,6);
+ box.innerHTML=L.map((x,i)=>`<span class="chip${x.s?' sv':''}"><button class="press" data-i="${i}">${x.s?'★ ':''}${esc(x.a)}</button><button class="x press" data-x="${i}" aria-label="${esc(x.a)} 지우기"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>`).join('')+(L.length?'<button class="clrall press" id="chipClr">지우기</button>':'');box.hidden=!L.length;
+ box.onclick=e=>{const xb=e.target.closest('[data-x]');if(xb){const x=L[+xb.dataset.x];S('recent',(S('recent')||[]).filter(y=>!(y.r===x.r&&y.a===x.a)));if(x.s)S('saved',saved().filter(y=>!(y.r===x.r&&y.a===x.a)));drawChips();return}
+  if(e.target.closest('#chipClr')){S('recent',[]);drawChips();toast('최근 검색을 지웠어요. 보관함(★)은 그대로예요.');return}
+  const t=e.target.closest('[data-i]');if(!t)return;const x=L[+t.dataset.i];$('q').value=x.a;$('clr').hidden=false;go({r:x.r,q:x.a})}}
 function findPano(h,cb){posOf(h,t=>{const rc=new kakao.maps.RoadviewClient();rc.getNearestPanoId(t,40,id=>{if(id)return cb(id,t);rc.getNearestPanoId(t,90,id2=>cb(id2,t))})})}
 function aimRV(rv,t){kakao.maps.event.addListener(rv,'init',()=>{const p=rv.getPosition(),a1=p.getLat()*Math.PI/180,a2=t.getLat()*Math.PI/180,dl=(t.getLng()-p.getLng())*Math.PI/180;
  const pan=(Math.atan2(Math.sin(dl)*Math.cos(a2),Math.cos(a1)*Math.sin(a2)-Math.sin(a1)*Math.cos(a2)*Math.cos(dl))*180/Math.PI+360)%360;rv.setViewpoint({pan,tilt:0,zoom:0})})}
@@ -735,7 +745,7 @@ async function share(d,b){const u=new URL(location.origin+location.pathname);u.s
  const text=`${b.a} — 가게 ${b.total}곳이 거쳐 갔고 ${b.closed}곳이 문 닫았어요${b.avg!=null?' (평균 '+dur(b.avg)+' 영업)':''}.`;ev('share');
  try{if(navigator.share){await navigator.share({title:'BEFORE · 이 자리, 전에는?',text,url:u.href});return}await navigator.clipboard.writeText(text+'\n'+u.href);toast('주소를 복사했어요. 카톡에 붙여 넣어 보내세요')}catch(e){}}
 
-function showHome(fromPop){$('tip').hidden=false;LAST=null;const u=new URL(location.href);u.search='';history.replaceState(history.state,'',u);$('q').value='';$('clr').hidden=true;
+function showHome(fromPop){LAST=null;const u=new URL(location.href);u.search='';history.replaceState(history.state,'',u);$('q').value='';$('clr').hidden=true;
  const SV=saved(),R=SV.map(x=>({...x,sv:1})).concat((set.recent?(S('recent')||[]):[]).filter(x=>!isSaved(x.r,x.a)));
  if(set.ex){go({...EXAMPLE,ex:true},true);return}
  main.innerHTML=`<div class="empty"><div class="ic">${IC.clock}</div><h2>이 자리, 전에는 뭐였을까?</h2><p>계약하기 전에 주소부터 넣어 보세요.<br>들어왔다 나간 가게와 영업 기간이 바로 나와요.</p>
