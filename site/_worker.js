@@ -283,6 +283,8 @@ function findRegion(idx, text) {
     let sc = 0;
     for (const w of sub) if (new RegExp('(^|\\s)' + w + '(?=\\s|$)').test(t)) sc += 2;
     const last = sub[sub.length - 1];
+    const stem = last.replace(/[구시군]$/, '');
+    if (!new RegExp('(^|\\s)' + last + '(?=\\s|$)').test(t) && stem.length >= 2 && new RegExp('(^|\\s)' + stem + '(?=\\s|$)').test(t)) { t = t.replace(new RegExp('(^|\\s)' + stem + '(?=\\s|$)'), ' ' + last); sc += 2; }
     if (!new RegExp('(^|\\s)' + last + '(?=\\s|$)').test(t)) {
       // 구가 없고 시만 있을 때(예: "용인시")는 후보로만
       if (sc > 0) sc = 1; else continue;
