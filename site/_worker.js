@@ -847,7 +847,9 @@ async function beforeStores(req, env, url) {
   const u = 'https://apis.data.go.kr/B553077/api/open/sdsc2/storeListInRadius?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, radius: '25', cx: String(lng), cy: String(lat), type: 'json', numOfRows: '100', pageNo: '1' });
   try {
     const r = await fetch(u, { cf: { cacheTtl: 86400 } });
-    const j = await r.json();
+    const t = await r.text();
+    if (url.searchParams.get('dbg') === '1') return bJson(req, { raw: t.slice(0, 800) }, 200, 'no-store');
+    let j; try { j = JSON.parse(t); } catch (e) { return bJson(req, { error: 'format' }, 200, 'no-store'); }
     const items = (j && j.body && j.body.items) || [];
     if (!Array.isArray(items) || !items.length) return bJson(req, { error: (j && j.header && j.header.resultMsg) || 'none' });
     return bJson(req, { ok: true, items: items.slice(0, 60).map((x) => ({ n: x.bizesNm, b: x.brchNm || '', cat: x.indsSclsNm || x.indsMclsNm || '', flr: x.flrNo || '', ho: x.hoNo || '', bld: x.bldNm || '', addr: x.rdnmAdr || '' })) }, 200, 'public, max-age=86400');
@@ -867,20 +869,24 @@ async function beforeTrade(req, env, url) {
   const now = new Date(), months = [];
   for (let i = 1; i <= 12; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0')); }
   const rows = [];
-  let err = null;
+  let err = null, dbgOut = '', all = 0;
+  const dbg = url.searchParams.get('dbg') === '1';
   await Promise.all(months.map(async (m) => {
     const u = 'https://apis.data.go.kr/1613000/RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, LAWD_CD: b.slice(0, 5), DEAL_YMD: m, numOfRows: '1000', pageNo: '1', _type: 'json' });
     try {
       const r = await fetch(u, { cf: { cacheTtl: 86400 } });
       const t = await r.text();
+      if (dbg && !dbgOut) dbgOut = t.slice(0, 600);
       let j; try { j = JSON.parse(t); } catch (e) { err = 'format'; return; }
       const h = j.response && j.response.header;
       if (h && h.resultCode && h.resultCode !== '00' && h.resultCode !== '000') { err = h.resultMsg || h.resultCode; return; }
       let it = j.response && j.response.body && j.response.body.items && j.response.body.items.item;
       it = Array.isArray(it) ? it : it ? [it] : [];
+      all += it.length;
       for (const x of it) if (!dong || String(x.umdNm || '').trim() === dong) rows.push(x);
     } catch (e) { err = 'fail'; }
   }));
+  if (dbg) return bJson(req, { all, rows: rows.length, err, dongs: [], raw: dbgOut.replace(/serviceKey=[^&"]*/g, '') }, 200, 'no-store');
   if (!rows.length) return bJson(req, { error: err || 'none' }, 200, 'no-store');
   const list = rows.map((x) => {
     const price = +String(x.dealAmount || '').replace(/,/g, '') || 0, area = +x.buildingAr || +x.plottageAr || 0;
