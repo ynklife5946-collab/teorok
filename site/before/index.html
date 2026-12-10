@@ -506,11 +506,22 @@ async function go(o,fromLoad){$('sug').hidden=true;sugOn=-1;document.querySelect
  }catch(e){main.innerHTML='<div class="err">연결이 잠시 끊겼어요. 다시 시도해 주세요.</div>'}}
 function remember(o,d){const b=d.buildings[0];let L=S('recent')||[];L=L.filter(x=>!(x.r===d.region.code&&x.a===b.a));L.unshift({r:d.region.code,a:b.a,rn:d.region.name,t:b.total});S('recent',L.slice(0,6));drawChips()}
 
-function verdict(b,d){if(b.avg==null||d.areaMed==null)return b.open?{c:'mid',t:'아직 문 닫은 가게가 없어요. 지금 '+b.open+'곳이 영업 중이에요.'}:{c:'mid',t:'기록이 많지 않아 비교하기 어려워요.'};
- const r=b.avg/d.areaMed;
- if(r<.6)return{c:'bad',t:`이 건물 가게들은 평균 ${dur(b.avg)} 만에 나갔어요. ${d.region.name} 평균(${dur(d.areaMed)})보다 훨씬 빨리 바뀌는 자리예요.`};
- if(r<.9)return{c:'mid',t:`문 닫은 가게들은 평균 ${dur(b.avg)} 영업했어요. ${d.region.name} 평균(${dur(d.areaMed)})보다 조금 짧아요.`};
- return{c:'good',t:`문 닫은 가게들도 평균 ${dur(b.avg)} 영업했어요. ${d.region.name} 평균(${dur(d.areaMed)})보다 오래 가는 자리예요.`}}
+/* 해석: 지금 영업 중인 가게의 기간까지 함께 보고, 오래된 폐업 기록보다 최근 10년을 기준으로 판단 */
+const iga=w=>{const c=(w||'').trim().slice(-1).charCodeAt(0);return w+(c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?'이':'가'):'이(가)')};
+function lifeStats(b,d){const all=b.units.flatMap(u=>u.t),now=d.now;const open=all.filter(t=>t[3]==null),closed=all.filter(t=>t[3]!=null);
+ const lo=open.slice().sort((x,y)=>x[2]-y[2])[0];const rc=closed.filter(t=>t[3]>=now-10);
+ return{open,closed,lo,maxOpen:lo?now-lo[2]:0,rc,rAvg:rc.length?rc.reduce((s,t)=>s+t[3]-t[2],0)/rc.length:null,lastClose:closed.length?Math.max(...closed.map(t=>t[3])):null}}
+function verdict(b,d){const L=lifeStats(b,d),M=d.areaMed,rn=d.region.name,now=d.now;
+ const small=b.units.length<=3,tail=L.lo&&L.maxOpen>=10?` 가장 오래된 ${iga(L.lo[0])} ${dur(L.maxOpen)}째 영업 중이에요.`:'';
+ if(L.lo&&L.maxOpen>=10&&small){const old=L.lastClose!=null&&L.lastClose<now-10;
+  return{c:'good',t:`지금 영업 중인 ${iga(L.lo[0])} ${dur(L.maxOpen)}째 이어지고 있어요. `+(L.closed.length?(old?`문 닫은 ${L.closed.length}곳은 모두 ${Math.floor(L.lastClose)}년 이전 기록이에요.`:`최근 10년 사이 문 닫은 곳은 ${L.rc.length}곳이에요.`):'문 닫은 가게 기록은 없어요.')}}
+ if(L.rc.length>=2&&M){const r=L.rAvg/M;
+  if(r<.6)return{c:'bad',t:`최근 10년 동안 ${L.rc.length}곳이 평균 ${dur(L.rAvg)} 만에 나갔어요. ${rn} 평균(${dur(M)})보다 훨씬 빨리 바뀌는 자리예요.`+tail};
+  if(r<.9)return{c:'mid',t:`최근 10년 동안 문 닫은 ${L.rc.length}곳은 평균 ${dur(L.rAvg)} 영업했어요. ${rn} 평균(${dur(M)})보다 조금 짧아요.`+tail};
+  return{c:'good',t:`최근 10년 동안 문 닫은 ${L.rc.length}곳도 평균 ${dur(L.rAvg)} 영업했어요. ${rn} 평균(${dur(M)})보다 오래 가는 자리예요.`+tail}}
+ if(L.open.length)return{c:'mid',t:`지금 ${L.open.length}곳이 영업 중이고, 최근 10년 사이 문 닫은 곳은 ${L.rc.length}곳이에요.`+(L.lo?` 가장 오래된 곳은 ${dur(L.maxOpen)}째예요.`:'')};
+ if(L.rc.length===1)return{c:'mid',t:`최근 10년 사이 문 닫은 곳은 1곳이에요. 그 가게는 ${dur(L.rAvg)} 영업했어요.`};
+ return{c:'mid',t:L.lastClose?`${Math.floor(L.lastClose)}년 이후로는 기록된 가게가 없어요.`:'기록이 많지 않아 비교하기 어려워요.'}}
 function unitHTML(u,i,now,k,isFocus){const closed=u.t.filter(t=>t[3]!=null).length,cur=u.t.filter(t=>t[3]==null);const lv=closed>=3?'h':closed>=1?'m':'l';
  const min=Math.min(...u.t.map(t=>t[2])),span=Math.max(now-min,1);
  const label=u.label||'층·호 표시 없음',hasHo=/\d+\s*호/.test(label);
@@ -549,7 +560,7 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
   <div id="bldBox"></div>
   <div class="purp"><div class="grp" style="margin:12px 0 6px">어떤 이유로 찾으셨어요?</div><div class="seg2" id="purp">${PURPOSES.map(([k,t])=>`<button class="press" data-p="${k}">${t}</button>`).join('')}</div></div>
   <div id="placeBox"></div><div id="navBox"></div>
-  <div class="big"><div><span>가게 기록</span><b>${b.total}<small>곳</small></b></div><div class="r"><span>문 닫은 가게</span><b>${b.closed}<small>곳</small></b></div><div><span>평균 영업</span><b>${durHTML(b.avg)}</b></div></div>
+  <div class="big"><div><span>가게 기록</span><b>${b.total}<small>곳</small></b></div><div class="r"><span>문 닫은 가게</span><b>${b.closed}<small>곳</small></b></div>${(L0=>L0.lo?`<div><span>가장 오래 영업 중</span><b>${durHTML(L0.maxOpen)}</b></div>`:`<div><span>문 닫은 곳 평균</span><b>${durHTML(b.avg)}</b></div>`)(lifeStats(b,d))}</div>
   <div class="verdict ${v.c}">${v.c==='bad'?IC.warn:v.c==='good'?IC.ok:IC.info}<span>${esc(v.t)}</span></div>
   ${d.more?'<p class="hint" style="margin:10px 0 0">비슷한 주소가 '+(d.more+1)+'곳 있어요. 건물 번호까지 써 주시면 더 정확해요.</p>':''}
   <div id="agentBox" hidden class="agent"><input id="agentName" placeholder="보고서에 넣을 중개사무소 이름 (선택)" value="${esc(S('agent')||'')}"></div>
