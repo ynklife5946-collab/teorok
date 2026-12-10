@@ -484,7 +484,7 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
  const here={full:d.region.full+' '+b.a,lat:b.lat,lng:b.lng,name:b.a};CUR=here;miniRV(here);distance(here,false)}
 
 /* 로드뷰(카카오) */
-const KAKAO_KEY='3915a0f72cb12ca5a2067638e6ab9193';let kReady=null,CUR=null;const GEO={};
+const KAKAO_KEY=location.hostname.startsWith('before.')?'920345b9eed86071d51c2c1b79600001':'3915a0f72cb12ca5a2067638e6ab9193';let kReady=null,CUR=null;const GEO={};
 function loadKakao(){return kReady||(kReady=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_KEY+'&autoload=false&libraries=services';sc.onload=()=>{try{kakao.maps.load(ok)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}))}
 function posOf(h,cb){if(GEO[h.full])return cb(GEO[h.full]);const fb=new kakao.maps.LatLng(h.lat,h.lng);try{new kakao.maps.services.Geocoder().addressSearch(h.full,(r,st)=>{const p=st===kakao.maps.services.Status.OK&&r[0]?new kakao.maps.LatLng(+r[0].y,+r[0].x):fb;GEO[h.full]=p;cb(p)})}catch(e){cb(fb)}}
 function findPano(h,cb){posOf(h,t=>{const rc=new kakao.maps.RoadviewClient();rc.getNearestPanoId(t,40,id=>{if(id)return cb(id,t);rc.getNearestPanoId(t,90,id2=>cb(id2,t))})})}
