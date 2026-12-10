@@ -596,6 +596,11 @@ async function serveBefore(req, env, url) {
   let path = url.pathname;
   if (!onSub && (path === '/before')) return Response.redirect(url.origin + '/before/' + url.search, 301);
   if (onSub) path = '/before' + (path === '/' ? '/' : path);
+  if (path === '/before/sitemap.xml' || /^\/before\/sitemap-[a-z0-9_-]+\.xml$/.test(path)) return beforeSitemap(env, url, path, onSub);
+  if (path === '/before/robots.txt') {
+    const base = onSub ? 'https://before.azi-vision.com/' : SITE + '/before/';
+    return new Response('User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ' + base + 'sitemap.xml\n', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
+  }
   if (path === '/before/' || path === '/before/index.html') {
     const r = await env.ASSETS.fetch(new Request(new URL('/before/index.html', url.origin).toString()));
     let html = await r.text();
@@ -609,9 +614,47 @@ async function serveBefore(req, env, url) {
         .replace(/(<meta name="description" content=")[^"]*/, '$1' + a + ' 자리에 들어왔다 나간 가게와 각각의 영업 기간을 바로 확인해요.');
     }
     html = html.replace(/(<meta property="og:url" content=")[^"]*/, '$1' + canon).replace(/(<link rel="canonical" href=")[^"]*/, '$1' + canon);
+    if (a) {
+      // 검색 로봇도 읽을 수 있게 결과 요약을 화면 파일에 미리 넣어 둠 (앱이 뜨면 바로 실제 화면으로 바뀜)
+      try {
+        const q = new URL(url.origin + '/api/before/place');
+        q.searchParams.set('q', a); const rc = url.searchParams.get('r'); if (rc) q.searchParams.set('r', rc.slice(0, 20));
+        const pr = await handleBeforeApi(new Request(q.toString()), env, q);
+        const d = await pr.json();
+        const b = d && d.buildings && d.buildings[0];
+        if (b) {
+          const e = (x) => String(x == null ? '' : x).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+          const ym = (v) => { const y = Math.floor(v), m = Math.min(12, Math.floor((v - y) * 12) + 1); return y + '.' + String(m).padStart(2, '0'); };
+          const cats = (typeof CN !== 'undefined' ? CN : {});
+          const li = (b.units || []).slice(0, 30).map((u) => '<li><b>' + e(u.label || '층·호 표시 없음') + '</b> ' + u.t.map((t) => e(t[0]) + '(' + e(cats[t[1]] || '') + ', ' + ym(t[2]) + '~' + (t[3] == null ? '영업 중' : ym(t[3])) + ')').join(', ') + '</li>').join('');
+          const ssr = '<article class="ssr"><h1>' + e(b.a) + ' 자리 이력</h1><p>' + e(d.region ? d.region.full : '') + ' · 기록된 가게 ' + (b.total || 0) + '곳</p><ul>' + li + '</ul></article>';
+          html = html.replace('<main class="wrap" id="main"></main>', '<main class="wrap" id="main">' + ssr + '</main>');
+          const names = [...new Set((b.units || []).flatMap((u) => u.t.map((t) => t[0])))].slice(0, 6).join(', ');
+          if (names) html = html.replace(/(<meta name="description" content=")[^"]*/, '$1' + e(a) + ' 자리 가게 이력: ' + e(names) + ' 등 ' + (b.total || 0) + '곳과 각각의 영업 기간.');
+        }
+      } catch (err) { /* 요약을 못 만들어도 화면은 그대로 */ }
+    }
     return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
   }
   return env.ASSETS.fetch(new Request(new URL(path + url.search, url.origin).toString(), req));
+}
+
+// 검색 노출용 주소 목록 (지역별로 나눠서, 가게 기록 2곳 이상인 건물만)
+async function beforeSitemap(env, url, path, onSub) {
+  const base = onSub ? 'https://before.azi-vision.com/' : SITE + '/before/';
+  const xe = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const hdr = { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=86400' };
+  const idx = await getIndex(env, url);
+  if (path.endsWith('/sitemap.xml')) {
+    const body = (idx.regions || []).map((r) => '<sitemap><loc>' + base + 'sitemap-' + r.code + '.xml</loc></sitemap>').join('');
+    return new Response('<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + body + '</sitemapindex>', { headers: hdr });
+  }
+  const code = path.match(/sitemap-([a-z0-9_-]+)\.xml$/)[1];
+  if (!(idx.regions || []).some((r) => r.code === code)) return new Response('not found', { status: 404 });
+  let o; try { o = await getRegion(env, url, code); } catch (e) { return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>', { headers: hdr }); }
+  const L = regionBases(o).filter((b) => b.n >= 2).slice(0, 45000);
+  const body = L.map((b) => '<url><loc>' + xe(base + '?' + new URLSearchParams({ r: code, a: b.base }).toString()) + '</loc></url>').join('');
+  return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + body + '</urlset>', { headers: hdr });
 }
 
 // 층·호 표시: 도로명 주소의 층호가 없으면 지번 주소의 건물명 뒤 호수라도
