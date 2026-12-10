@@ -1,5 +1,5 @@
 // 터록 서버 (Pages 프로젝트 teorok 안의 _worker.js)
-// /api/ 주소는 제보 처리, 나머지는 사이트 파일을 그대로 보여 줌
+// /api/ 주소는 제보 처리, /mcp 는 AI 연결(챗GPT·Claude·카카오 플레이MCP가 터록 자료를 직접 물어봄), 나머지는 사이트 파일을 그대로 보여 줌
 // 필요한 연결: D1 데이터베이스 "테오록"을 변수 이름 DB로 연결 (이미 연결됨)
 
 const KINDS = ['was', 'build', 'rent', 'shut'];
@@ -44,6 +44,7 @@ const clean = (s, n) => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' '
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/mcp' || url.pathname === '/mcp/') return handleMcp(req, env, url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     if (!env.DB) return json(req, { error: 'no db' }, 503);
@@ -82,3 +83,448 @@ export default {
     return json(req, { error: 'not found' }, 404);
   },
 };
+
+// ───────────────────────── AI 연결 (MCP) ─────────────────────────
+// 주소: https://teorok.azi-vision.com/mcp
+// AI가 "이 자리에 전에 무슨 가게가 있었나", "이 동네 카페는 몇 년 버티나"를 물으면 터록 자료로 답함
+// 읽기만 하고 아무것도 저장하지 않음
+
+const SITE = 'https://teorok.azi-vision.com';
+const MCP_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const CN = ['한식', '중식', '일식', '양식·외국', '분식', '치킨·호프', '주점', '패스트푸드', '카페', '빵집', '미용실', '이발소', '노래방', '헬스장', '빨래방', '스크린골프', '당구장', '기타', '약국', '병원·의원', '안경점', 'PC방', '숙박', '동물병원', '편의점·담배', '반찬·떡집', '애견미용', '영화관', '정육점', '안마원'];
+const CAT_WORDS = [
+  ['카페', 8], ['커피', 8], ['디저트', 8], ['치킨', 5], ['호프', 5], ['맥주', 5], ['술집', 6], ['주점', 6], ['포차', 6], ['이자카야', 6], ['바(bar)', 6],
+  ['한식', 0], ['고깃집', 0], ['국밥', 0], ['중식', 1], ['중국', 1], ['중화', 1], ['일식', 2], ['초밥', 2], ['스시', 2], ['라멘', 2], ['양식', 3], ['외국', 3], ['피자', 3], ['파스타', 3],
+  ['분식', 4], ['김밥', 4], ['떡볶이', 4], ['패스트푸드', 7], ['햄버거', 7], ['버거', 7], ['빵', 9], ['베이커리', 9], ['제과', 9], ['미용', 10], ['헤어', 10], ['이발', 11], ['바버', 11],
+  ['노래', 12], ['코인노래', 12], ['헬스', 13], ['피트니스', 13], ['수영', 13], ['빨래', 14], ['세탁', 14], ['스크린골프', 15], ['골프', 15], ['당구', 16], ['약국', 18],
+  ['병원', 19], ['의원', 19], ['치과', 19], ['한의원', 19], ['안경', 20], ['pc방', 21], ['피시방', 21], ['숙박', 22], ['모텔', 22], ['호텔', 22], ['동물병원', 23], ['편의점', 24], ['담배', 24],
+  ['반찬', 25], ['떡집', 25], ['애견미용', 26], ['펫', 26], ['영화', 27], ['정육', 28], ['고기', 28], ['안마', 29], ['마사지', 29], ['음식점', -1], ['식당', -1],
+];
+const SIDO_ALIAS = [
+  ['서울특별시', ['서울특별시', '서울시', '서울']], ['부산광역시', ['부산광역시', '부산시', '부산']], ['대구광역시', ['대구광역시', '대구시', '대구']],
+  ['인천광역시', ['인천광역시', '인천시', '인천']], ['광주광역시', ['광주광역시']], ['대전광역시', ['대전광역시', '대전시', '대전']],
+  ['울산광역시', ['울산광역시', '울산시', '울산']], ['세종특별자치시', ['세종특별자치시', '세종시', '세종']], ['경기도', ['경기도', '경기']],
+  ['강원특별자치도', ['강원특별자치도', '강원도', '강원']], ['충청북도', ['충청북도', '충북']], ['충청남도', ['충청남도', '충남']],
+  ['전북특별자치도', ['전북특별자치도', '전라북도', '전북']], ['전라남도', ['전라남도', '전남']], ['경상북도', ['경상북도', '경북']],
+  ['경상남도', ['경상남도', '경남']], ['제주특별자치도', ['제주특별자치도', '제주도', '제주']],
+];
+const TEMP = 0.08; // 한 달 안쪽으로 열었다 닫은 행사 부스 같은 기록은 통계에서 뺌
+
+const TOOLS = [
+  {
+    name: 'teorok_place_history',
+    title: '이 자리 이력 (터록)',
+    description:
+      '한국 상가 건물·호실에 예전에 어떤 가게가 들어왔다 나갔는지, 각 가게가 몇 년 버텼는지, 같은 동네 같은 업종과 비교하면 어떤지 알려 줍니다. ' +
+      '행정안전부 인허가 공개데이터(음식점·카페·미용실·병원·약국·헬스장 등 30개 업종)를 터록이 자리별로 묶은 자료입니다. ' +
+      '"이 자리 전에 뭐였어?", "이 건물 1층 장사 잘돼?", "이 상가 계약해도 될까?", "가게 자리 왜 자꾸 바뀌어?" 같은 질문에 쓰세요. ' +
+      'address에는 시·군·구가 들어간 도로명 주소를 넣으세요(예: "서울 구로구 디지털로 300"). 지번 주소는 도로명으로 바꿔서 넣어야 정확합니다. 건물 이름이나 가게 이름은 keyword에 넣으세요.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        address: { type: 'string', description: '시·군·구가 들어간 도로명 주소. 예: "서울 구로구 디지털로 300", "경기 성남시 분당구 판교역로 235". 층·호수를 알면 붙여도 됩니다(예: "1층").' },
+        keyword: { type: 'string', description: '선택. 지금이나 예전 가게 이름, 또는 찾고 싶은 층·호수. 예: "스타벅스", "101호"' },
+      },
+      required: ['address'],
+      additionalProperties: false,
+    },
+    annotations: { title: '이 자리 이력', readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: 'teorok_area_survival',
+    title: '동네 업종 생존율 (터록)',
+    description:
+      '한국의 시·군·구(원하면 길 이름까지)에서 업종별로 가게가 1년·3년·5년 뒤에도 남아 있을 확률, 절반이 문 닫기까지 걸리는 기간, 최근 3년 개업·폐업 수, 지금 영업 중인 수를 알려 줍니다. ' +
+      '"구로디지털단지에 카페 차리면 얼마나 버텨?", "강남구 치킨집 몇 년 가?", "이 동네 무슨 업종이 오래 가?" 같은 창업·상권 질문에 쓰세요. ' +
+      '2000년 이후 개업한 가게 기준이며, 아직 영업 중인 가게도 버틴 기간만큼 계산에 넣는 생존분석(카플란-마이어) 값입니다.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        region: { type: 'string', description: '시·군·구. 예: "서울 구로구", "경기 수원시 영통구", "제주시"' },
+        category: { type: 'string', description: '선택. 업종. 예: 카페, 치킨, 한식, 미용실, 헬스장, 약국. 비우면 업종별 표를 줍니다.' },
+        road: { type: 'string', description: '선택. 길 이름으로 좁히기. 예: "디지털로", "연남로"' },
+      },
+      required: ['region'],
+      additionalProperties: false,
+    },
+    annotations: { title: '동네 업종 생존율', readOnlyHint: true, openWorldHint: false },
+  },
+];
+
+const MCP_INSTRUCTIONS =
+  '터록(teorok.azi-vision.com)은 한국 상가 자리마다 들어왔다 나간 가게 이력을 보여 주는 서비스입니다. ' +
+  '자리 하나를 물으면 teorok_place_history, 동네·업종의 생존 가능성을 물으면 teorok_area_survival을 쓰세요. ' +
+  '답할 때는 "터록(행정안전부 인허가 데이터)" 기준이라고 밝히고, 인허가에 없는 업종(옷가게·사무실 등)은 나오지 않는다는 점을 기억하세요.';
+
+const mcpHeaders = {
+  'content-type': 'application/json; charset=utf-8',
+  'cache-control': 'no-store',
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
+  'access-control-allow-headers': 'content-type, accept, authorization, mcp-session-id, mcp-protocol-version, last-event-id',
+  'access-control-expose-headers': 'mcp-session-id, mcp-protocol-version',
+};
+
+async function handleMcp(req, env, url) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: mcpHeaders });
+  if (req.method === 'GET') {
+    if ((req.headers.get('accept') || '').includes('text/event-stream')) return new Response(null, { status: 405, headers: { ...mcpHeaders, allow: 'POST' } });
+    return new Response(
+      '터록 AI 연결 주소입니다.\n챗GPT·Claude·카카오 플레이MCP에서 이 주소를 "MCP 서버(커넥터)"로 추가하면, AI가 상가 자리 이력과 동네 업종 생존율을 터록 자료로 답합니다.\n주소: ' + SITE + '/mcp\n',
+      { headers: { ...mcpHeaders, 'content-type': 'text/plain; charset=utf-8' } }
+    );
+  }
+  if (req.method === 'DELETE') return new Response(null, { status: 204, headers: mcpHeaders });
+  if (req.method !== 'POST') return new Response(null, { status: 405, headers: { ...mcpHeaders, allow: 'GET, POST' } });
+
+  let body;
+  try { body = await req.json(); } catch (e) { return rpcOut({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }); }
+  const list = Array.isArray(body) ? body : [body];
+  const out = [];
+  for (const m of list) {
+    const r = await rpcOne(m, env, url);
+    if (r) out.push(r);
+  }
+  if (!out.length) return new Response(null, { status: 202, headers: mcpHeaders });
+  return rpcOut(Array.isArray(body) ? out : out[0]);
+}
+
+const rpcOut = (o) => new Response(JSON.stringify(o), { headers: mcpHeaders });
+
+async function rpcOne(m, env, url) {
+  if (!m || m.jsonrpc !== '2.0' || typeof m.method !== 'string') {
+    return m && m.id !== undefined ? { jsonrpc: '2.0', id: m.id, error: { code: -32600, message: 'Invalid Request' } } : null;
+  }
+  const isNote = m.id === undefined || m.id === null;
+  const ok = (result) => (isNote ? null : { jsonrpc: '2.0', id: m.id, result });
+  const err = (code, message) => (isNote ? null : { jsonrpc: '2.0', id: m.id, error: { code, message } });
+  const p = m.params || {};
+  switch (m.method) {
+    case 'initialize': {
+      const v = MCP_VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : MCP_VERSIONS[0];
+      return ok({
+        protocolVersion: v,
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: 'teorok', title: '터록 - 이 자리, 몇 번 바뀌었을까', version: '1.0.0', websiteUrl: SITE },
+        instructions: MCP_INSTRUCTIONS,
+      });
+    }
+    case 'ping': return ok({});
+    case 'tools/list': return ok({ tools: TOOLS });
+    case 'resources/list': return ok({ resources: [] });
+    case 'prompts/list': return ok({ prompts: [] });
+    case 'tools/call': {
+      const args = p.arguments || {};
+      try {
+        let text;
+        if (p.name === 'teorok_place_history') text = await toolPlace(env, url, args);
+        else if (p.name === 'teorok_area_survival') text = await toolArea(env, url, args);
+        else return err(-32602, 'Unknown tool: ' + p.name);
+        return ok({ content: [{ type: 'text', text }], isError: false });
+      } catch (e) {
+        return ok({ content: [{ type: 'text', text: e && e.userMsg ? e.userMsg : '터록 자료를 읽는 중에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.' }], isError: true });
+      }
+    }
+    default:
+      if (m.method.startsWith('notifications/')) return null;
+      return err(-32601, 'Method not found');
+  }
+}
+
+function userErr(msg) { const e = new Error(msg); e.userMsg = msg; return e; }
+
+// ── 자료 읽기 (최근 본 지역 2곳만 기억해 메모리 아낌) ──
+const DATA = new Map();
+async function loadJson(env, url, path) {
+  const r = await env.ASSETS.fetch(new Request(new URL(path, url.origin).toString()));
+  if (!r.ok) throw userErr('터록 자료 파일을 찾지 못했어요.');
+  return r.json();
+}
+let INDEX = null, INDEX_AT = 0;
+async function getIndex(env, url) {
+  if (!INDEX || Date.now() - INDEX_AT > 600000) { INDEX = await loadJson(env, url, '/data/index.json'); INDEX_AT = Date.now(); }
+  return INDEX;
+}
+async function getRegion(env, url, code) {
+  const hit = DATA.get(code);
+  if (hit && Date.now() - hit.at < 1800000) { DATA.delete(code); DATA.set(code, hit); return hit; }
+  const d = await loadJson(env, url, '/data/' + code + '.json');
+  const o = { at: Date.now(), d, stats: new Map() };
+  DATA.set(code, o);
+  while (DATA.size > 2) DATA.delete(DATA.keys().next().value);
+  return o;
+}
+
+const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+const squash = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
+
+// 입력 글에서 지역 찾기. 돌려주는 값: { rg, rest } 또는 { candidates }
+function findRegion(idx, text) {
+  let t = ' ' + norm(text) + ' ';
+  let sido = null;
+  for (const [full, al] of SIDO_ALIAS) {
+    for (const a of al) {
+      const re = new RegExp('(^|\\s)' + a + '(?=\\s|$)');
+      if (re.test(t)) { sido = full; t = t.replace(re, ' '); break; }
+    }
+    if (sido) break;
+  }
+  const regs = idx.regions.map((r) => {
+    const parts = (r.prefix || (r.sido + ' ' + r.name.replace(/^\S+\s/, ''))).split(' ');
+    return { r, parts };
+  });
+  let best = [], bestScore = 0;
+  for (const { r, parts } of regs) {
+    if (sido && r.sido !== sido) continue;
+    const sub = parts.slice(1); // 시도 뒤 (예: 용인시 수지구 / 구로구)
+    if (!sub.length) { if (sido === r.sido) { best = [{ r, sub }]; bestScore = 9; } continue; } // 세종처럼 시도 하나뿐인 곳
+    let sc = 0;
+    for (const w of sub) if (new RegExp('(^|\\s)' + w + '(?=\\s|$)').test(t)) sc += 2;
+    const last = sub[sub.length - 1];
+    if (!new RegExp('(^|\\s)' + last + '(?=\\s|$)').test(t)) {
+      // 구가 없고 시만 있을 때(예: "용인시")는 후보로만
+      if (sc > 0) sc = 1; else continue;
+    }
+    if (sc > bestScore) { best = [{ r, sub }]; bestScore = sc; }
+    else if (sc === bestScore) best.push({ r, sub });
+  }
+  if (!best.length) return { candidates: [] };
+  if (best.length > 1 || bestScore < 2) return { candidates: best.map((b) => b.r) };
+  let rest = t;
+  for (const w of best[0].sub) rest = rest.replace(new RegExp('(^|\\s)' + w + '(?=\\s|$)'), ' ');
+  return { rg: best[0].r, rest: norm(rest) };
+}
+
+function regionMiss(idx, res, text) {
+  if (res.candidates && res.candidates.length) {
+    return userErr('"' + text + '"에 해당하는 지역이 여러 곳이에요. 시·군·구를 더 정확히 적어 주세요. 후보: ' + res.candidates.slice(0, 12).map(fullName).join(', '));
+  }
+  return userErr('"' + text + '"에서 시·군·구를 찾지 못했어요. "서울 구로구 디지털로 300"처럼 시·군·구를 넣어 주세요. 터록은 지금 전국 ' + idx.regions.length + '개 시·군·구를 다루고, 나머지 지역은 차례로 채우는 중이에요.');
+}
+const fullName = (r) => (r.prefix || r.sido + ' ' + r.name);
+
+const yr = (g) => Math.floor(g);
+const ym = (g) => { const y = Math.floor(g); const m = Math.min(12, Math.floor((g - y) * 12) + 1); return y + '.' + String(m).padStart(2, '0'); };
+const dur = (a) => {
+  if (a < 1 / 12) return '한 달이 안 됨';
+  const y = Math.floor(a), m = Math.round((a - y) * 12);
+  if (y === 0) return m + '개월';
+  return m ? y + '년 ' + m + '개월' : y + '년';
+};
+
+// 생존분석(카플란-마이어): rows = [[기간, 닫았나]]
+function km(rows) {
+  rows.sort((a, b) => a[0] - b[0]);
+  let n = rows.length, S = 1, i = 0;
+  const pts = [];
+  while (i < rows.length) {
+    const t = rows[i][0]; let d = 0, c = 0;
+    while (i < rows.length && rows[i][0] === t) { if (rows[i][1]) d++; else c++; i++; }
+    if (d) { S *= 1 - d / n; pts.push([t, S]); }
+    n -= d + c;
+  }
+  const at = (x) => { let s = 1; for (const [t, v] of pts) { if (t <= x) s = v; else break; } return s; };
+  let med = null; for (const [t, v] of pts) if (v <= 0.5) { med = t; break; }
+  return { s1: at(1), s3: at(3), s5: at(5), med };
+}
+
+function regionStats(o, cat, road) {
+  const k = cat + '|' + (road || '');
+  if (o.stats.has(k)) return o.stats.get(k);
+  const now = o.d.now, rows = [];
+  let open = 0, opened3 = 0, closed3 = 0;
+  for (const sp of o.d.spots) {
+    if (road && !squash(sp[3]).includes(road)) continue;
+    for (const [, c, s, e] of sp[6]) {
+      if (cat >= 0 && c !== cat) continue;
+      const end = e == null ? now : e;
+      if (end - s < TEMP) continue;
+      if (e == null) open++;
+      if (s >= now - 3) opened3++;
+      if (e != null && e >= now - 3) closed3++;
+      if (s >= 2000) rows.push([end - s, e != null]);
+    }
+  }
+  const r = { n: rows.length, open, opened3, closed3, ...(rows.length >= 8 ? km(rows) : {}) };
+  o.stats.set(k, r);
+  return r;
+}
+
+const pct = (v) => (v == null ? '-' : Math.round(v * 100) + '%');
+
+function matchCat(text) {
+  const t = squash(text);
+  if (!t) return null;
+  const exact = CN.findIndex((c) => squash(c) === t);
+  if (exact >= 0) return exact;
+  for (const [w, c] of CAT_WORDS) if (t.includes(squash(w))) return c;
+  const part = CN.findIndex((c) => squash(c).includes(t) || t.includes(squash(c)));
+  return part >= 0 ? part : null;
+}
+
+function tokRe(tok) {
+  const e = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return /^\d/.test(tok) ? new RegExp('(^|[^\\d])' + e + '(?![\\d])') : new RegExp(e);
+}
+
+async function toolPlace(env, url, a) {
+  const address = norm(a.address), keyword = norm(a.keyword);
+  if (!address) throw userErr('주소를 넣어 주세요. 예: "서울 구로구 디지털로 300"');
+  const idx = await getIndex(env, url);
+  const fr = findRegion(idx, address);
+  if (!fr.rg) throw regionMiss(idx, fr, address);
+  const o = await getRegion(env, url, fr.rg.code);
+  const now = o.d.now;
+
+  // 주소 나머지를 길 이름·번호·층호로 나눔
+  let rest = fr.rest.replace(/\([^)]*\)/g, ' ').replace(/,/g, ' ');
+  rest = rest.replace(/(\S+(?:로|길))\s*(\d+(?:-\d+)?)/, '$1 $2');
+  const toks = norm(rest + ' ' + keyword).split(' ').filter(Boolean)
+    .map((w) => w.replace(/번지$/, ''));
+  const roadTok = toks.find((w) => /(로|길)$/.test(w) && !/^\d/.test(w));
+  const numTok = roadTok ? toks[toks.indexOf(roadTok) + 1] : null;
+
+  const scored = [];
+  for (const sp of o.d.spots) {
+    const addr = sp[3];
+    if (roadTok) {
+      const base = addr.split(',')[0];
+      const re = new RegExp('\\s' + roadTok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s' + (numTok && /^\d/.test(numTok) ? numTok.replace('-', '\\-') + '(?![\\d-])' : ''));
+      if (!re.test(base + ' ')) continue;
+    }
+    const hay = addr + ' ' + sp[6].map((t) => t[0]).join(' ');
+    const hayS = squash(hay);
+    let sc = 0, miss = 0;
+    for (const w of toks) {
+      if (w === roadTok || w === numTok) continue;
+      if (tokRe(w).test(hay) || hayS.includes(squash(w))) sc++; else miss++;
+    }
+    if (!roadTok && sc === 0) continue;
+    scored.push({ sp, sc, miss });
+  }
+  if (!scored.length) {
+    throw userErr(fullName(fr.rg) + '에서 "' + norm(fr.rest + ' ' + keyword) + '"에 맞는 자리를 찾지 못했어요. 도로명 주소(길 이름과 건물 번호)로 다시 물어봐 주세요. 터록은 인허가가 필요한 업종(음식점·카페·미용실·병원·약국·헬스장 등)만 담고 있어요.');
+  }
+  const best = Math.max(...scored.map((x) => x.sc - x.miss));
+  let hits = scored.filter((x) => x.sc - x.miss === best).map((x) => x.sp);
+
+  // 건물(주소 앞부분)별로 묶기
+  const B = new Map();
+  for (const sp of hits) {
+    const base = sp[3].split(',')[0].trim();
+    if (!B.has(base)) B.set(base, []);
+    B.get(base).push(sp);
+  }
+  const blds = [...B.entries()].sort((x, y) => y[1].length - x[1].length);
+  const lines = [];
+  lines.push('터록 자료 기준 (' + fullName(fr.rg) + ', 행정안전부 인허가 공개데이터, ' + (o.d.upd || '').slice(0, 10) + ' 갱신)');
+  if (blds.length > 1) lines.push('맞는 건물이 ' + blds.length + '곳이라 앞의 ' + Math.min(3, blds.length) + '곳만 보여 줍니다. 더 정확히 하려면 건물 번호나 층·호수를 넣어 주세요.');
+  for (const [base, sps] of blds.slice(0, 3)) {
+    lines.push('');
+    lines.push('■ ' + base);
+    // 자리(같은 호실에서 차례로 바뀐 가게 줄)별로 정리
+    let allTen = [], temp = 0;
+    const seen = {};
+    const units = sps.map((sp) => {
+      const real = sp[6].filter((t) => (t[3] == null ? now : t[3]) - t[2] >= TEMP);
+      temp += sp[6].length - real.length;
+      allTen.push(...real);
+      let u = norm(sp[5] || sp[4]) || '층·호 미상';
+      seen[u] = (seen[u] || 0) + 1;
+      return [u, real];
+    }).filter(([, r]) => r.length).sort((x, y) => y[1].length - x[1].length);
+    const cnt = {};
+    for (const x of units) if (seen[x[0]] > 1) { cnt[x[0]] = (cnt[x[0]] || 0) + 1; x[0] += ' (' + cnt[x[0]] + ')'; }
+
+    const closed = allTen.filter((t) => t[3] != null);
+    const openNow = allTen.filter((t) => t[3] == null);
+    const avgClosed = closed.length ? closed.reduce((s, t) => s + (t[3] - t[2]), 0) / closed.length : null;
+    const first = allTen.length ? Math.min(...allTen.map((t) => t[2])) : null;
+    lines.push('요약: 이 건물에서 가게가 들어선 자리 ' + units.length + '곳, ' + (first ? yr(first) + '년부터 ' : '') + '인허가 가게 ' + allTen.length + '곳 기록, 그중 ' + closed.length + '곳 폐업, 지금 영업 중 ' + openNow.length + '곳' +
+      (avgClosed != null ? ', 문 닫은 가게는 평균 ' + dur(avgClosed) + ' 영업' : '') + (temp ? ' (한 달 안쪽 행사·임시 기록 ' + temp + '건은 뺌)' : ''));
+
+    // 업종 비교: 이 건물에서 문 닫은 가게들의 업종 기준 동네 중앙값과 비교
+    const catCount = {};
+    for (const t of allTen) catCount[t[1]] = (catCount[t[1]] || 0) + 1;
+    const topCats = Object.entries(catCount).filter(([c]) => +c !== 17).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([c]) => +c);
+    const cmp = [];
+    for (const c of topCats) {
+      const st = regionStats(o, c, null);
+      const here = closed.filter((t) => t[1] === c);
+      if (st.med != null && here.length) {
+        const h = here.reduce((s, t) => s + (t[3] - t[2]), 0) / here.length;
+        cmp.push(CN[c] + ': 이 건물 폐업 가게 평균 ' + dur(h) + ' / ' + fr.rg.name + ' 같은 업종 절반이 닫는 시점 ' + dur(st.med));
+      } else if (st.s3 != null) {
+        cmp.push(CN[c] + ': ' + fr.rg.name + ' 같은 업종 3년 생존 ' + pct(st.s3));
+      }
+    }
+    if (cmp.length) lines.push('동네 비교: ' + cmp.join(' · '));
+
+    let shown = 0;
+    for (const [u, ts] of units) {
+      if (shown >= 12) { lines.push('…외 ' + (units.length - shown) + '자리 더 있음'); break; }
+      shown++;
+      const kw = keyword ? squash(keyword) : '';
+      const list = ts.slice(-8).map((t) => {
+        const end = t[3] == null ? now : t[3];
+        const mark = kw && squash(t[0]).includes(kw) ? ' ◀' : '';
+        return t[0] + '(' + CN[t[1]] + ', ' + ym(t[2]) + '~' + (t[3] == null ? '영업 중' : ym(t[3])) + ', ' + dur(end - t[2]) + ')' + mark;
+      });
+      lines.push('- ' + u + ': ' + (ts.length > 8 ? '앞선 ' + (ts.length - 8) + '곳 생략 → ' : '') + list.join(' → '));
+    }
+  }
+  lines.push('');
+  lines.push('참고: 인허가가 필요 없는 업종(옷가게·사무실·학원 등)은 빠져 있고, 같은 건물이라도 층·호수가 신고되지 않은 가게는 따로 묶일 수 있어요.');
+  lines.push('지도에서 보기: ' + SITE + '/');
+  return lines.join('\n');
+}
+
+async function toolArea(env, url, a) {
+  const region = norm(a.region);
+  if (!region) throw userErr('시·군·구를 넣어 주세요. 예: "서울 구로구"');
+  const idx = await getIndex(env, url);
+  const fr = findRegion(idx, region);
+  if (!fr.rg) throw regionMiss(idx, fr, region);
+  const o = await getRegion(env, url, fr.rg.code);
+  const road = squash(a.road || '') || null;
+  const lines = [];
+  const where = fullName(fr.rg) + (road ? ' ' + norm(a.road) : '');
+  lines.push('터록 자료 기준 (' + where + ', 행정안전부 인허가 공개데이터, ' + (o.d.upd || '').slice(0, 10) + ' 갱신)');
+  lines.push('2000년 이후 개업 가게 기준 생존분석. "1년 생존"은 문 연 가게가 1년 뒤에도 남아 있을 확률, "절반 폐업"은 절반이 문 닫기까지 걸리는 기간입니다.');
+
+  if (a.category) {
+    const c = matchCat(a.category);
+    if (c == null) throw userErr('"' + a.category + '" 업종을 찾지 못했어요. 터록 업종: ' + CN.join(', '));
+    const cats = c === -1 ? [0, 1, 2, 3, 4, 5, 6, 7] : [c];
+    for (const ci of cats) {
+      const st = regionStats(o, ci, road);
+      lines.push('');
+      lines.push('■ ' + CN[ci]);
+      if (st.n < 8) { lines.push('기록이 ' + st.n + '건뿐이라 확률을 내기 어려워요. 지금 영업 중 ' + st.open + '곳.'); continue; }
+      lines.push('1년 생존 ' + pct(st.s1) + ' · 3년 생존 ' + pct(st.s3) + ' · 5년 생존 ' + pct(st.s5) + ' · 절반 폐업 ' + (st.med != null ? dur(st.med) : '5년 넘게 절반 이상 남음'));
+      lines.push('지금 영업 중 ' + st.open + '곳 · 최근 3년 개업 ' + st.opened3 + '곳 / 폐업 ' + st.closed3 + '곳 · 계산에 쓴 가게 ' + st.n + '곳');
+      if (!road) {
+        const all = regionStats(o, -1, null);
+        if (all.s3 != null && st.s3 != null) lines.push('같은 지역 전체 업종 3년 생존 ' + pct(all.s3) + '와 비교: ' + (st.s3 >= all.s3 ? '더 오래 가는 편' : '더 빨리 바뀌는 편'));
+      }
+    }
+  } else {
+    const rows = [];
+    for (let ci = 0; ci < CN.length; ci++) {
+      if (ci === 17) continue;
+      const st = regionStats(o, ci, road);
+      if (st.n >= 20 && st.s3 != null) rows.push([ci, st]);
+    }
+    rows.sort((x, y) => y[1].s3 - x[1].s3);
+    lines.push('');
+    lines.push('업종 | 1년 생존 | 3년 생존 | 5년 생존 | 절반 폐업 | 지금 영업 | 최근3년 개업/폐업');
+    for (const [ci, st] of rows) {
+      lines.push(CN[ci] + ' | ' + pct(st.s1) + ' | ' + pct(st.s3) + ' | ' + pct(st.s5) + ' | ' + (st.med != null ? dur(st.med) : '5년+') + ' | ' + st.open + ' | ' + st.opened3 + '/' + st.closed3);
+    }
+    if (!rows.length) lines.push('이 범위에는 계산할 만큼 기록이 많지 않아요.');
+  }
+  lines.push('');
+  lines.push('참고: 인허가 업종만 담겨 있고(옷가게·학원 등 제외), 같은 사장이 이름만 바꾼 경우 따로 셀 수 있어요.');
+  lines.push('지도에서 보기: ' + SITE + '/');
+  return lines.join('\n');
+}
