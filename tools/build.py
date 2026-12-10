@@ -142,6 +142,8 @@ def main():
     idx.append(dict(code=rg['code'],name=rg['name'],sido=rg['prefix'].split()[0],prefix=rg['prefix'],bbox=[round(v,5) for v in d['bbox']],focus=[round(v,5) for v in d['focus']],c=[round(v,5) for v in d['c']],n=len(d['spots']),open=sum(1 for s in d['spots'] if s[6][-1][3] is None)))
     print(rg['name'],'기록',n,'자리',len(d['spots']),'크기',os.path.getsize(fn))
   if not idx: sys.exit('만들 지역이 없어요')
-  json.dump(dict(now=NOWG,upd=upd,start=idx[0]['code'],regions=idx),open(os.path.join(OUT,'index.json'),'w'),ensure_ascii=False,separators=(',',':'))
+  built={x['code'] for x in idx}
+  pending=[dict(code=rg['code'],name=rg['name'],sido=rg['prefix'].split()[0],prefix=rg['prefix']) for rg in regions if rg['code'] not in built]
+  json.dump(dict(now=NOWG,upd=upd,start=idx[0]['code'],regions=idx,pending=pending),open(os.path.join(OUT,'index.json'),'w'),ensure_ascii=False,separators=(',',':'))
 
 if __name__=='__main__': main()

@@ -919,5 +919,345 @@
   "code": "yeoncheon",
   "name": "연천군",
   "prefix": "경기도 연천군"
+ },
+ {
+  "code": "hwaseong",
+  "name": "화성시",
+  "prefix": "경기도 화성시"
+ },
+ {
+  "code": "incheon-jung",
+  "name": "인천 중구",
+  "prefix": "인천광역시 중구"
+ },
+ {
+  "code": "incheon-dong",
+  "name": "인천 동구",
+  "prefix": "인천광역시 동구"
+ },
+ {
+  "code": "incheon-seo",
+  "name": "인천 서구",
+  "prefix": "인천광역시 서구"
+ },
+ {
+  "code": "jemulpo",
+  "name": "제물포구",
+  "prefix": "인천광역시 제물포구"
+ },
+ {
+  "code": "yeongjong",
+  "name": "영종구",
+  "prefix": "인천광역시 영종구"
+ },
+ {
+  "code": "geomdan",
+  "name": "검단구",
+  "prefix": "인천광역시 검단구"
+ },
+ {
+  "code": "gunwi",
+  "name": "군위군",
+  "prefix": "대구광역시 군위군"
+ },
+ {
+  "code": "chuncheon",
+  "name": "춘천시",
+  "prefix": "강원특별자치도 춘천시"
+ },
+ {
+  "code": "wonju",
+  "name": "원주시",
+  "prefix": "강원특별자치도 원주시"
+ },
+ {
+  "code": "gangneung",
+  "name": "강릉시",
+  "prefix": "강원특별자치도 강릉시"
+ },
+ {
+  "code": "donghae",
+  "name": "동해시",
+  "prefix": "강원특별자치도 동해시"
+ },
+ {
+  "code": "taebaek",
+  "name": "태백시",
+  "prefix": "강원특별자치도 태백시"
+ },
+ {
+  "code": "sokcho",
+  "name": "속초시",
+  "prefix": "강원특별자치도 속초시"
+ },
+ {
+  "code": "samcheok",
+  "name": "삼척시",
+  "prefix": "강원특별자치도 삼척시"
+ },
+ {
+  "code": "hongcheon",
+  "name": "홍천군",
+  "prefix": "강원특별자치도 홍천군"
+ },
+ {
+  "code": "hoengseong",
+  "name": "횡성군",
+  "prefix": "강원특별자치도 횡성군"
+ },
+ {
+  "code": "yeongwol",
+  "name": "영월군",
+  "prefix": "강원특별자치도 영월군"
+ },
+ {
+  "code": "pyeongchang",
+  "name": "평창군",
+  "prefix": "강원특별자치도 평창군"
+ },
+ {
+  "code": "jeongseon",
+  "name": "정선군",
+  "prefix": "강원특별자치도 정선군"
+ },
+ {
+  "code": "cheorwon",
+  "name": "철원군",
+  "prefix": "강원특별자치도 철원군"
+ },
+ {
+  "code": "hwacheon",
+  "name": "화천군",
+  "prefix": "강원특별자치도 화천군"
+ },
+ {
+  "code": "yanggu",
+  "name": "양구군",
+  "prefix": "강원특별자치도 양구군"
+ },
+ {
+  "code": "inje",
+  "name": "인제군",
+  "prefix": "강원특별자치도 인제군"
+ },
+ {
+  "code": "gw-goseong",
+  "name": "강원 고성군",
+  "prefix": "강원특별자치도 고성군"
+ },
+ {
+  "code": "yangyang",
+  "name": "양양군",
+  "prefix": "강원특별자치도 양양군"
+ },
+ {
+  "code": "gj-dong",
+  "name": "광주 동구",
+  "prefix": "광주광역시 동구"
+ },
+ {
+  "code": "gj-seo",
+  "name": "광주 서구",
+  "prefix": "광주광역시 서구"
+ },
+ {
+  "code": "gj-nam",
+  "name": "광주 남구",
+  "prefix": "광주광역시 남구"
+ },
+ {
+  "code": "gj-buk",
+  "name": "광주 북구",
+  "prefix": "광주광역시 북구"
+ },
+ {
+  "code": "gwangsan",
+  "name": "광산구",
+  "prefix": "광주광역시 광산구"
+ },
+ {
+  "code": "wansan",
+  "name": "완산구",
+  "prefix": "전북특별자치도 전주시 완산구"
+ },
+ {
+  "code": "deokjin",
+  "name": "덕진구",
+  "prefix": "전북특별자치도 전주시 덕진구"
+ },
+ {
+  "code": "gunsan",
+  "name": "군산시",
+  "prefix": "전북특별자치도 군산시"
+ },
+ {
+  "code": "iksan",
+  "name": "익산시",
+  "prefix": "전북특별자치도 익산시"
+ },
+ {
+  "code": "jeongeup",
+  "name": "정읍시",
+  "prefix": "전북특별자치도 정읍시"
+ },
+ {
+  "code": "namwon",
+  "name": "남원시",
+  "prefix": "전북특별자치도 남원시"
+ },
+ {
+  "code": "gimje",
+  "name": "김제시",
+  "prefix": "전북특별자치도 김제시"
+ },
+ {
+  "code": "wanju",
+  "name": "완주군",
+  "prefix": "전북특별자치도 완주군"
+ },
+ {
+  "code": "jinan",
+  "name": "진안군",
+  "prefix": "전북특별자치도 진안군"
+ },
+ {
+  "code": "muju",
+  "name": "무주군",
+  "prefix": "전북특별자치도 무주군"
+ },
+ {
+  "code": "jangsu",
+  "name": "장수군",
+  "prefix": "전북특별자치도 장수군"
+ },
+ {
+  "code": "imsil",
+  "name": "임실군",
+  "prefix": "전북특별자치도 임실군"
+ },
+ {
+  "code": "sunchang",
+  "name": "순창군",
+  "prefix": "전북특별자치도 순창군"
+ },
+ {
+  "code": "gochang",
+  "name": "고창군",
+  "prefix": "전북특별자치도 고창군"
+ },
+ {
+  "code": "buan",
+  "name": "부안군",
+  "prefix": "전북특별자치도 부안군"
+ },
+ {
+  "code": "mokpo",
+  "name": "목포시",
+  "prefix": "전라남도 목포시"
+ },
+ {
+  "code": "yeosu",
+  "name": "여수시",
+  "prefix": "전라남도 여수시"
+ },
+ {
+  "code": "suncheon",
+  "name": "순천시",
+  "prefix": "전라남도 순천시"
+ },
+ {
+  "code": "naju",
+  "name": "나주시",
+  "prefix": "전라남도 나주시"
+ },
+ {
+  "code": "gwangyang",
+  "name": "광양시",
+  "prefix": "전라남도 광양시"
+ },
+ {
+  "code": "damyang",
+  "name": "담양군",
+  "prefix": "전라남도 담양군"
+ },
+ {
+  "code": "gokseong",
+  "name": "곡성군",
+  "prefix": "전라남도 곡성군"
+ },
+ {
+  "code": "gurye",
+  "name": "구례군",
+  "prefix": "전라남도 구례군"
+ },
+ {
+  "code": "goheung",
+  "name": "고흥군",
+  "prefix": "전라남도 고흥군"
+ },
+ {
+  "code": "boseong",
+  "name": "보성군",
+  "prefix": "전라남도 보성군"
+ },
+ {
+  "code": "hwasun",
+  "name": "화순군",
+  "prefix": "전라남도 화순군"
+ },
+ {
+  "code": "jangheung",
+  "name": "장흥군",
+  "prefix": "전라남도 장흥군"
+ },
+ {
+  "code": "gangjin",
+  "name": "강진군",
+  "prefix": "전라남도 강진군"
+ },
+ {
+  "code": "haenam",
+  "name": "해남군",
+  "prefix": "전라남도 해남군"
+ },
+ {
+  "code": "yeongam",
+  "name": "영암군",
+  "prefix": "전라남도 영암군"
+ },
+ {
+  "code": "muan",
+  "name": "무안군",
+  "prefix": "전라남도 무안군"
+ },
+ {
+  "code": "hampyeong",
+  "name": "함평군",
+  "prefix": "전라남도 함평군"
+ },
+ {
+  "code": "yeonggwang",
+  "name": "영광군",
+  "prefix": "전라남도 영광군"
+ },
+ {
+  "code": "jangseong",
+  "name": "장성군",
+  "prefix": "전라남도 장성군"
+ },
+ {
+  "code": "wando",
+  "name": "완도군",
+  "prefix": "전라남도 완도군"
+ },
+ {
+  "code": "jindo",
+  "name": "진도군",
+  "prefix": "전라남도 진도군"
+ },
+ {
+  "code": "sinan",
+  "name": "신안군",
+  "prefix": "전라남도 신안군"
  }
 ]

@@ -88,7 +88,7 @@ export default {
 
 // ───────────────────────── AI 연결 (MCP) ─────────────────────────
 // 주소: https://teorok.azi-vision.com/mcp
-// AI가 "이 자리에 전에 무슨 가게가 있었나", "이 동네 카페는 몇 년 버티나"를 물으면 터록 자료로 답함
+// AI가 "이 자리에 전에 무슨 가게가 있었나", "이 동네 카페는 보통 몇 년 영업하나"를 물으면 터록 자료로 답함
 // 읽기만 하고 아무것도 저장하지 않음
 
 const SITE = 'https://teorok.azi-vision.com';
@@ -117,7 +117,7 @@ const TOOLS = [
     name: 'teorok_place_history',
     title: '이 자리 이력 (터록)',
     description:
-      '한국 상가 건물·호실에 예전에 어떤 가게가 들어왔다 나갔는지, 각 가게가 몇 년 버텼는지, 같은 동네 같은 업종과 비교하면 어떤지 알려 줍니다. ' +
+      '한국 상가 건물·호실에 예전에 어떤 가게가 들어왔다 나갔는지, 각 가게가 몇 년 영업했는지, 같은 동네 같은 업종과 비교하면 어떤지 알려 줍니다. ' +
       '행정안전부 인허가 공개데이터(음식점·카페·미용실·병원·약국·헬스장 등 30개 업종)를 터록이 자리별로 묶은 자료입니다. ' +
       '"이 자리 전에 뭐였어?", "이 건물 1층 장사 잘돼?", "이 상가 계약해도 될까?", "가게 자리 왜 자꾸 바뀌어?" 같은 질문에 쓰세요. ' +
       'address에는 시·군·구가 들어간 도로명 주소를 넣으세요(예: "서울 구로구 디지털로 300"). 지번 주소는 도로명으로 바꿔서 넣어야 정확합니다. 건물 이름이나 가게 이름은 keyword에 넣으세요.',
@@ -138,7 +138,7 @@ const TOOLS = [
     description:
       '한국의 시·군·구(원하면 길 이름까지)에서 업종별로 가게가 1년·3년·5년 뒤에도 남아 있을 확률, 절반이 문 닫기까지 걸리는 기간, 최근 3년 개업·폐업 수, 지금 영업 중인 수를 알려 줍니다. ' +
       '"구로디지털단지에 카페 차리면 얼마나 버텨?", "강남구 치킨집 몇 년 가?", "이 동네 무슨 업종이 오래 가?" 같은 창업·상권 질문에 쓰세요. ' +
-      '2000년 이후 개업한 가게 기준이며, 아직 영업 중인 가게도 버틴 기간만큼 계산에 넣는 생존분석(카플란-마이어) 값입니다.',
+      '2000년 이후 개업한 가게 기준이며, 아직 영업 중인 가게도 지금까지 영업한 기간만큼 계산에 넣는 생존분석(카플란-마이어) 값입니다.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -572,7 +572,7 @@ async function serveBefore(req, env, url) {
       const t = a + ', 전에 무슨 가게가 있었을까?';
       html = html.replace(/<title>[^<]*<\/title>/, '<title>' + t + ' | BEFORE</title>')
         .replace(/(<meta property="og:title" content=")[^"]*/, '$1' + t)
-        .replace(/(<meta name="description" content=")[^"]*/, '$1' + a + ' 자리에 들어왔다 나간 가게와 각각 버틴 기간을 바로 확인해요.');
+        .replace(/(<meta name="description" content=")[^"]*/, '$1' + a + ' 자리에 들어왔다 나간 가게와 각각의 영업 기간을 바로 확인해요.');
     }
     html = html.replace(/(<meta property="og:url" content=")[^"]*/, '$1' + canon).replace(/(<link rel="canonical" href=")[^"]*/, '$1' + canon);
     return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
@@ -621,6 +621,7 @@ async function handleBeforeApi(req, env, url) {
       return bJson(req, {
         cats: CN, upd: idx.upd,
         regions: idx.regions.map((r) => ({ code: r.code, name: r.name, sido: r.sido, prefix: fullName(r), c: r.c, n: r.n })),
+        pending: (idx.pending || []).map((r) => ({ code: r.code, name: r.name, sido: r.sido, prefix: fullName(r) })),
       });
     }
     const { idx, rg, rest } = await regionFor(env, url, req);
@@ -669,8 +670,9 @@ async function handleBeforeApi(req, env, url) {
           const st = regionStats(o, c, null), here = closed.filter((t) => t[1] === c);
           return { c, med: st.med, s3: st.s3, here: here.length ? here.reduce((s, t) => s + t[3] - t[2], 0) / here.length : null, n: here.length };
         });
+        const lat = sps.reduce((v, sp) => v + sp[1], 0) / sps.length, lng = sps.reduce((v, sp) => v + sp[2], 0) / sps.length;
         return {
-          base, a: base.slice(fullName(rg).length).trim(), units, unitCount: allUnits.length, cmp,
+          base, a: base.slice(fullName(rg).length).trim(), units, unitCount: allUnits.length, cmp, lat: +lat.toFixed(6), lng: +lng.toFixed(6),
           total: all.length, closed: closed.length, open: all.length - closed.length,
           avg: closed.length ? closed.reduce((s, t) => s + t[3] - t[2], 0) / closed.length : null,
           first: all.length ? Math.min(...all.map((t) => t[2])) : null,

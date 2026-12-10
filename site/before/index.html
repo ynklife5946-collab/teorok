@@ -7,11 +7,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3a5cff">
 <title>BEFORE · 이 자리, 전에는?</title>
-<meta name="description" content="주소만 넣으면 그 상가 자리에 들어왔다 나간 가게와 각각 버틴 기간이 바로 나와요. 계약 전에 꼭 확인하세요.">
+<meta name="description" content="주소만 넣으면 그 상가 자리에 들어왔다 나간 가게와 각각의 영업 기간이 바로 나와요. 계약 전에 꼭 확인하세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BEFORE">
 <meta property="og:title" content="BEFORE · 이 자리, 전에는?">
-<meta property="og:description" content="주소만 넣으면 들어왔다 나간 가게와 버틴 기간이 바로 나와요.">
+<meta property="og:description" content="주소만 넣으면 들어왔다 나간 가게와 영업 기간이 바로 나와요.">
 <meta property="og:image" content="https://before.azi-vision.com/og.png">
 <meta property="og:url" content="https://before.azi-vision.com/">
 <link rel="canonical" href="https://before.azi-vision.com/">
@@ -141,6 +141,18 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .line1{margin-top:12px;font-weight:700;line-height:1.5}
 .src{color:var(--faint);font-size:.8rem;margin:14px 2px 0;line-height:1.6}
 .src a{color:inherit}
+/* 로드뷰·거리 */
+.rv{position:relative;height:190px;border-radius:16px;overflow:hidden;background:var(--fill);margin-top:14px;display:grid;place-items:center;color:var(--sub);font-size:.86rem}
+.rv .rvin{position:absolute;inset:0}
+.rv .rvbig{position:absolute;right:8px;bottom:8px;z-index:3;font-size:.8rem;font-weight:800;background:rgba(255,255,255,.94);color:#101828;padding:7px 11px;border-radius:9px}
+.rv .rvno{display:flex;flex-direction:column;align-items:center;gap:6px}
+#rvBig{height:min(560px,64vh);border-radius:14px;overflow:hidden;background:var(--fill);display:grid;place-items:center;color:var(--sub)}
+.dist{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--blue);background:var(--blue2);border-radius:7px;padding:1px 8px}
+.dist svg.i{width:15px;height:15px}
+button.dist{font-size:inherit;height:auto}
+.navgo{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:13px;background:var(--blue2);color:var(--blue);font-weight:800;margin-top:10px;text-decoration:none}
+.rg button.pend{opacity:.45}
+.rg button.pend small{opacity:1}
 /* 빈 화면 */
 .empty{text-align:center;padding:48px 20px}
 .empty .ic{width:64px;height:64px;border-radius:18px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;margin:0 auto 14px}
@@ -282,13 +294,18 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
  <div class="sbd"><p class="hint">우편번호 다섯 자리나 동 이름, 건물 이름을 넣어도 찾아져요.</p><div id="zipBox"></div></div>
 </section>
 
+<section class="sheet" id="rvSheet" aria-label="로드뷰">
+ <div class="shd"><h3 id="rvTitle">로드뷰</h3><button class="icbtn press" data-close aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="sbd"><div id="rvBig">로드뷰를 불러오고 있어요</div></div>
+</section>
+
 <section class="sheet" id="guideSheet" aria-label="이용 안내">
  <div class="shd"><h3>BEFORE 이렇게 써요</h3><button class="icbtn press" data-close aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div class="sbd">
   <div class="steps" id="steps">
    <div class="step"><div class="ck"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px;stroke-width:2.4"><path d="m5 12 4.5 4.5L19 7"/></svg></div><div><b>1. 지역을 골라요</b><small>오른쪽 위 핀을 누르거나, 지금 위치로 바로 정할 수 있어요.</small></div></div>
    <div class="step"><div class="ck"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px;stroke-width:2.4"><path d="m5 12 4.5 4.5L19 7"/></svg></div><div><b>2. 주소를 몇 글자만 쳐요</b><small>길 이름이나 가게 이름 일부만 써도 아래에 주소가 떠요. 우편번호로도 찾을 수 있어요.</small></div></div>
-   <div class="step"><div class="ck"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px;stroke-width:2.4"><path d="m5 12 4.5 4.5L19 7"/></svg></div><div><b>3. 자리별 과거를 확인해요</b><small>호실마다 어떤 가게가 몇 년 버텼는지, 하고 싶은 업종은 이 동네에서 얼마나 버티는지 보여 줘요.</small></div></div>
+   <div class="step"><div class="ck"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px;stroke-width:2.4"><path d="m5 12 4.5 4.5L19 7"/></svg></div><div><b>3. 자리별 과거를 확인해요</b><small>호실마다 어떤 가게가 몇 년 영업했는지, 하고 싶은 업종은 이 동네에서 보통 얼마나 영업하는지 보여 줘요.</small></div></div>
   </div>
   <div class="acts" style="margin-top:14px"><button class="btn press" id="guideNext">다음</button></div>
   <p class="tiny">연구를 바탕으로 만들었어요</p>
@@ -311,7 +328,9 @@ const IC={chev:'<svg class="i chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/>
  info:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>',share:'<svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>',
  map:'<svg class="i" viewBox="0 0 24 24"><path d="m3.5 6.5 5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg>',clock:'<svg class="i" viewBox="0 0 24 24"><path d="M4.5 9.5A8 8 0 1 1 4 13"/><path d="M2.6 7.6 4.5 9.8 6.9 8.4M12 7.5V12l3 1.8"/></svg>',
  search:'<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>'};
-let CATS=[],REGIONS=[],REG=S('region'),LAST=null,UPD='';
+let CATS=[],REGIONS=[],PENDING=[],REG=S('region'),LAST=null,UPD='';
+const SIDOS=['서울특별시','부산광역시','대구광역시','인천광역시','광주광역시','대전광역시','울산광역시','세종특별자치시','경기도','강원특별자치도','충청북도','충청남도','전북특별자치도','전라남도','경상북도','경상남도','제주특별자치도'];
+const sidoShort=s=>s.replace(/특별자치시|특별자치도|특별시|광역시/,'').replace(/^(충청|경상|전라)(북|남)도$/,(m,a,c)=>a[0]+c).replace(/^경기도$/,'경기');
 const EXAMPLE={r:'guro',q:'디지털로 300'};
 const set=Object.assign({ex:true,theme:'auto',fs:'m',help:true,recent:true},S('set')||{});
 function applySet(){const h=document.documentElement;h.dataset.theme=set.theme==='auto'?'':set.theme;if(set.theme==='auto')delete h.dataset.theme;h.classList.remove('fs-s','fs-l');if(set.fs!=='m')h.classList.add('fs-'+set.fs);document.body.classList.toggle('nohelp',!set.help);
@@ -352,14 +371,14 @@ $('ov').onclick=()=>{if($('exitDlg').classList.contains('on'))$('exitNo').onclic
 function regionLabel(r){return r?r.name:'지역 선택'}
 function setRegion(r,silent){REG=r?{code:r.code,name:r.name,prefix:r.prefix}:null;S('region',REG);$('regionName').textContent=regionLabel(REG);$('rowRegionSub').textContent=REG?REG.prefix:'선택 안 함';if(!silent&&r)toast(r.prefix+' 지역으로 정했어요')}
 let rgSido=null;
-function drawRegions(){const f=$('rFind').value.trim().replace(/\s+/g,'');const b=$('rgBody');
- if(f){const L=REGIONS.filter(r=>r.prefix.replace(/\s+/g,'').includes(f)).slice(0,30);b.innerHTML=L.length?'<div class="rg">'+L.map(r=>`<button class="press${REG&&REG.code===r.code?' on':''}" data-c="${r.code}">${esc(r.name)}<small>${esc(r.sido)}</small></button>`).join('')+'</div>':'<p class="hint" style="margin-top:12px">찾는 지역이 아직 없어요. 지역은 차례로 늘어나는 중이에요.</p>';return}
- const sidos=[...new Set(REGIONS.map(r=>r.sido))];
- if(!rgSido){b.innerHTML='<div class="grp">시·도</div><div class="rg">'+sidos.map(s=>`<button class="press${REG&&REG.prefix.startsWith(s)?' on':''}" data-s="${esc(s)}">${esc(s.replace(/특별자치시|특별자치도|특별시|광역시/,'').replace(/^(충청|경상|전라)(북|남)도$/,(m,a,c)=>a[0]+c))}</button>`).join('')+'</div>';return}
- const L=REGIONS.filter(r=>r.sido===rgSido);
- b.innerHTML=`<button class="back press" id="rgBack"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="m15 6-6 6 6 6"/></svg>${esc(rgSido)}</button><div class="rg">`+L.map(r=>`<button class="press${REG&&REG.code===r.code?' on':''}" data-c="${r.code}">${esc(r.prefix.split(' ').slice(1).join(' '))}</button>`).join('')+'</div>';
+function rgBtn(r,full){const p=!!r.pend;return `<button class="press${p?' pend':''}${REG&&REG.code===r.code?' on':''}" data-c="${r.code}"${p?' data-p="1"':''}>${esc(full?r.name:r.prefix.split(' ').slice(1).join(' '))}${full?'<small>'+esc(sidoShort(r.sido))+(p?' · 준비 중':'')+'</small>':p?'<small>준비 중</small>':''}</button>`}
+function drawRegions(){const f=$('rFind').value.trim().replace(/\s+/g,'');const b=$('rgBody');const ALL=REGIONS.concat(PENDING);
+ if(f){const L=ALL.filter(r=>r.prefix.replace(/\s+/g,'').includes(f)||sidoShort(r.sido).includes(f)).slice(0,40);b.innerHTML=L.length?'<div class="rg">'+L.map(r=>rgBtn(r,true)).join('')+'</div>':'<p class="hint" style="margin-top:12px">찾는 지역이 없어요. 시·군·구 이름으로 다시 써 주세요.</p>';return}
+ if(!rgSido){b.innerHTML='<div class="grp">시·도</div><div class="rg">'+SIDOS.map(s=>{const n=REGIONS.filter(r=>r.sido===s).length;return `<button class="press${REG&&REG.prefix.startsWith(s)?' on':''}${n?'':' pend'}" data-s="${esc(s)}">${esc(sidoShort(s))}${n?'':'<small>준비 중</small>'}</button>`}).join('')+'</div>';return}
+ const L=REGIONS.filter(r=>r.sido===rgSido).concat(PENDING.filter(r=>r.sido===rgSido));
+ b.innerHTML=`<button class="back press" id="rgBack"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="m15 6-6 6 6 6"/></svg>${esc(rgSido)}</button>`+(L.length?'<div class="rg">'+L.map(r=>rgBtn(r,false)).join('')+'</div>':'<p class="hint" style="margin-top:12px">이 지역은 자료를 받는 중이에요. 곧 열려요.</p>');
  $('rgBack').onclick=()=>{rgSido=null;drawRegions()}}
-$('rgBody').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.s){rgSido=t.dataset.s;drawRegions();return}if(t.dataset.c){const r=REGIONS.find(x=>x.code===t.dataset.c);setRegion(r);closeSheets();ev('region',{r:r.code});$('q').focus()}};
+$('rgBody').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.s){rgSido=t.dataset.s;drawRegions();return}if(t.dataset.p){toast('이 지역은 자료를 받는 중이에요. 곧 열려요');return}if(t.dataset.c){const r=REGIONS.find(x=>x.code===t.dataset.c);setRegion(r);closeSheets();ev('region',{r:r.code});$('q').focus()}};
 $('rFind').oninput=drawRegions;
 function openRegions(){rgSido=REG?REG.prefix.split(' ')[0]:null;$('rFind').value='';drawRegions();showSheet('regSheet')}
 $('regionBtn').onclick=openRegions;$('rowRegion').onclick=openRegions;
@@ -421,8 +440,8 @@ function remember(o,d){const b=d.buildings[0];let L=S('recent')||[];L=L.filter(x
 function verdict(b,d){if(b.avg==null||d.areaMed==null)return b.open?{c:'mid',t:'아직 문 닫은 가게가 없어요. 지금 '+b.open+'곳이 영업 중이에요.'}:{c:'mid',t:'기록이 많지 않아 비교하기 어려워요.'};
  const r=b.avg/d.areaMed;
  if(r<.6)return{c:'bad',t:`이 건물 가게들은 평균 ${dur(b.avg)} 만에 나갔어요. ${d.region.name} 평균(${dur(d.areaMed)})보다 훨씬 빨리 바뀌는 자리예요.`};
- if(r<.9)return{c:'mid',t:`문 닫은 가게들은 평균 ${dur(b.avg)} 버텼어요. ${d.region.name} 평균(${dur(d.areaMed)})보다 조금 짧아요.`};
- return{c:'good',t:`문 닫은 가게들도 평균 ${dur(b.avg)} 버텼어요. ${d.region.name} 평균(${dur(d.areaMed)})보다 오래 가는 자리예요.`}}
+ if(r<.9)return{c:'mid',t:`문 닫은 가게들은 평균 ${dur(b.avg)} 영업했어요. ${d.region.name} 평균(${dur(d.areaMed)})보다 조금 짧아요.`};
+ return{c:'good',t:`문 닫은 가게들도 평균 ${dur(b.avg)} 영업했어요. ${d.region.name} 평균(${dur(d.areaMed)})보다 오래 가는 자리예요.`}}
 function unitHTML(u,i,now,k){const closed=u.t.filter(t=>t[3]!=null).length,cur=u.t.filter(t=>t[3]==null);const lv=closed>=3?'h':closed>=1?'m':'l';
  const min=Math.min(...u.t.map(t=>t[2])),span=Math.max(now-min,1);
  const label=u.label||'층·호 표시 없음';
@@ -437,7 +456,9 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
  main.innerHTML=`<div class="grid"><div>
  <section class="card">${o.ex?'<span class="ex">'+IC.info.replace('class="i"','class="i" style="width:14px;height:14px"')+'예시 결과예요</span>':''}
   <h1 class="addr">${esc(b.a)}</h1>
-  <p class="addr2"><span>${esc(d.region.full)}</span>${o.zip?'<em>우편번호 '+esc(o.zip)+'</em>':''}${o.bld?'<em>'+esc(o.bld)+'</em>':''}</p>
+  <p class="addr2"><span>${esc(d.region.full)}</span>${o.zip?'<em>우편번호 '+esc(o.zip)+'</em>':''}${o.bld?'<em>'+esc(o.bld)+'</em>':''}<span id="distBox"></span></p>
+  <div class="rv" id="rvMini"><span class="rvno">로드뷰를 불러오고 있어요</span></div>
+  <div id="navBox"></div>
   <div class="big"><div><span>가게 기록</span><b>${b.total}<small>곳</small></b></div><div class="r"><span>문 닫은 가게</span><b>${b.closed}<small>곳</small></b></div><div><span>평균 영업</span><b>${durHTML(b.avg)}</b></div></div>
   <div class="verdict ${v.c}">${v.c==='bad'?IC.warn:v.c==='good'?IC.ok:IC.info}<span>${esc(v.t)}</span></div>
   ${d.more?'<p class="hint" style="margin:10px 0 0">비슷한 주소가 '+(d.more+1)+'곳 있어요. 건물 번호까지 써 주시면 더 정확해요.</p>':''}
@@ -447,7 +468,7 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
   <div class="units" id="units">${UL.map((u,i)=>unitHTML(u,i,d.now,o.k)).join('')}</div>
   ${b.units.length>8?'<button class="more press" id="moreU">자리 '+(b.units.length-8)+'곳 더 보기</button>':''}${b.unitCount>b.units.length?'<p class="hint" style="margin:10px 0 0">기록이 많은 자리 '+b.units.length+'곳까지 보여 드려요. 층·호수를 같이 쓰면 원하는 자리만 볼 수 있어요.</p>':''}
  </section></div>
- <div class="side"><section class="card"><h2 class="h3">여기서 이 장사, 얼마나 갈까?</h2><p class="hint">하고 싶은 업종을 고르면 ${esc(d.region.name)}에서 같은 업종이 얼마나 버티는지 알려 드려요.</p>
+ <div class="side"><section class="card"><h2 class="h3">이 동네에서 이 업종은?</h2><p class="hint">하고 싶은 업종을 고르면 ${esc(d.region.name)}에서 같은 업종이 보통 얼마나 영업하는지 알려 드려요.</p>
   <div class="cats" id="cats">${top.map(c=>`<button class="press" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <div class="own"><input id="ownCat" placeholder="직접 넣기 (예: 마라탕, 네일)"><button class="press" id="ownGo">보기</button></div>
   <div id="surv"></div></section>
@@ -459,7 +480,37 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
  $('ownCat').onkeydown=e=>{if(e.key==='Enter')$('ownGo').onclick()};
  $('shareBtn').onclick=()=>share(d,b);
  $('mapBtn').onclick=()=>{ev('to_teorok');location.href='https://teorok.azi-vision.com/'};
- const op=document.querySelector('.unit.open');if(op)setTimeout(()=>op.scrollIntoView({behavior:'smooth',block:'center'}),300)}
+ const op=document.querySelector('.unit.open');if(op)setTimeout(()=>op.scrollIntoView({behavior:'smooth',block:'center'}),300);
+ const here={full:d.region.full+' '+b.a,lat:b.lat,lng:b.lng,name:b.a};CUR=here;miniRV(here);distance(here,false)}
+
+/* 로드뷰(카카오) */
+const KAKAO_KEY='3915a0f72cb12ca5a2067638e6ab9193';let kReady=null,CUR=null;const GEO={};
+function loadKakao(){return kReady||(kReady=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_KEY+'&autoload=false&libraries=services';sc.onload=()=>{try{kakao.maps.load(ok)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}))}
+function posOf(h,cb){if(GEO[h.full])return cb(GEO[h.full]);const fb=new kakao.maps.LatLng(h.lat,h.lng);try{new kakao.maps.services.Geocoder().addressSearch(h.full,(r,st)=>{const p=st===kakao.maps.services.Status.OK&&r[0]?new kakao.maps.LatLng(+r[0].y,+r[0].x):fb;GEO[h.full]=p;cb(p)})}catch(e){cb(fb)}}
+function findPano(h,cb){posOf(h,t=>{const rc=new kakao.maps.RoadviewClient();rc.getNearestPanoId(t,40,id=>{if(id)return cb(id,t);rc.getNearestPanoId(t,90,id2=>cb(id2,t))})})}
+function aimRV(rv,t){kakao.maps.event.addListener(rv,'init',()=>{const p=rv.getPosition(),a1=p.getLat()*Math.PI/180,a2=t.getLat()*Math.PI/180,dl=(t.getLng()-p.getLng())*Math.PI/180;
+ const pan=(Math.atan2(Math.sin(dl)*Math.cos(a2),Math.cos(a1)*Math.sin(a2)-Math.sin(a1)*Math.cos(a2)*Math.cos(dl))*180/Math.PI+360)%360;rv.setViewpoint({pan,tilt:0,zoom:0})})}
+const rvNo=t=>'<span class="rvno">'+IC.map+'<span>'+t+'</span></span>';
+async function miniRV(h){const el=$('rvMini');if(!el)return;try{await loadKakao()}catch(e){el.innerHTML=rvNo('로드뷰를 불러오지 못했어요');return}
+ if(!h.lat&&!h.full){el.innerHTML=rvNo('위치 정보가 없어요');return}
+ findPano(h,(id,t)=>{if(!el.isConnected||CUR!==h)return;if(!id){el.innerHTML=rvNo('이 근처엔 로드뷰 사진이 없어요');return}
+  el.innerHTML='<div class="rvin"></div><button class="rvbig press">크게 보기</button>';const rv=new kakao.maps.Roadview(el.querySelector('.rvin'));aimRV(rv,t);rv.setPanoId(id,t);
+  el.querySelector('.rvbig').onclick=()=>bigRV(h)})}
+function bigRV(h){$('rvTitle').textContent=h.name+' 로드뷰';showSheet('rvSheet');const dv=$('rvBig');dv.textContent='로드뷰를 불러오고 있어요';
+ findPano(h,(id,t)=>{if(!id){dv.textContent='이 근처엔 로드뷰 사진이 없어요';return}dv.textContent='';const rv=new kakao.maps.Roadview(dv);aimRV(rv,t);rv.setPanoId(id,t)})}
+
+/* 내 위치에서 거리 — 위치를 허용해 둔 경우에만 바로, 아니면 "거리 보기"를 눌렀을 때 */
+let MYPOS=null;
+function km(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
+const kmTxt=k=>k<1?Math.round(k*1000/10)*10+'m':k<10?k.toFixed(1)+'km':Math.round(k)+'km';
+function showDist(h){const box=$('distBox');if(!box||CUR!==h||!MYPOS)return;const go=()=>{const t=GEO[h.full],la=t?t.getLat():h.lat,ln=t?t.getLng():h.lng;if(!la)return;const k=km(MYPOS[0],MYPOS[1],la,ln);
+ box.innerHTML='<span class="dist">'+IC.pin+'내 위치에서 '+kmTxt(k)+'</span>';
+ $('navBox').innerHTML=k<=2?`<a class="navgo press" href="https://map.kakao.com/link/to/${encodeURIComponent(h.name)},${la},${ln}" target="_blank" rel="noopener">${IC.pin}여기까지 길 안내 (${kmTxt(k)})</a>`:''};go();setTimeout(go,1500)}
+function askPos(h){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{MYPOS=[p.coords.latitude,p.coords.longitude];showDist(h)},()=>{const box=$('distBox');if(box&&CUR===h)box.innerHTML=''},{timeout:8000,maximumAge:300000})}
+async function distance(h){const box=$('distBox');if(!box||!navigator.geolocation)return;if(MYPOS){showDist(h);return}
+ let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}
+ if(st==='granted'){askPos(h);return}if(st==='denied')return;
+ box.innerHTML='<button class="dist press" id="distAsk">'+IC.pin+'내 위치에서 거리 보기</button>';$('distAsk').onclick=()=>{$('distAsk').textContent='위치를 찾는 중…';askPos(h)}}
 async function area(d,b,c){const box=$('surv');box.innerHTML='<div class="load" style="margin-top:14px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
  try{const s=await (await fetch(API+'area?'+new URLSearchParams({r:d.region.code,c}))).json();
   if(s.error==='cat'){box.innerHTML='<p class="hint" style="margin-top:12px">"'+esc(c)+'"에 맞는 업종을 못 찾았어요. 음식점·카페·미용실·병원처럼 신고가 필요한 업종만 볼 수 있어요.</p>';return}
@@ -482,7 +533,7 @@ async function share(d,b){const u=new URL(location.origin+location.pathname);u.s
 function showHome(fromPop){LAST=null;const u=new URL(location.href);u.search='';history.replaceState(history.state,'',u);$('q').value='';$('clr').hidden=true;
  const R=set.recent?(S('recent')||[]):[];
  if(set.ex){go({...EXAMPLE,ex:true},true);return}
- main.innerHTML=`<div class="empty"><div class="ic">${IC.clock}</div><h2>이 자리, 전에는 뭐였을까?</h2><p>계약하기 전에 주소부터 넣어 보세요.<br>들어왔다 나간 가게와 버틴 기간이 바로 나와요.</p>
+ main.innerHTML=`<div class="empty"><div class="ic">${IC.clock}</div><h2>이 자리, 전에는 뭐였을까?</h2><p>계약하기 전에 주소부터 넣어 보세요.<br>들어왔다 나간 가게와 영업 기간이 바로 나와요.</p>
  ${R.length?'<div class="recent"><div class="grp">최근 찾은 곳</div>'+R.map((x,i)=>`<button class="press" data-i="${i}">${IC.pin}<span>${esc(x.a)}</span><small>${esc(x.rn)} · ${x.t}곳</small></button>`).join('')+'</div>':''}</div>`;
  const rc=main.querySelector('.recent');if(rc)rc.onclick=e=>{const t=e.target.closest('button[data-i]');if(!t)return;const x=R[+t.dataset.i];$('q').value=x.a;$('clr').hidden=false;go({r:x.r,q:x.a})}}
 
@@ -508,7 +559,7 @@ $('rowGuide').onclick=openGuide;
 applySet();setRegion(REG,true);
 history.replaceState({bf:0},'');stack.push('guard');history.pushState({bf:1},'');
 const qs=new URLSearchParams(location.search);
-const boot=(async()=>{try{const d=await (await fetch(API+'regions')).json();CATS=d.cats;REGIONS=d.regions;UPD=d.upd||'';$('updTxt').textContent=UPD?UPD.slice(0,10)+' 갱신':'';
+const boot=(async()=>{try{const d=await (await fetch(API+'regions')).json();CATS=d.cats;REGIONS=d.regions.map(r=>({...r,sido:r.sido||r.prefix.split(' ')[0]}));PENDING=(d.pending||[]).filter(r=>!REGIONS.some(x=>x.code===r.code)).map(r=>({...r,pend:1,sido:r.sido||r.prefix.split(' ')[0]}));UPD=d.upd||'';$('updTxt').textContent=UPD?UPD.slice(0,10)+' 갱신':'';
  if(REG&&!REGIONS.find(r=>r.code===REG.code))setRegion(null,true)}catch(e){}})();
 boot.then(()=>{if(qs.get('a')){const a=qs.get('a');$('q').value=a;$('clr').hidden=false;go({r:qs.get('r'),q:a,k:qs.get('k')||''},true);pushState('result')}else showHome()});
 let acted=false;$('q').addEventListener('focus',()=>acted=true,{once:true});
