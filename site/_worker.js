@@ -890,7 +890,7 @@ async function beforeTrade(req, env, url) {
   if (!rows.length) return bJson(req, { error: err || 'none' }, 200, 'no-store');
   const list = rows.map((x) => {
     const price = +String(x.dealAmount || '').replace(/,/g, '') || 0, area = +x.buildingAr || +x.plottageAr || 0;
-    return { ym: String(x.dealYear) + '.' + String(x.dealMonth).padStart(2, '0'), price, area, use: x.buildingUse || '', flr: x.floor || '', jibun: x.jibun || '', type: x.buildingType || '', same: bun && String(x.jibun || '').replace(/\*/g, '').split('-')[0] === bun };
+    return { ym: String(x.dealYear) + '.' + String(x.dealMonth).padStart(2, '0'), price, area, use: x.buildingUse || '', flr: String(x.floor || '').trim(), jibun: x.jibun || '', type: x.buildingType || '', same: bun && String(x.jibun || '').replace(/\*/g, '').split('-')[0] === bun };
   }).filter((x) => x.price && x.area);
   const pp = list.map((x) => x.price / (x.area / 3.3058)).sort((a, b) => a - b);
   const out = { ok: true, dong, n: list.length, median: pp.length ? Math.round(pp[Math.floor(pp.length / 2)]) : null, recent: list.sort((a, b) => (a.ym < b.ym ? 1 : -1)).slice(0, 6) };
