@@ -34,7 +34,9 @@ def call(ep, page, cond):
     url = f'http://apis.data.go.kr/1741000/{ep}/info?' + urllib.parse.urlencode(q)
     for t in range(6):
         try:
-            d = json.load(urllib.request.urlopen(url, timeout=90))
+            raw = b''
+            raw = urllib.request.urlopen(url, timeout=90).read()
+            d = json.loads(raw)
             b = d['response']['body']
             it = b.get('items') or {}
             it = it.get('item', []) if isinstance(it, dict) else it
@@ -44,7 +46,7 @@ def call(ep, page, cond):
         except Exception as e:
             global LAST_ERR
             try:
-                LAST_ERR = (getattr(e, 'read', lambda: b'')() or str(e).encode())[:160].decode('utf-8', 'replace')
+                LAST_ERR = (raw or getattr(e, 'read', lambda: b'')() or str(e).encode())[:160].decode('utf-8', 'replace')
             except Exception:
                 LAST_ERR = str(e)[:160]
             time.sleep(3 + t * 3)
