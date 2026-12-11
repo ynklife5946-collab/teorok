@@ -254,7 +254,7 @@ button.dist{font-size:inherit;height:auto}
 .kvbtn svg.i{width:15px;height:15px}
 .atop{align-items:center}
 @media(max-width:600px){.wrap{padding-left:6px;padding-right:6px}.card{padding:14px 12px}}
-.hood .hh{font-size:1.2rem;font-weight:800;margin:0}
+.hood .hh,.card .hh{font-size:1.2rem;font-weight:800;margin:0;text-wrap:balance;word-break:keep-all}
 .kv.k4{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:700px){.kv.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kv b.o{color:var(--green)}
 .hsec{margin-top:16px}.hsec .grp{margin:0 0 6px}
@@ -555,6 +555,7 @@ async function go(o,fromLoad){if(!o.ex&&!o.zip){const rgm=regionOf(o.q);if(rgm){
  try{const d=await (await fetch(API+'place?'+p)).json();
   if(d.error){main.innerHTML='<div class="err">'+esc(d.msg||'다시 시도해 주세요.')+'</div>';return}
   if(d.region&&!o.ex){const r=REGIONS.find(x=>x.code===d.region.code);if(r&&(!REG||REG.code!==r.code))setRegion(r,true)}
+  if(d.choices&&d.choices.length){renderChoices(d,o);return}
   if(!d.buildings.length){main.innerHTML=`<div class="card empty"><div class="ic">${IC.search}</div><h2>이 주소엔 기록이 없어요</h2><p>${esc(d.region?d.region.full:'')} ${esc(o.q.replace(d.region?d.region.full:'','').trim())}에는 신고된 가게 기록이 없어요.<br>음식점·카페·미용실·병원처럼 신고가 필요한 업종만 담겨 있어서, 사무실이나 옷가게 자리는 비어 보일 수 있어요.</p></div>`;return}
   LAST={o,d};render(d,o,false);
   if(!o.ex&&d.buildings[0]){const b0=d.buildings[0];const L=saved();const it=L.find(x=>x.r===d.region.code&&x.a===b0.a);if(it&&it.sig!==sigOf(b0)){it.sig=sigOf(b0);it.t=b0.total;S('saved',L);const C=S('chg')||{};delete C[it.r+'|'+it.a];S('chg',C);drawChips()}}
@@ -611,6 +612,7 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
   <div class="atop"><h1 class="addr">${esc(b.a)}</h1><button class="star press" id="starBtn" aria-label="보관함에 담기">${starSVG(isSaved(d.region.code,b.a))}</button></div>
   <div class="kv"><div><span>지역</span><b>${esc(d.region.full)}</b></div><div id="kvZip"${o.zip?'':' hidden'}><span>우편번호</span><b>${esc(o.zip||'')}</b></div><div id="kvLot"${b.lot?'':' hidden'}><span>지번</span><b>${esc(b.lot||'')}</b></div><div id="distBox" hidden></div></div>
   <div class="verdict ${v.c}">${v.c==='bad'?IC.warn:v.c==='good'?IC.ok:IC.info}<span>${esc(v.t)}</span></div>
+  <p class="hint help" style="margin:6px 2px 0;font-size:.8rem">구청 인허가 신고 기록 기준이에요. 문을 닫고 폐업 신고를 하지 않은 곳은 영업 중으로 보일 수 있어요.</p>
   <div class="big"><div><span>가게 기록</span><b>${b.total}<small>곳</small></b></div><div><span>문 닫은 가게</span><b>${b.closed}<small>곳</small></b></div>${(L0=>L0.lo?`<div><span>가장 오래 영업 중</span><b>${durHTML(L0.maxOpen)}</b></div>`:`<div><span>문 닫은 곳 평균</span><b>${durHTML(b.avg)}</b></div>`)(lifeStats(b,d))}</div>
   <div id="bldBox"></div>
   <div class="links"><div id="placeBox"></div><div id="navBox"></div></div>
@@ -820,6 +822,13 @@ function showHome(fromPop,noEx){LAST=null;const u=new URL(location.href);u.searc
  ${R.length?'<div class="recent"><div class="grp">보관함 · 최근 찾은 곳</div>'+R.map((x,i)=>`<button class="press" data-i="${i}">${x.sv?'<span style="color:#ffb020">★</span>':IC.pin}<span>${esc(x.a)}</span><small>${esc(x.rn)} · ${x.t}곳</small></button>`).join('')+'</div>':''}</div>`;
  if(REG)drawHood(REG);
  const rc=main.querySelector('.recent');if(rc)rc.onclick=e=>{const t=e.target.closest('button[data-i]');if(!t)return;const x=R[+t.dataset.i];$('q').value=x.a;$('clr').hidden=false;go({r:x.r,q:x.a})}}
+
+/* 여러 곳이 걸리면 고르게 하기 */
+function renderChoices(d,o){const q=o.q;
+ main.innerHTML=`<section class="card"><h2 class="hh">${d.nearMiss?esc(d.nearMiss)+'에는 기록이 없어요':'“'+esc(q)+'”에 맞는 곳이 '+d.total.toLocaleString()+'곳 있어요'}</h2>
+ <p class="hint" style="margin:6px 0 12px">${d.nearMiss?'같은 길에서 가까운 번호예요. 찾던 곳을 골라 주세요.':(d.total>d.choices.length?'가게가 많은 순으로 '+d.choices.length+'곳만 보여 드려요. 길 이름이나 가게 이름을 더 쓰면 좁혀져요.':'찾던 곳을 골라 주세요.')}</p>
+ ${d.choices.map((x,i)=>`<button class="hrow press" data-i="${i}"><span class="hn"><b>${esc(x.a)}</b><small>${x.hit?esc(x.hit)+' 기록이 있어요':(x.open&&x.open.length?'지금 '+esc(x.open.join(', ')):'지금 영업 중인 곳 없음')}</small></span><em>${x.n}곳</em></button>`).join('')}</section>`;
+ main.querySelector('.card').onclick=e=>{const t=e.target.closest('.hrow');if(!t)return;const x=d.choices[+t.dataset.i];$('q').value=x.a;$('clr').hidden=false;go({r:d.region.code,q:x.full,k:x.hit||''})}}
 
 /* 지역 한눈에 */
 async function drawHood(rg){const box=$('hood');if(!box)return;

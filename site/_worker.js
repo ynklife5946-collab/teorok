@@ -110,7 +110,8 @@ const SIDO_ALIAS = [
   ['전북특별자치도', ['전북특별자치도', '전라북도', '전북']], ['전라남도', ['전라남도', '전남']], ['경상북도', ['경상북도', '경북']],
   ['경상남도', ['경상남도', '경남']], ['제주특별자치도', ['제주특별자치도', '제주도', '제주']],
 ];
-const TEMP = 0.08; // 한 달 안쪽으로 열었다 닫은 행사 부스 같은 기록은 통계에서 뺌
+const TEMP = 0.08;
+const realT = (t, now) => t[2] > 1901 && (t[3] == null ? now : t[3]) - t[2] >= TEMP; // 한 달 안쪽으로 열었다 닫은 행사 부스 같은 기록은 통계에서 뺌
 
 const TOOLS = [
   {
@@ -381,6 +382,21 @@ function matchBuildings(o, restText, keyword) {
     .map((w) => w.replace(/번지$/, ''));
   const roadTok = toks.find((w) => /(로|길)$/.test(w) && !/^\d/.test(w));
   const numTok = roadTok ? toks[toks.indexOf(roadTok) + 1] : null;
+  // 지번 주소(구로동 106-9)
+  let lotRe = null;
+  if (!roadTok) {
+    const m = norm(rest).replace(/(\S+?(?:동|가|리))\s*(산?\d+(?:-\d+)?)/, '$1 $2').match(/(\S+?(?:\d가|동|리))\s(산?\d+(?:-\d+)?)(?![\d-])/);
+    if (m) lotRe = new RegExp('(^|\\s)' + m[1] + '\\s' + m[2].replace('-', '\\-') + '(?![\\d-])');
+  }
+  if (lotRe) {
+    const hits = o.d.spots.filter((sp) => lotRe.test(sp[8] || '') || lotRe.test(sp[3].split(',')[0]));
+    if (hits.length) {
+      const byBk0 = bkIndex(o), B0 = new Map();
+      for (const sp of hits) { const k = sp[7] || cleanBase(sp[3]); if (!B0.has(k)) B0.set(k, sp[7] ? byBk0.get(sp[7]) || [sp] : hits.filter((x) => cleanBase(x[3]) === k)); }
+      return [...B0.values()].map((sps) => [bestBase(sps), sps]).sort((x, y) => y[1].length - x[1].length);
+    }
+    return [];
+  }
 
   const scored = [];
   for (const sp of o.d.spots) {
@@ -719,6 +735,10 @@ async function handleBeforeApi(req, env, url) {
     if (name === 'suggest') {
       const toks = norm(rest).split(' ').filter(Boolean).map(squash).slice(0, 5);
       if (!toks.length) return bJson(req, { region, items: [] });
+      if (/(?:동|가|리)\s*산?\d/.test(norm(rest)) && !/(?:로|길)\s*\d/.test(norm(rest))) {
+        const mb = matchBuildings(o, rest, '');
+        if (mb.length) return bJson(req, { region, items: mb.slice(0, 8).map(([base, sps]) => ({ a: base.slice(fullName(rg).length).trim(), full: base, n: sps.reduce((v, sp) => v + sp[6].length, 0), now: sps.flatMap((sp) => sp[6]).filter((t) => t[3] == null).slice(-2).map((t) => t[0]), hit: null })) });
+      }
       const pre = squash(fullName(rg));
       const out = [];
       for (const b of regionBases(o)) {
@@ -741,13 +761,33 @@ async function handleBeforeApi(req, env, url) {
 
     if (name === 'place') {
       const blds = matchBuildings(o, rest, norm(url.searchParams.get('k')));
+      if (!blds.length) {
+        // 길 이름은 맞는데 그 번호에 기록이 없으면, 같은 길의 가까운 번호를 골라 보게
+        const m = norm(rest).replace(/(\S+(?:로|길))\s*(\d+)/, '$1 $2').match(/(\S+(?:로|길))\s(\d+)/);
+        if (m) {
+          const near = matchBuildings(o, m[1], '');
+          const want = +m[2], numOf = (b) => { const x = b.slice(fullName(rg).length).trim().match(/(?:로|길)\s(\d+)/); return x ? +x[1] : 1e9; };
+          const L = near.map(([base, sps]) => ({ a: base.slice(fullName(rg).length).trim(), full: base, n: sps.flatMap((sp) => sp[6]).filter((t) => realT(t, o.d.now)).length, hit: '', open: sps.flatMap((sp) => sp[6]).filter((t) => t[3] == null).slice(-2).map((t) => t[0]), d: Math.abs(numOf(base) - want) }))
+            .filter((x) => x.a.startsWith(m[1])).sort((x, y) => x.d - y.d).slice(0, 12);
+          if (L.length) return bJson(req, { region, now: o.d.now, buildings: [], choices: L, total: L.length, nearMiss: m[1] + ' ' + m[2] });
+        }
+      }
       const now = o.d.now;
       const area = regionStats(o, -1, null);
       const out = blds.slice(0, 3).map(([base, sps]) => {
         const allUnits = mergeUnits(sps.map((sp) => ({
           label: unitLabel(sp),
-          t: sp[6].filter((t) => (t[3] == null ? now : t[3]) - t[2] >= TEMP),
-        })).filter((u) => u.t.length)).sort((x, y) => y.t.length - x.t.length);
+          t: sp[6].filter((t) => t[2] > 1901 && (t[3] == null ? now : t[3]) - t[2] >= TEMP),
+        })).filter((u) => u.t.length)).map((u) => {
+          // 같은 이름으로 곧바로 다시 신고한 기록(주인 바뀜·재신고)은 한 가게로 이어 붙임
+          const T = u.t.slice().sort((a, b) => a[2] - b[2]), M = [];
+          for (const t of T) {
+            const p = M[M.length - 1];
+            if (p && p[3] != null && squash(p[0]) === squash(t[0]) && Math.abs(t[2] - p[3]) < 0.5) { M[M.length - 1] = [p[0], p[1], p[2], t[3], ...t.slice(4)]; continue; }
+            M.push(t);
+          }
+          return { ...u, t: M };
+        }).sort((x, y) => y.t.length - x.t.length);
         // 찾는 가게(이름·층호)가 있는 자리를 앞으로
         const kw = squash(url.searchParams.get('k') || '') , qs = norm(rest).split(' ').filter((w) => w.length >= 2 && !/^\d/.test(w) && !/(로|길)$/.test(w)).map(squash);
         const want = [kw, ...qs].filter(Boolean);
@@ -773,6 +813,17 @@ async function handleBeforeApi(req, env, url) {
           first: all.length ? Math.min(...all.map((t) => t[2])) : null,
         };
       });
+      // 번호 없이 이름·동네만 친 경우, 여러 건물이 걸리면 하나를 멋대로 고르지 않고 고르게 함
+      const hasNum = /\d/.test(rest) || !!url.searchParams.get('k');
+      if (!hasNum && blds.length > 1) {
+        const qn = squash(rest);
+        const choices = blds.slice(0, 30).map(([base, sps]) => {
+          const ts = sps.flatMap((sp) => sp[6]).filter((t) => realT(t, now));
+          const hit = ts.find((t) => qn && squash(t[0]).includes(qn));
+          return { a: base.slice(fullName(rg).length).trim(), full: base, n: ts.length, hit: hit ? hit[0] : '', open: ts.filter((t) => t[3] == null).slice(-2).map((t) => t[0]) };
+        });
+        return bJson(req, { region, now, upd: o.d.upd, areaMed: area.med, areaS3: area.s3, buildings: [], choices, total: blds.length });
+      }
       return bJson(req, { region, now, upd: o.d.upd, areaMed: area.med, areaS3: area.s3, buildings: out, more: Math.max(0, blds.length - 3) });
     }
 
