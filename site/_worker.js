@@ -814,6 +814,9 @@ async function handleBeforeApi(req, env, url) {
           base, a: base.slice(fullName(rg).length).trim(), units, unitCount: allUnits.length, cmp, lat: +lat.toFixed(6), lng: +lng.toFixed(6), focus,
           lot: sps.map((sp) => sp[8]).find(Boolean) || '',
           total: all.length, closed: closed.length, open: all.length - closed.length,
+          // 화면에는 자리 60곳까지만 보내므로, 요약 숫자는 모든 자리로 여기서 셈
+          stat: (() => { const op = all.filter((t) => t[3] == null).sort((x, y) => x[2] - y[2]), rc = closed.filter((t) => t[3] >= now - 10);
+            return { lo: op[0] ? [op[0][0], op[0][2]] : null, rc: rc.length, rAvg: rc.length ? rc.reduce((v, t) => v + t[3] - t[2], 0) / rc.length : null, lastClose: closed.length ? Math.max(...closed.map((t) => t[3])) : null }; })(),
           avg: closed.length ? closed.reduce((s, t) => s + t[3] - t[2], 0) / closed.length : null,
           first: all.length ? Math.min(...all.map((t) => t[2])) : null,
         };

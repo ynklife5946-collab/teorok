@@ -1,7 +1,7 @@
 {
   "name": "BEFORE - 이 자리, 전에는?",
   "short_name": "BEFORE",
-  "description": "주소만 넣으면 그 자리에 들어왔다 나간 가게와 버틴 기간이 바로 나와요",
+  "description": "주소만 넣으면 그 자리에 들어왔다 나간 가게와 영업 기간이 바로 나와요",
   "id": "./",
   "start_url": "./",
   "scope": "./",
