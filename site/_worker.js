@@ -599,7 +599,8 @@ function bHeaders(req, extra) {
   const o = req.headers.get('origin') || '';
   return {
     'content-type': 'application/json; charset=utf-8',
-    'access-control-allow-origin': B_ORIGINS.includes(o) ? o : B_ORIGINS[0],
+    // 대표님 다른 앱(누수 등 *.azi-vision.com)에서도 BEFORE 자료를 불러 쓸 수 있게
+    'access-control-allow-origin': B_ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.azi-vision\.com$/.test(o) ? o : B_ORIGINS[0],
     vary: 'origin',
     ...extra,
   };
