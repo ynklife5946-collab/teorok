@@ -783,7 +783,12 @@ async function handleBeforeApi(req, env, url) {
           const T = u.t.slice().sort((a, b) => a[2] - b[2]), M = [];
           for (const t of T) {
             const p = M[M.length - 1];
-            if (p && p[3] != null && squash(p[0]) === squash(t[0]) && Math.abs(t[2] - p[3]) < 0.5) { M[M.length - 1] = [p[0], p[1], p[2], t[3], ...t.slice(4)]; continue; }
+            if (p && p[3] != null && Math.abs(t[2] - p[3]) < 0.5) {
+              const x = squash(p[0]).replace(/[()（）주식회사㈜]/g, ''), y = squash(t[0]).replace(/[()（）주식회사㈜]/g, '');
+              let c = 0; while (c < x.length && c < y.length && x[c] === y[c]) c++;
+              // 같은 이름 재신고, 또는 '스타벅스한강진역점→스타벅스한강진역R점'처럼 이름만 살짝 바꾼 경우(한 달 안에 이어짐)
+              if (x === y || (Math.abs(t[2] - p[3]) < 0.1 && c >= 5 && c >= Math.min(x.length, y.length) - 2)) { M[M.length - 1] = [t[0], t[1], p[2], t[3], ...t.slice(4)]; continue; }
+            }
             M.push(t);
           }
           return { ...u, t: M };
