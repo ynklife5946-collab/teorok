@@ -241,6 +241,9 @@ button.dist{font-size:inherit;height:auto}
 .ssr{padding:24px 6px;color:var(--sub);font-size:.9rem}.ssr h1{font-size:1.2rem;color:var(--ink,inherit)}.ssr li{margin:4px 0}
 .chips .boxchip{height:28px;padding:0 10px;border-radius:8px;background:color-mix(in srgb,#ffb020 14%,var(--card));border:1px solid #ffb020;font-size:.8rem;font-weight:800;white-space:nowrap}
 .chips .boxchip.new{background:var(--blue);border-color:var(--blue);color:#fff}
+.links{display:flex;gap:8px}.links>div{flex:1;min-width:0}.links>div:empty{display:none}
+.links .placego,.links .navgo{height:42px;font-size:.9rem;white-space:nowrap;overflow:hidden}
+.card>.verdict{margin-top:12px}
 /* 빈 화면 */
 .empty{text-align:center;padding:48px 20px}
 .empty .ic{width:64px;height:64px;border-radius:18px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;margin:0 auto 14px}
@@ -585,11 +588,11 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
   <div class="geo"><div class="rv" id="mapMini"><span class="rvno">지도를 불러오고 있어요</span></div><div class="rv" id="rvMini"><span class="rvno">로드뷰를 불러오고 있어요</span></div></div>
   <div class="atop"><h1 class="addr">${esc(b.a)}</h1><button class="star press" id="starBtn" aria-label="보관함에 담기">${starSVG(isSaved(d.region.code,b.a))}</button></div>
   <p class="addr2"><span>${esc(d.region.full)}</span>${o.zip?'<em>우편번호 '+esc(o.zip)+'</em>':''}${o.bld?'<em>'+esc(o.bld)+'</em>':''}${b.lot?'<em>지번 '+esc(b.lot)+'</em>':''}<span id="distBox"></span></p>
-  <div id="bldBox"></div>
-  <div class="purp"><div class="grp" style="margin:12px 0 6px">어떤 이유로 찾으셨어요?</div><div class="seg2" id="purp">${PURPOSES.map(([k,t])=>`<button class="press" data-p="${k}">${t}</button>`).join('')}</div></div>
-  <div id="placeBox"></div><div id="navBox"></div>
-  <div class="big"><div><span>가게 기록</span><b>${b.total}<small>곳</small></b></div><div class="r"><span>문 닫은 가게</span><b>${b.closed}<small>곳</small></b></div>${(L0=>L0.lo?`<div><span>가장 오래 영업 중</span><b>${durHTML(L0.maxOpen)}</b></div>`:`<div><span>문 닫은 곳 평균</span><b>${durHTML(b.avg)}</b></div>`)(lifeStats(b,d))}</div>
   <div class="verdict ${v.c}">${v.c==='bad'?IC.warn:v.c==='good'?IC.ok:IC.info}<span>${esc(v.t)}</span></div>
+  <div class="big"><div><span>가게 기록</span><b>${b.total}<small>곳</small></b></div><div class="r"><span>문 닫은 가게</span><b>${b.closed}<small>곳</small></b></div>${(L0=>L0.lo?`<div><span>가장 오래 영업 중</span><b>${durHTML(L0.maxOpen)}</b></div>`:`<div><span>문 닫은 곳 평균</span><b>${durHTML(b.avg)}</b></div>`)(lifeStats(b,d))}</div>
+  <div id="bldBox"></div>
+  <div class="links"><div id="placeBox"></div><div id="navBox"></div></div>
+  <div class="purp"><div class="grp" style="margin:14px 0 6px">어떤 이유로 찾으셨어요? 맞춰서 순서를 바꿔 드려요</div><div class="seg2" id="purp">${PURPOSES.map(([k,t])=>`<button class="press" data-p="${k}">${t}</button>`).join('')}</div></div>
   ${d.more?'<p class="hint" style="margin:10px 0 0">비슷한 주소가 '+(d.more+1)+'곳 있어요. 건물 번호까지 써 주시면 더 정확해요.</p>':''}
   <div id="agentBox" hidden class="agent"><input id="agentName" placeholder="보고서에 넣을 중개사무소 이름 (선택)" value="${esc(S('agent')||'')}"></div>
   <div class="acts"><button class="btn press" id="shareBtn">${IC.share}결과 보내기</button><button class="btn ghost press" id="repBtn">${IC.doc}보고서 저장</button></div>
@@ -747,7 +750,7 @@ const rvNo=t=>'<span class="rvno">'+IC.map+'<span>'+t+'</span></span>';
 function findPlace(h,cb){if(!h.store)return cb(null);posOf(h,t=>{try{new kakao.maps.services.Places().keywordSearch(h.store.replace(/\(.*?\)/g,''),(r,st)=>{if(st!==kakao.maps.services.Status.OK||!r.length)return cb(null);
  const near=r.filter(p=>Math.abs(+p.y-t.getLat())<.0015&&Math.abs(+p.x-t.getLng())<.0018);cb(near[0]||null)},{location:t,radius:200,sort:kakao.maps.services.SortBy.DISTANCE})}catch(e){cb(null)}})}
 async function miniRV(h){const el=$('rvMini');if(!el)return;try{await loadKakao()}catch(e){el.innerHTML=rvNo('로드뷰를 불러오지 못했어요');return}
- findPlace(h,p=>{if(CUR!==h)return;if(p){GEO[h.full]=new kakao.maps.LatLng(+p.y,+p.x);h.place=p;$('placeBox').innerHTML=`<a class="placego press" href="${esc(p.place_url)}" target="_blank" rel="noopener">${IC.shop}카카오맵에서 ${esc(p.place_name)} 사진·메뉴 보기</a>`}
+ findPlace(h,p=>{if(CUR!==h)return;if(p){GEO[h.full]=new kakao.maps.LatLng(+p.y,+p.x);h.place=p;$('placeBox').innerHTML=`<a class="placego press" href="${esc(p.place_url)}" target="_blank" rel="noopener">${IC.shop}사진·메뉴 보기</a>`}
  drawRV(h,el)})}
 function drawRV(h,el){
  if(!h.lat&&!h.full){el.innerHTML=rvNo('위치 정보가 없어요');return}
@@ -763,7 +766,7 @@ function km(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math
 const kmTxt=k=>k<1?Math.round(k*1000/10)*10+'m':k<10?k.toFixed(1)+'km':Math.round(k)+'km';
 function showDist(h){const box=$('distBox');if(!box||CUR!==h||!MYPOS)return;const go=()=>{const t=GEO[h.full],la=t?t.getLat():h.lat,ln=t?t.getLng():h.lng;if(!la)return;const k=km(MYPOS[0],MYPOS[1],la,ln);
  box.innerHTML='<span class="dist">'+IC.pin+'내 위치에서 '+kmTxt(k)+'</span>';
- $('navBox').innerHTML=k<=2?`<a class="navgo press" href="https://map.kakao.com/link/to/${encodeURIComponent(h.name)},${la},${ln}" target="_blank" rel="noopener">${IC.pin}여기까지 길 안내 (${kmTxt(k)})</a>`:''};go();setTimeout(go,1500)}
+ $('navBox').innerHTML=k<=2?`<a class="navgo press" href="https://map.kakao.com/link/to/${encodeURIComponent(h.name)},${la},${ln}" target="_blank" rel="noopener">${IC.pin}길 안내 ${kmTxt(k)}</a>`:''};go();setTimeout(go,1500)}
 function askPos(h){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{MYPOS=[p.coords.latitude,p.coords.longitude];showDist(h)},()=>{const box=$('distBox');if(box&&CUR===h)box.innerHTML=''},{timeout:8000,maximumAge:300000})}
 async function distance(h){const box=$('distBox');if(!box||!navigator.geolocation)return;if(MYPOS){showDist(h);return}
  let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}
