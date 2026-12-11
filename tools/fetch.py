@@ -41,9 +41,17 @@ def call(ep, page, cond):
             if isinstance(it, dict):
                 it = [it]
             return int(b.get('totalCount', 0)), it
-        except Exception:
+        except Exception as e:
+            global LAST_ERR
+            try:
+                LAST_ERR = (getattr(e, 'read', lambda: b'')() or str(e).encode())[:160].decode('utf-8', 'replace')
+            except Exception:
+                LAST_ERR = str(e)[:160]
             time.sleep(3 + t * 3)
     return None, None
+
+
+LAST_ERR = ''
 
 
 def load(path):
@@ -171,7 +179,7 @@ def work(regions, today, stop_left):
                 cond = dict(base, **{'cond[LAST_MDFCN_PNT::GTE]': since})
                 tot, first = call(ep, 1, cond)
                 if tot is None:
-                    print(rg['name'], ep, '받기 실패', flush=True)
+                    print(rg['name'], ep, '받기 실패', LAST_ERR.replace('\n', ' '), flush=True)
                     continue
                 for r in first:
                     if r.get('MNG_NO'):
@@ -187,7 +195,7 @@ def work(regions, today, stop_left):
                 if tot is None:
                     tot, first = call(ep, 1, base)
                     if tot is None:
-                        print(rg['name'], ep, '받기 실패', flush=True)
+                        print(rg['name'], ep, '받기 실패', LAST_ERR.replace('\n', ' '), flush=True)
                         continue
                     for r in first:
                         if r.get('MNG_NO'):
