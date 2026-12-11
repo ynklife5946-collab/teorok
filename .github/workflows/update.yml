@@ -8,7 +8,8 @@ on:
     branches: [main]        # 화면 파일을 바꿔 올리면 바로 배포
 
 concurrency:
-  group: teorok
+  # 화면 고친 것(push)은 자료 받기와 따로 줄을 서서 바로 올라가게
+  group: teorok-${{ github.event_name == 'push' && 'push' || 'data' }}
   cancel-in-progress: false
 
 jobs:
@@ -102,6 +103,12 @@ jobs:
         with:
           path: cache
           key: teorok-cache-${{ github.run_id }}
+
+      - name: 가장 최신 화면·서버 파일로 맞추기 (자료 받는 동안 고친 것이 덮이지 않게)
+        if: github.event_name != 'push'
+        run: |
+          git fetch --depth=1 origin main
+          git checkout FETCH_HEAD -- site tools
 
       - name: 지금 사이트 화면 그대로 가져오기 (대표님이 직접 올린 화면을 지키려고)
         if: github.event_name != 'push'

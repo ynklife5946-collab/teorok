@@ -813,6 +813,22 @@ async function handleBeforeApi(req, env, url) {
       return bJson(req, out);
     }
 
+    if (name === 'hood') {
+      // 지역 한눈에: 지금 영업 중·최근 1년 생기고 닫은 곳·오래된 가게·업종 구성
+      const now = o.d.now; let open = 0, op1 = 0, cl1 = 0, total = 0; const oldest = [], newest = [], cat = {};
+      for (const sp of o.d.spots) {
+        const base = cleanBase(sp[3] || '');
+        for (const t of sp[6]) {
+          total++;
+          if (t[3] == null) { open++; cat[t[1]] = (cat[t[1]] || 0) + 1; oldest.push([t[0], CN[t[1]] || '', t[2], base]); if (t[2] >= now - 1) newest.push([t[0], CN[t[1]] || '', t[2], base]); }
+          if (t[2] >= now - 1) op1++;
+          if (t[3] != null && t[3] >= now - 1) cl1++;
+        }
+      }
+      oldest.sort((x, y) => x[2] - y[2]); newest.sort((x, y) => y[2] - x[2]);
+      const cats = Object.entries(cat).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([c, n]) => [CN[c] || '', n]);
+      return bJson(req, { region, now, total, open, op1, cl1, oldest: oldest.slice(0, 5), newest: newest.slice(0, 5), cats, med: regionStats(o, -1, null).med });
+    }
     if (name === 'area') {
       const c = matchCat(url.searchParams.get('c') || '');
       const road = squash(url.searchParams.get('road') || '') || null;

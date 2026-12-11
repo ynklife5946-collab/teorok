@@ -254,6 +254,14 @@ button.dist{font-size:inherit;height:auto}
 .kvbtn svg.i{width:15px;height:15px}
 .atop{align-items:center}
 @media(max-width:600px){.wrap{padding-left:6px;padding-right:6px}.card{padding:14px 12px}}
+.hood .hh{font-size:1.2rem;font-weight:800;margin:0}
+.kv.k4{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:700px){.kv.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kv b.o{color:var(--green)}
+.hsec{margin-top:16px}.hsec .grp{margin:0 0 6px}
+.hrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:var(--fill);margin-bottom:6px}
+.hrow .hn{flex:1;min-width:0}.hrow b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow small{display:block;font-size:.8rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow em{font-style:normal;font-weight:800;font-size:.86rem;color:var(--blue);white-space:nowrap}
 /* 빈 화면 */
 .empty{text-align:center;padding:48px 20px}
 .empty .ic{width:64px;height:64px;border-radius:18px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;margin:0 auto 14px}
@@ -476,7 +484,7 @@ $('ov').onclick=()=>{if($('exitDlg').classList.contains('on'))$('exitNo').onclic
 
 /* 지역 */
 function regionLabel(r){return r?r.name:'지역 선택'}
-function setRegion(r,silent){REG=r?{code:r.code,name:r.name,prefix:r.prefix}:null;S('region',REG);$('regionName').textContent=regionLabel(REG);$('rowRegionSub').textContent=REG?REG.prefix:'선택 안 함';if(!silent&&r)toast(r.prefix+' 지역으로 정했어요')}
+function setRegion(r,silent){const changed=!REG||!r||REG.code!==r.code;REG=r?{code:r.code,name:r.name,prefix:r.prefix}:null;S('region',REG);$('regionName').textContent=regionLabel(REG);$('rowRegionSub').textContent=REG?REG.prefix:'선택 안 함';if(!silent&&r){toast(r.prefix+' 지역으로 정했어요');if(changed||!LAST||LAST.o.ex)setTimeout(()=>showHome(false,true),0)}}
 let rgSido=null;
 function rgBtn(r,full){const p=!!r.pend;return `<button class="press${p?' pend':''}${REG&&REG.code===r.code?' on':''}" data-c="${r.code}"${p?' data-p="1"':''}>${esc(full?r.name:r.prefix.split(' ').slice(1).join(' '))}${full?'<small>'+esc(sidoShort(r.sido))+(p?' · 준비 중':'')+'</small>':p?'<small>준비 중</small>':''}</button>`}
 function drawRegions(){const f=$('rFind').value.trim().replace(/\s+/g,'');const b=$('rgBody');const ALL=REGIONS.concat(PENDING);
@@ -502,10 +510,18 @@ function hideSug(fromPop){if($('sug').hidden)return;$('sug').hidden=true;sugOn=-
 function showSug(html){$('sug').innerHTML=html;if($('sug').hidden){$('sug').hidden=false;pushState('sug')}}
 $('q').addEventListener('input',()=>{const v=$('q').value.trim();$('clr').hidden=!v;clearTimeout(sugT);if(v.length<2){hideSug();return}sugT=setTimeout(()=>suggest(v),160)});
 $('q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!sugItems.length)return;e.preventDefault();sugOn=(sugOn+(e.key==='ArrowDown'?1:-1)+sugItems.length)%sugItems.length;[...$('sug').querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('on',i===sugOn))}
- if(e.key==='Enter'){e.preventDefault();const it=sugItems[sugOn>=0?sugOn:0];if(it)go({r:it.r,q:it.a,k:it.hit||''});else if($('q').value.trim())go({r:REG&&REG.code,q:$('q').value.trim()})}
+ if(e.key==='Enter'){e.preventDefault();const rgm=regionOf($('q').value);if(rgm){pickRegion(rgm);return}const it=sugItems[sugOn>=0?sugOn:0];if(it)go({r:it.r,q:it.a,k:it.hit||''});else if($('q').value.trim())go({r:REG&&REG.code,q:$('q').value.trim()})}
  if(e.key==='Escape')hideSug()});
 $('clr').onclick=()=>{$('q').value='';$('clr').hidden=true;hideSug();$('q').focus()};
+function regionsOf(v){const q=String(v||'').replace(/\s+/g,'');if(!q||/\d/.test(q))return [];
+ const ex=REGIONS.filter(r=>q===(r.prefix||'').replace(/\s+/g,''));if(ex.length)return ex;
+ return REGIONS.filter(r=>{const n=r.name.replace(/\s+/g,'');return q===n||q===n.replace(/[구시군]$/,'')})}
+function regionOf(v){const L=regionsOf(v);return L.length===1?L[0]:null}
+function regionOfOld(v){const q=String(v||'').replace(/\s+/g,'');if(!q||/\d/.test(q))return null;
+ return REGIONS.find(r=>{const n=r.name.replace(/\s+/g,''),pf=(r.prefix||'').replace(/\s+/g,'');return q===n||q===pf||q===n.replace(/[구시군]$/,'')||q===pf.replace(/[구시군]$/,'')})||null}
+function pickRegion(r){hideSug();$('q').value='';$('clr').hidden=true;$('q').blur();setRegion(r,true);toast(r.prefix+' 지역으로 바꿨어요');showHome(false,true)}
 async function suggest(v){const my=++sugSeq;
+ const RL=regionsOf(v);if(RL.length){sugItems=[];showSug(RL.slice(0,6).map((r,i)=>'<button class="press" data-rg="'+i+'"><span class="pin">'+IC.pin+'</span><span style="flex:1;min-width:0"><b>'+esc(r.prefix)+' 한눈에 보기</b><small>이 지역으로 바꾸고 동네 전체 기록을 보여 드려요</small></span></button>').join(''));$('sug').querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>pickRegion(RL[+b.dataset.rg]));return}
  if(/^\d{5}$/.test(v)){sugItems=[];showSug('<button class="press" id="zipGo"><span class="pin">'+IC.search+'</span><span><b>우편번호 '+v+'로 찾기</b><small>눌러서 주소를 골라 주세요</small></span></button>');$('zipGo').onclick=()=>{$('sug').hidden=true;if(stack[stack.length-1]==='sug')stack[stack.length-1]='sheet';openZip(v,true)};return}
  const p=new URLSearchParams({q:v});if(REG)p.set('r',REG.code);
  try{const d=await (await fetch(API+'suggest?'+p)).json();if(my!==sugSeq)return;
@@ -532,7 +548,7 @@ $('zipBtn').onclick=()=>openZip();
 const main=$('main');
 function loading(){main.innerHTML='<div class="card load"><div class="sk" style="width:60%;height:28px"></div><div class="sk"></div><div class="sk" style="width:80%"></div><div class="sk" style="height:60px"></div></div>'}
 function toResult(){const top=stack[stack.length-1];if(top==='sug'||top==='sheet')stack[stack.length-1]='result';else if(top!=='result')pushState('result')}
-async function go(o,fromLoad){$('sug').hidden=true;sugOn=-1;document.querySelectorAll('.sheet.on').forEach(x=>x.classList.remove('on'));if(openSheet){openSheet=null;$('ov').classList.remove('on')}
+async function go(o,fromLoad){if(!o.ex&&!o.zip){const rgm=regionOf(o.q);if(rgm){pickRegion(rgm);return}}$('sug').hidden=true;sugOn=-1;document.querySelectorAll('.sheet.on').forEach(x=>x.classList.remove('on'));if(openSheet){openSheet=null;$('ov').classList.remove('on')}
  if(!fromLoad)toResult();else{const top=stack[stack.length-1];if(top==='sug'||top==='sheet'){stack.pop();skipPop++;history.back()}}
  loading();scrollTo({top:0,behavior:'smooth'});
  const p=new URLSearchParams({q:o.q});if(o.r)p.set('r',o.r);if(o.k)p.set('k',o.k);
@@ -797,12 +813,27 @@ async function share(d,b){const u=new URL(location.origin+location.pathname);u.s
  const text=`${b.a} — 가게 ${b.total}곳이 거쳐 갔고 ${b.closed}곳이 문 닫았어요${b.avg!=null?' (평균 '+dur(b.avg)+' 영업)':''}.`;ev('share');
  try{if(navigator.share){await navigator.share({title:'BEFORE · 이 자리, 전에는?',text,url:u.href});return}await navigator.clipboard.writeText(text+'\n'+u.href);toast('주소를 복사했어요. 카톡에 붙여 넣어 보내세요')}catch(e){}}
 
-function showHome(fromPop){LAST=null;const u=new URL(location.href);u.search='';history.replaceState(history.state,'',u);$('q').value='';$('clr').hidden=true;
+function showHome(fromPop,noEx){LAST=null;const u=new URL(location.href);u.search='';history.replaceState(history.state,'',u);$('q').value='';$('clr').hidden=true;
  const SV=saved(),R=SV.map(x=>({...x,sv:1})).concat((set.recent?(S('recent')||[]):[]).filter(x=>!isSaved(x.r,x.a)));
- if(set.ex){go({...EXAMPLE,ex:true},true);return}
- main.innerHTML=`<div class="empty"><div class="ic">${IC.clock}</div><h2>이 자리, 전에는 뭐였을까?</h2><p>계약하기 전에 주소부터 넣어 보세요.<br>들어왔다 나간 가게와 영업 기간이 바로 나와요.</p>
+ if(set.ex&&!noEx&&!REG){go({...EXAMPLE,ex:true},true);return}
+ main.innerHTML=(REG?'<section class="card hood" id="hood"><div class="load"><div class="sk" style="width:50%;height:24px"></div><div class="sk"></div><div class="sk" style="height:80px"></div></div></section>':'')+`<div class="empty"${REG?' style="padding-top:18px"':''}>${REG?'':'<div class="ic">'+IC.clock+'</div><h2>이 자리, 전에는 뭐였을까?</h2>'}<p>계약하기 전에 주소부터 넣어 보세요.<br>들어왔다 나간 가게와 영업 기간이 바로 나와요.</p>
  ${R.length?'<div class="recent"><div class="grp">보관함 · 최근 찾은 곳</div>'+R.map((x,i)=>`<button class="press" data-i="${i}">${x.sv?'<span style="color:#ffb020">★</span>':IC.pin}<span>${esc(x.a)}</span><small>${esc(x.rn)} · ${x.t}곳</small></button>`).join('')+'</div>':''}</div>`;
+ if(REG)drawHood(REG);
  const rc=main.querySelector('.recent');if(rc)rc.onclick=e=>{const t=e.target.closest('button[data-i]');if(!t)return;const x=R[+t.dataset.i];$('q').value=x.a;$('clr').hidden=false;go({r:x.r,q:x.a})}}
+
+/* 지역 한눈에 */
+async function drawHood(rg){const box=$('hood');if(!box)return;
+ try{const d=await (await fetch(API+'hood?r='+encodeURIComponent(rg.code))).json();if(!$('hood')||!REG||REG.code!==rg.code)return;if(d.error){box.remove();return}
+  const n=x=>Number(x).toLocaleString(),yr=v=>Math.floor(v)+'년',ago=v=>{const m=Math.max(0,Math.round((d.now-v)*12));return m<1?'이번 달':m+'개월 전'};
+  const mx=Math.max(...d.cats.map(c=>c[1]),1);
+  const row=(x,sub)=>`<button class="hrow press" data-a="${esc(x[3])}"><span class="hn"><b>${esc(x[0])}</b><small>${esc(x[1])} · ${esc(x[3].replace(d.region.full,'').trim())}</small></span><em>${sub}</em></button>`;
+  box.innerHTML=`<h2 class="hh">${esc(d.region.full)} 한눈에</h2>
+  <div class="kv k4"><div><span>지금 영업 중</span><b>${n(d.open)}곳</b></div><div><span>최근 1년 새로 생김</span><b class="o">${n(d.op1)}곳</b></div><div><span>최근 1년 문 닫음</span><b>${n(d.cl1)}곳</b></div><div><span>지금까지 기록</span><b>${n(d.total)}곳</b></div></div>
+  <div class="hsec"><div class="grp">가장 오래 영업 중인 가게</div>${d.oldest.map(x=>row(x,yr(x[2])+'부터')).join('')}</div>
+  <div class="hsec"><div class="grp">최근 새로 생긴 가게</div>${d.newest.map(x=>row(x,ago(x[2]))).join('')}</div>
+  <div class="hsec"><div class="grp">지금 영업 중인 업종</div>${d.cats.map((c,i)=>`<div class="srow"><span>${esc(c[0])}</span><div class="bt"><i style="width:${Math.round(c[1]/mx*100)}%;animation-delay:${i*.06}s"></i></div><b>${n(c[1])}</b></div>`).join('')}</div>`;
+  box.onclick=e=>{const t=e.target.closest('.hrow');if(!t)return;$('q').value=t.dataset.a.replace(d.region.full,'').trim();$('clr').hidden=false;go({r:rg.code,q:t.dataset.a})}
+ }catch(e){box.remove()}}
 
 /* 설정 */
 $('setBtn').onclick=()=>showSheet('setSheet');
