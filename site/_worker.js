@@ -817,9 +817,10 @@ async function handleBeforeApi(req, env, url) {
       // 지역 한눈에: 지금 영업 중·최근 1년 생기고 닫은 곳·오래된 가게·업종 구성
       const now = o.d.now; let open = 0, op1 = 0, cl1 = 0, total = 0; const oldest = [], newest = [], cat = {};
       for (const sp of o.d.spots) {
-        const base = cleanBase(sp[3] || '');
+        const base = cleanBase(sp[3] || '').replace(/\s*\(.*$/, '');
         for (const t of sp[6]) {
           total++;
+          if (!(t[2] > 1901)) continue; // 날짜가 비어 1900년으로 찍힌 기록은 빼기
           if (t[3] == null) { open++; cat[t[1]] = (cat[t[1]] || 0) + 1; oldest.push([t[0], CN[t[1]] || '', t[2], base]); if (t[2] >= now - 1) newest.push([t[0], CN[t[1]] || '', t[2], base]); }
           if (t[2] >= now - 1) op1++;
           if (t[3] != null && t[3] >= now - 1) cl1++;
