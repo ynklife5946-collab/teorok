@@ -244,6 +244,16 @@ button.dist{font-size:inherit;height:auto}
 .links{display:flex;gap:8px}.links>div{flex:1;min-width:0}.links>div:empty{display:none}
 .links .placego,.links .navgo{height:42px;font-size:.9rem;white-space:nowrap;overflow:hidden}
 .card>.verdict{margin-top:12px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+@media(min-width:700px){.kv{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kv>div{background:var(--fill);border-radius:12px;padding:9px 12px;min-width:0}
+.kv span{display:block;font-size:.76rem;color:var(--sub);font-weight:600;margin-bottom:2px}
+.kv b{display:block;font-size:.95rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bldBox .kv{margin-top:6px}
+.kvbtn{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--blue);font-size:.95rem;padding:0}
+.kvbtn svg.i{width:15px;height:15px}
+.atop{align-items:center}
+@media(max-width:600px){.wrap{padding-left:6px;padding-right:6px}.card{padding:14px 12px}}
 /* 빈 화면 */
 .empty{text-align:center;padding:48px 20px}
 .empty .ic{width:64px;height:64px;border-radius:18px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;margin:0 auto 14px}
@@ -583,7 +593,7 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
  <section class="card">${o.ex?'<span class="ex">'+IC.info.replace('class="i"','class="i" style="width:14px;height:14px"')+'예시 결과예요</span>':''}
   <div class="geo"><div class="rv" id="mapMini"><span class="rvno">지도를 불러오고 있어요</span></div><div class="rv" id="rvMini"><span class="rvno">로드뷰를 불러오고 있어요</span></div></div>
   <div class="atop"><h1 class="addr">${esc(b.a)}</h1><button class="star press" id="starBtn" aria-label="보관함에 담기">${starSVG(isSaved(d.region.code,b.a))}</button></div>
-  <p class="addr2"><span>${esc(d.region.full)}</span>${o.zip?'<em>우편번호 '+esc(o.zip)+'</em>':''}${o.bld?'<em>'+esc(o.bld)+'</em>':''}${b.lot?'<em>지번 '+esc(b.lot)+'</em>':''}<span id="distBox"></span></p>
+  <div class="kv"><div><span>지역</span><b>${esc(d.region.full)}</b></div><div id="kvZip"${o.zip?'':' hidden'}><span>우편번호</span><b>${esc(o.zip||'')}</b></div><div id="kvLot"${b.lot?'':' hidden'}><span>지번</span><b>${esc(b.lot||'')}</b></div><div id="distBox" hidden></div></div>
   <div class="verdict ${v.c}">${v.c==='bad'?IC.warn:v.c==='good'?IC.ok:IC.info}<span>${esc(v.t)}</span></div>
   <div class="big"><div><span>가게 기록</span><b>${b.total}<small>곳</small></b></div><div><span>문 닫은 가게</span><b>${b.closed}<small>곳</small></b></div>${(L0=>L0.lo?`<div><span>가장 오래 영업 중</span><b>${durHTML(L0.maxOpen)}</b></div>`:`<div><span>문 닫은 곳 평균</span><b>${durHTML(b.avg)}</b></div>`)(lifeStats(b,d))}</div>
   <div id="bldBox"></div>
@@ -647,11 +657,11 @@ async function bldInfo(h,b){const box=$('bldBox');if(!box)return;const a=ADR[h.f
  const hos=[...new Set(b.units.map(u=>(u.label.match(/(\d+)\s*호/)||[])[1]).filter(Boolean))].slice(0,12);
  try{const d=await (await fetch(API+'bld?'+new URLSearchParams({b:a.b,bun:a.bun,ji:a.ji,ho:hos.join(',')}))).json();if(CUR!==h)return;
   if(!d.ok){X&&(X.innerHTML='<p class="hint">건축물대장에서 이 건물을 찾지 못했어요.</p>');F&&(F.innerHTML='<p class="hint">건축물대장에 이 건물이 없어 미리 따져 볼 수 없어요.</p>');return}
-  BLD=d;const yr=d.done&&d.done.length>=4?d.done.slice(0,4):'';const age=yr?new Date().getFullYear()-+yr:null;const parts=[];
-  if(d.name||a.bld)parts.push(esc(d.name||a.bld));if(yr)parts.push(yr+'년 준공 ('+age+'년 된 건물)');
-  if(d.up)parts.push('지상 '+d.up+'층'+(d.down?' · 지하 '+d.down+'층':''));if(d.use)parts.push(esc(d.use));
-  if(parts.length)box.innerHTML='<div class="bld">'+IC.shop+'<span>'+parts.join(' · ')+'</span></div>';
-  if(a.zip&&!document.querySelector('.addr2 .zipt'))document.querySelector('.addr2 span').insertAdjacentHTML('afterend','<em class="zipt">우편번호 '+esc(a.zip)+'</em>');
+  BLD=d;const yr=d.done&&d.done.length>=4?d.done.slice(0,4):'';const age=yr?new Date().getFullYear()-+yr:null;const cells=[];
+  if(d.name||a.bld)cells.push(['건물',esc(d.name||a.bld)]);if(yr)cells.push(['준공',yr+'년 · '+age+'년 됨']);
+  if(d.up)cells.push(['층수','지상 '+d.up+(d.down?' · 지하 '+d.down:'')]);if(d.use)cells.push(['용도',esc(d.use)]);
+  if(cells.length)box.innerHTML='<div class="kv">'+cells.map(c=>'<div><span>'+c[0]+'</span><b>'+c[1]+'</b></div>').join('')+'</div>';
+  if(a.zip&&$('kvZip')&&$('kvZip').hidden){$('kvZip').querySelector('b').textContent=a.zip;$('kvZip').hidden=false}
   for(const [ho,v] of Object.entries(d.ho||{})){document.querySelectorAll('[data-ho="'+ho+'"]').forEach(el=>{el.textContent=' · '+v.area+'㎡ ('+(v.area/3.3058).toFixed(1)+'평)'})}
   setSum('bldx',[yr?yr+'년':'',d.up?'지상 '+d.up+'층':''].filter(Boolean).join(' · '));
   if(X){const cell=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
@@ -698,7 +708,7 @@ async function trade(h){const box=$('tradeBox');const a=ADR[h.full];if(!box)retu
   if(!r.ok){box.innerHTML='<p class="hint">'+(r.error==='none'?'최근 12개월 이 동네 상가 매매 기록이 없어요.':'상가 실거래가 연결을 준비 중이에요.')+'</p>';$('tradeBox').closest('.sec').classList.toggle('dim',true);return}
   box.innerHTML=`<div class="facts"><div><span>${esc(r.dong||'이 동네')} 거래</span><b>${r.n}건</b></div><div><span>평당 가운데값</span><b>${r.median?Math.round(r.median).toLocaleString()+'만원':'-'}</b></div></div>
   <div class="nearl" style="margin-top:10px">${r.recent.map(x=>`<div><b>${esc(x.ym)} · ${esc(x.use||x.type||'상가')}${x.flr?' '+esc(x.flr)+'층':''}${x.same?' <span class="tag o">같은 번지</span>':''}</b><span>${(x.price/10000).toFixed(x.price>=100000?0:1)}억 · ${Math.round(x.area)}㎡</span></div>`).join('')}</div>`}catch(e){box.innerHTML='<p class="hint">잠시 연결이 느려요.</p>'}}
-function lotDong(){const e=[...document.querySelectorAll('.addr2 em')].find(x=>x.textContent.startsWith('지번'));return e?e.textContent.replace('지번','').trim().split(' ')[0]:''}
+function lotDong(){const e=$('kvLot');return e&&!e.hidden?e.querySelector('b').textContent.trim().split(' ')[0]:''}
 /* 지금 이 건물에 있는 가게(상가정보) */
 async function stores(h,b){const box=$('storeBox');if(!box)return;
  try{const r=await (await fetch(API+'stores?'+new URLSearchParams({lat:b.lat,lng:b.lng}))).json();
@@ -761,13 +771,13 @@ let MYPOS=null;
 function km(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
 const kmTxt=k=>k<1?Math.round(k*1000/10)*10+'m':k<10?k.toFixed(1)+'km':Math.round(k)+'km';
 function showDist(h){const box=$('distBox');if(!box||CUR!==h||!MYPOS)return;const go=()=>{const t=GEO[h.full],la=t?t.getLat():h.lat,ln=t?t.getLng():h.lng;if(!la)return;const k=km(MYPOS[0],MYPOS[1],la,ln);
- box.innerHTML='<span class="dist">'+IC.pin+'내 위치에서 '+kmTxt(k)+'</span>';
+ box.hidden=false;box.innerHTML='<span>내 위치에서</span><b class="kvb">'+kmTxt(k)+'</b>';
  $('navBox').innerHTML=k<=2?`<a class="navgo press" href="https://map.kakao.com/link/to/${encodeURIComponent(h.name)},${la},${ln}" target="_blank" rel="noopener">${IC.pin}길 안내 ${kmTxt(k)}</a>`:''};go();setTimeout(go,1500)}
-function askPos(h){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{MYPOS=[p.coords.latitude,p.coords.longitude];showDist(h)},()=>{const box=$('distBox');if(box&&CUR===h)box.innerHTML=''},{timeout:8000,maximumAge:300000})}
+function askPos(h){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{MYPOS=[p.coords.latitude,p.coords.longitude];showDist(h)},()=>{const box=$('distBox');if(box&&CUR===h){box.innerHTML='';box.hidden=true}},{timeout:8000,maximumAge:300000})}
 async function distance(h){const box=$('distBox');if(!box||!navigator.geolocation)return;if(MYPOS){showDist(h);return}
  let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}
  if(st==='granted'){askPos(h);return}if(st==='denied')return;
- box.innerHTML='<button class="dist press" id="distAsk">'+IC.pin+'내 위치에서 거리 보기</button>';$('distAsk').onclick=()=>{$('distAsk').textContent='위치를 찾는 중…';askPos(h)}}
+ box.hidden=false;box.innerHTML='<span>내 위치에서</span><button class="kvbtn press" id="distAsk">'+IC.pin+'거리 보기</button>';$('distAsk').onclick=()=>{$('distAsk').textContent='찾는 중…';askPos(h)}}
 async function area(d,b,c){const box=$('surv');box.innerHTML='<div class="load" style="margin-top:14px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
  try{const s=await (await fetch(API+'area?'+new URLSearchParams({r:d.region.code,c}))).json();
   if(s.error==='cat'){box.innerHTML='<p class="hint" style="margin-top:12px">"'+esc(c)+'"에 맞는 업종을 못 찾았어요. 음식점·카페·미용실·병원처럼 신고가 필요한 업종만 볼 수 있어요.</p>';return}
