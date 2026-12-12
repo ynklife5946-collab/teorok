@@ -441,7 +441,7 @@ function bkIndex(o) {
 }
 // 도로명 주소가 있는 기록을 건물 대표 주소로
 function bestBase(sps) {
-  const road = sps.map((sp) => cleanBase(sp[3])).filter((b) => /(로|길)\s*\d/.test(b));
+  const road = sps.map((sp) => cleanBase(sp[3])).filter((b) => /(로|길)\s\d/.test(b));
   const pick = road.length ? road : sps.map((sp) => cleanBase(sp[3]));
   const cnt = {};
   for (const b of pick) cnt[b] = (cnt[b] || 0) + 1;
@@ -679,7 +679,7 @@ const unitLabel = (sp) => {
   const l = norm(sp[5] || '');
   if (l && /층|호/.test(l)) return l;
   const m = String(sp[3]).match(/(지하\s*\d+층|\d+층)?\s*(\d+)\s*호/);
-  return m ? norm((m[1] || '') + ' ' + m[2] + '호') : norm(sp[4] && /\d/.test(sp[4]) ? sp[4] : '');
+  return m ? norm((m[1] || '') + ' ' + m[2] + '호') : norm(sp[4] && /\d/.test(sp[4]) && /층|호/.test(sp[4]) ? sp[4] : '');
 };
 // 주소 끝의 '(원효로2가' 같은 괄호 꼬리와 겹친 띄어쓰기를 정리
 const cleanBase = (addr) => String(addr).split(',')[0].replace(/\s*[(\[].*$/, '').replace(/[)\]\s]+$/, '').replace(/\s+/g, ' ').trim();
@@ -908,11 +908,12 @@ async function handleBeforeApi(req, env, url) {
 // ── 건물 정보(건축물대장): 준공연도·층수·용도·호실별 면적 ──
 // 주소의 법정동코드(b)·번(bun)·지(ji)는 화면이 카카오 주소 검색으로 알아내서 보냄
 async function bldApi(env, op, q) {
-  const u = 'https://apis.data.go.kr/1613000/BldRgstHubService/' + op + '?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, _type: 'json', numOfRows: '100', pageNo: '1', ...q });
+  // 정부 서버가 '서비스 연결실패(503)'를 낼 때가 있어, 실패 응답은 캐시에 남기지 않음(주소를 바꿔 예전에 남은 실패 응답도 비움)
+  const u = 'https://apis.data.go.kr/1613000/BldRgstHubService/' + op + '?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, _type: 'json', numOfRows: '50', pageNo: '1', ...q });
   // 실패(null)와 '기록 없음'([])을 구분하고, 실패하면 한 번 더 물어봄
   let j = null;
   for (let k = 0; k < 2 && !j; k++) {
-    try { const r = await fetch(u, { cf: { cacheTtl: 86400 } }); if (r.ok) { const x = await r.json(); if (x && x.response && x.response.body) j = x; } } catch (e) {}
+    try { const r = await fetch(u, { cf: { cacheTtlByStatus: { '200-299': 86400, '300-599': 0 } } }); if (r.ok) { const x = await r.json(); if (x && x.response && x.response.body) j = x; } } catch (e) {}
   }
   if (!j) return null;
   const it = j && j.response && j.response.body && j.response.body.items;
@@ -931,13 +932,6 @@ async function beforeBld(req, env, url) {
   const hit = await cache.match(cacheKey);
   if (hit) return new Response(hit.body, { headers: bHeaders(req, { 'cache-control': 'public, max-age=86400' }) });
   const base = { sigunguCd: b.slice(0, 5), bjdongCd: b.slice(5), platGbCd: '0', bun: bun.padStart(4, '0'), ji: ji.padStart(4, '0') };
-  if (url.searchParams.get('dbg') === '1') {
-    const u = 'https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, _type: 'json', numOfRows: '100', pageNo: '1', ...base });
-    const a1 = await fetch(u, { cf: { cacheTtl: 86400 } }).then((r) => r.status + ' ' + r.headers.get('cf-cache-status') + ' ' + r.text().then((t) => t)).catch((e) => 'err ' + e);
-    const t1 = await fetch(u, { cf: { cacheTtl: 86400 } }).then(async (r) => r.status + ' ' + r.headers.get('cf-cache-status') + ' ' + (await r.text()).slice(0, 300)).catch((e) => 'err ' + e);
-    const t2 = await fetch(u + '&_=' + Date.now()).then(async (r) => r.status + ' ' + (await r.text()).slice(0, 300)).catch((e) => 'err ' + e);
-    return bJson(req, { cached: t1, fresh: t2, a1: String(a1).slice(0, 10) }, 200, 'no-store');
-  }
   const t0 = await bldApi(env, 'getBrTitleInfo', base);
   const titles = t0 || [];
   const main = titles.filter((t) => String(t.mainAtchGbCdNm || '').includes('주')).sort((x, y) => (+y.totArea || 0) - (+x.totArea || 0))[0] || titles[0];
