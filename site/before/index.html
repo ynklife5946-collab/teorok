@@ -740,11 +740,10 @@ async function trade(h){const box=$('tradeBox');const a=ADR[h.full];if(!box)retu
 function lotDong(){const e=$('kvLot');return e&&!e.hidden?e.querySelector('b').textContent.trim().split(' ')[0]:''}
 /* 지금 이 건물에 있는 가게(상가정보) */
 async function stores(h,b){const box=$('storeBox');if(!box)return;
- try{const r=await (await fetch(API+'stores?'+new URLSearchParams({lat:b.lat,lng:b.lng}))).json();
-  const bn0=(BLD&&BLD.name)||'',L0=r.ok?r.items.filter(x=>!bn0||!x.bld||x.bld===bn0||x.addr.includes(b.a)):[];setSum('stores',r.ok?(L0.length||r.items.length)+'곳':'-');
+ try{const r=await (await fetch(API+'stores?'+new URLSearchParams({lat:b.lat,lng:b.lng,a:b.a,lot:b.lot||''}))).json();
+  setSum('stores',r.ok?r.items.length+'곳':r.error==='none'?'0곳':'-');
   if(!r.ok){box.innerHTML='<p class="hint">'+(r.error==='none'?'이 건물에 등록된 가게 정보가 없어요.':'지금 가게 정보를 잠시 불러오지 못했어요.')+'</p>';box.closest('.sec').classList.add('dim');return}
-  const bn=(BLD&&BLD.name)||'';const L=r.items.filter(x=>!bn||!x.bld||x.bld===bn||x.addr.includes(b.a));
-  box.innerHTML='<div class="nearl">'+(L.length?L:r.items).slice(0,30).map(x=>`<div><b>${esc(x.n)}${x.b?' '+esc(x.b):''}</b><span>${esc(x.cat)}${x.flr?' · '+esc(x.flr)+'층':''}${x.ho?' '+esc(x.ho)+'호':''}</span></div>`).join('')+'</div>'}catch(e){box.innerHTML=''}}
+  box.innerHTML='<div class="nearl">'+r.items.slice(0,40).map(x=>`<div><b>${esc(x.n)}${x.b?' '+esc(x.b):''}</b><span>${esc(x.cat)}${x.flr?' · '+esc(x.flr)+'층':''}${x.ho?' '+esc(x.ho)+'호':''}</span></div>`).join('')+'</div>'}catch(e){box.innerHTML=''}}
 /* 보관함 */
 function saved(){return S('saved')||[]}
 function isSaved(r,a){return saved().some(x=>x.r===r&&x.a===a)}

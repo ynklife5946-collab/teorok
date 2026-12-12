@@ -964,7 +964,7 @@ async function beforeStores(req, env, url) {
   if (!env.DATA_GO_KR_KEY) return bJson(req, { error: 'nokey' }, 200, 'no-store');
   const lat = +url.searchParams.get('lat'), lng = +url.searchParams.get('lng');
   if (!lat || !lng) return bJson(req, { error: 'pos' }, 200, 'no-store');
-  const u = 'https://apis.data.go.kr/B553077/api/open/sdsc2/storeListInRadius?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, radius: '25', cx: String(lng), cy: String(lat), type: 'json', numOfRows: '100', pageNo: '1' });
+  const u = 'https://apis.data.go.kr/B553077/api/open/sdsc2/storeListInRadius?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, radius: '60', cx: String(lng), cy: String(lat), type: 'json', numOfRows: '500', pageNo: '1' });
   try {
     const r = await fetch(u, { cf: { cacheTtl: 86400 } });
     const t = await r.text();
@@ -972,7 +972,17 @@ async function beforeStores(req, env, url) {
     let j; try { j = JSON.parse(t); } catch (e) { return bJson(req, { error: 'format' }, 200, 'no-store'); }
     const items = (j && j.body && j.body.items) || [];
     if (!Array.isArray(items) || !items.length) return bJson(req, { error: (j && j.header && j.header.resultMsg) || 'none' });
-    return bJson(req, { ok: true, items: items.slice(0, 60).map((x) => ({ n: x.bizesNm, b: x.brchNm || '', cat: x.indsSclsNm || x.indsMclsNm || '', flr: x.flrNo || '', ho: x.hoNo || '', bld: x.bldNm || '', addr: x.rdnmAdr || '' })) }, 200, 'public, max-age=86400');
+    // 반경 검색이라 옆 건물 가게도 섞여 옴 → 이 건물 주소(도로명 또는 지번)가 정확히 같은 가게만 남김
+    const sq = (v) => String(v || '').replace(/\s+/g, '');
+    const road = sq(url.searchParams.get('a')), lot = sq(url.searchParams.get('lot'));
+    const same = (x) => {
+      if (road) { const r2 = sq(x.rdnmAdr); const i = r2.lastIndexOf(road); if (i >= 0 && !/^[\d-]/.test(r2.slice(i + road.length))) return true; }
+      if (lot) { const l2 = sq(x.lnoAdr); const i = l2.lastIndexOf(lot); if (i >= 0 && !/^[\d-]/.test(l2.slice(i + lot.length))) return true; }
+      return false;
+    };
+    const mine = road || lot ? items.filter(same) : items;
+    if (!mine.length) return bJson(req, { error: 'none', other: items.length }, 200, 'public, max-age=86400');
+    return bJson(req, { ok: true, other: items.length - mine.length, items: mine.slice(0, 80).map((x) => ({ n: x.bizesNm, b: x.brchNm || '', cat: x.indsSclsNm || x.indsMclsNm || '', flr: x.flrNo || '', ho: x.hoNo || '', bld: x.bldNm || '', addr: x.rdnmAdr || '' })) }, 200, 'public, max-age=86400');
   } catch (e) { return bJson(req, { error: 'fail' }, 200, 'no-store'); }
 }
 
