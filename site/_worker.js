@@ -931,6 +931,13 @@ async function beforeBld(req, env, url) {
   const hit = await cache.match(cacheKey);
   if (hit) return new Response(hit.body, { headers: bHeaders(req, { 'cache-control': 'public, max-age=86400' }) });
   const base = { sigunguCd: b.slice(0, 5), bjdongCd: b.slice(5), platGbCd: '0', bun: bun.padStart(4, '0'), ji: ji.padStart(4, '0') };
+  if (url.searchParams.get('dbg') === '1') {
+    const u = 'https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, _type: 'json', numOfRows: '100', pageNo: '1', ...base });
+    const a1 = await fetch(u, { cf: { cacheTtl: 86400 } }).then((r) => r.status + ' ' + r.headers.get('cf-cache-status') + ' ' + r.text().then((t) => t)).catch((e) => 'err ' + e);
+    const t1 = await fetch(u, { cf: { cacheTtl: 86400 } }).then(async (r) => r.status + ' ' + r.headers.get('cf-cache-status') + ' ' + (await r.text()).slice(0, 300)).catch((e) => 'err ' + e);
+    const t2 = await fetch(u + '&_=' + Date.now()).then(async (r) => r.status + ' ' + (await r.text()).slice(0, 300)).catch((e) => 'err ' + e);
+    return bJson(req, { cached: t1, fresh: t2, a1: String(a1).slice(0, 10) }, 200, 'no-store');
+  }
   const t0 = await bldApi(env, 'getBrTitleInfo', base);
   const titles = t0 || [];
   const main = titles.filter((t) => String(t.mainAtchGbCdNm || '').includes('주')).sort((x, y) => (+y.totArea || 0) - (+x.totArea || 0))[0] || titles[0];
