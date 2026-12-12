@@ -982,7 +982,7 @@ async function beforeStores(req, env, url) {
     };
     const mine = road || lot ? items.filter(same) : items;
     if (!mine.length) return bJson(req, { error: 'none', other: items.length }, 200, 'public, max-age=86400');
-    return bJson(req, { ok: true, other: items.length - mine.length, items: mine.slice(0, 80).map((x) => ({ n: x.bizesNm, b: x.brchNm || '', cat: x.indsSclsNm || x.indsMclsNm || '', flr: x.flrNo || '', ho: x.hoNo || '', bld: x.bldNm || '', addr: x.rdnmAdr || '' })) }, 200, 'public, max-age=86400');
+    return bJson(req, { ok: true, total: mine.length, other: items.length - mine.length, items: mine.slice(0, 80).map((x) => ({ n: x.bizesNm, b: x.brchNm || '', cat: x.indsSclsNm || x.indsMclsNm || '', flr: x.flrNo || '', ho: x.hoNo || '', bld: x.bldNm || '', addr: x.rdnmAdr || '' })) }, 200, 'public, max-age=86400');
   } catch (e) { return bJson(req, { error: 'fail' }, 200, 'no-store'); }
 }
 
