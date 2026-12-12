@@ -677,7 +677,7 @@ async function beforeSitemap(env, url, path, onSub) {
 // 층·호 표시: 도로명 주소의 층호가 없으면 지번 주소의 건물명 뒤 호수라도
 const unitLabel = (sp) => {
   const l = norm(sp[5] || '');
-  if (l && /\d|층|호/.test(l)) return l;
+  if (l && /층|호/.test(l)) return l;
   const m = String(sp[3]).match(/(지하\s*\d+층|\d+층)?\s*(\d+)\s*호/);
   return m ? norm((m[1] || '') + ' ' + m[2] + '호') : norm(sp[4] && /\d/.test(sp[4]) ? sp[4] : '');
 };
@@ -909,9 +909,12 @@ async function handleBeforeApi(req, env, url) {
 // 주소의 법정동코드(b)·번(bun)·지(ji)는 화면이 카카오 주소 검색으로 알아내서 보냄
 async function bldApi(env, op, q) {
   const u = 'https://apis.data.go.kr/1613000/BldRgstHubService/' + op + '?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, _type: 'json', numOfRows: '100', pageNo: '1', ...q });
-  const r = await fetch(u, { cf: { cacheTtl: 86400 } });
-  if (!r.ok) return [];
-  let j; try { j = await r.json(); } catch (e) { return []; }
+  // 실패(null)와 '기록 없음'([])을 구분하고, 실패하면 한 번 더 물어봄
+  let j = null;
+  for (let k = 0; k < 2 && !j; k++) {
+    try { const r = await fetch(u, { cf: { cacheTtl: 86400 } }); if (r.ok) { const x = await r.json(); if (x && x.response && x.response.body) j = x; } } catch (e) {}
+  }
+  if (!j) return null;
   const it = j && j.response && j.response.body && j.response.body.items;
   const a = it && it.item;
   return Array.isArray(a) ? a : a ? [a] : [];
@@ -928,9 +931,10 @@ async function beforeBld(req, env, url) {
   const hit = await cache.match(cacheKey);
   if (hit) return new Response(hit.body, { headers: bHeaders(req, { 'cache-control': 'public, max-age=86400' }) });
   const base = { sigunguCd: b.slice(0, 5), bjdongCd: b.slice(5), platGbCd: '0', bun: bun.padStart(4, '0'), ji: ji.padStart(4, '0') };
-  const titles = await bldApi(env, 'getBrTitleInfo', base);
+  const t0 = await bldApi(env, 'getBrTitleInfo', base);
+  const titles = t0 || [];
   const main = titles.filter((t) => String(t.mainAtchGbCdNm || '').includes('주')).sort((x, y) => (+y.totArea || 0) - (+x.totArea || 0))[0] || titles[0];
-  const out = { ok: true, ho: {} };
+  const out = { ok: true, ho: {}, fail: t0 === null };
   if (main) {
     out.name = main.bldNm || '';
     out.done = String(main.useAprDay || '').trim();
@@ -948,15 +952,15 @@ async function beforeBld(req, env, url) {
   }
   // 호실별 전용면적(전유부)
   await Promise.all(hos.map(async (h) => {
-    const rows = await bldApi(env, 'getBrExposPubuseAreaInfo', { ...base, hoNm: h + '호' });
+    const rows = (await bldApi(env, 'getBrExposPubuseAreaInfo', { ...base, hoNm: h + '호' })) || [];
     let rs = rows.filter((r) => String(r.exposPubuseGbCdNm || '').includes('전유'));
-    if (!rs.length) rs = (await bldApi(env, 'getBrExposPubuseAreaInfo', { ...base, hoNm: h })).filter((r) => String(r.exposPubuseGbCdNm || '').includes('전유'));
+    if (!rs.length) rs = ((await bldApi(env, 'getBrExposPubuseAreaInfo', { ...base, hoNm: h })) || []).filter((r) => String(r.exposPubuseGbCdNm || '').includes('전유'));
     const area = rs.reduce((v, r) => v + (+r.area || 0), 0);
     if (area) out.ho[h] = { area: +area.toFixed(1), use: (rs[0].mainPurpsCdNm || rs[0].etcPurps || '').trim(), flr: (rs[0].flrNoNm || '').trim() };
   }));
   const body = JSON.stringify(out);
   if (main || Object.keys(out.ho).length) await cache.put(cacheKey, new Response(body, { headers: { 'cache-control': 'public, max-age=604800' } }));
-  return new Response(body, { headers: bHeaders(req, { 'cache-control': 'public, max-age=86400' }) });
+  return new Response(body, { headers: bHeaders(req, { 'cache-control': out.fail ? 'no-store' : main ? 'public, max-age=86400' : 'public, max-age=3600' }) });
 }
 
 
@@ -994,7 +998,7 @@ async function beforeTrade(req, env, url) {
   const dong = norm(url.searchParams.get('dong') || '');
   const bun = (url.searchParams.get('bun') || '').replace(/\D/g, '');
   if (b.length !== 10) return bJson(req, { error: 'addr' }, 200, 'no-store');
-  const cacheKey = new Request('https://cache.before/trade/' + b + '/' + bun);
+  const cacheKey = new Request('https://cache.before/trade2/' + b + '/' + bun + '/' + encodeURIComponent(dong));
   const hit = await caches.default.match(cacheKey);
   if (hit) return new Response(hit.body, { headers: bHeaders(req, { 'cache-control': 'public, max-age=86400' }) });
   const now = new Date(), months = [];
