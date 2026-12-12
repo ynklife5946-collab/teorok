@@ -622,7 +622,7 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
   <div class="atop"><h1 class="addr">${esc(b.a)}</h1><button class="star press" id="starBtn" aria-label="보관함에 담기">${starSVG(isSaved(d.region.code,b.a))}</button></div>
   <div class="kv"><div><span>지역</span><b>${esc(d.region.full)}</b></div><div id="kvZip"${o.zip?'':' hidden'}><span>우편번호</span><b>${esc(o.zip||'')}</b></div><div id="kvLot"${b.lot?'':' hidden'}><span>지번</span><b>${esc(b.lot||'')}</b></div><div id="distBox" hidden></div></div>
   <div class="verdict ${v.c}">${v.c==='bad'?IC.warn:v.c==='good'?IC.ok:IC.info}<span>${esc(v.t)}</span></div>
-  <p class="hint help" style="margin:6px 2px 0;font-size:.8rem">구청 인허가 신고 기록 기준이에요. 문을 닫고 폐업 신고를 하지 않은 곳은 영업 중으로 보일 수 있어요.</p>
+  <p class="hint help" style="margin:6px 2px 0;font-size:.8rem">구청 인허가 신고 기록 기준이에요. 영업 기간은 처음 허가받은 날부터 세서, 주인이나 이름이 바뀌어도 허가가 이어지면 함께 이어져요. 폐업 신고를 안 한 곳은 영업 중으로 보일 수 있어요.</p>
   <div class="big"><div><span>가게 기록</span><b>${b.total}<small>곳</small></b></div><div><span>문 닫은 가게</span><b>${b.closed}<small>곳</small></b></div>${(L0=>L0.lo?`<div><span>가장 오래 영업 중</span><b>${durHTML(L0.maxOpen)}</b></div>`:`<div><span>문 닫은 곳 평균</span><b>${durHTML(b.avg)}</b></div>`)(lifeStats(b,d))}</div>
   <div id="bldBox"></div>
   <div class="links"><div id="placeBox"></div><div id="navBox"></div></div>
@@ -666,7 +666,7 @@ function render(d,o){const b=d.buildings[0];const v=verdict(b,d);const top=['한
  const here={full:d.region.full+' '+b.a,lat:b.lat,lng:b.lng,name:b.a,store:cur?cur[0]:(last?last[0]:'')};CUR=here;
  const defCat=last&&last[1]!==17?CATS[last[1]]:'카페';const cb=[...$('cats').children].find(x=>x.dataset.c===defCat);if(cb)cb.classList.add('on');pick(defCat);
  if(last)nextCat(d,last[1]);
- miniMap(here);loadKakao().then(()=>posOf(here,()=>{bldInfo(here,b);trade(here);facilities(here)})).catch(()=>{$('facBox').innerHTML='<p class="hint">주변 시설을 못 불러왔어요.</p>'});miniRV(here);distance(here,false);stores(here,b)}
+ miniMap(here);loadKakao().then(()=>posOf(here,()=>{const A=ADR[here.full];if(A&&A.jibun&&$('kvLot')){$('kvLot').querySelector('b').textContent=A.jibun;$('kvLot').hidden=false}bldInfo(here,b);trade(here);facilities(here);stores(here,b)})).catch(()=>{$('facBox').innerHTML='<p class="hint">주변 시설을 못 불러왔어요.</p>';stores(here,b)});miniRV(here);distance(here,false)}
 async function miniMap(h){const el=$('mapMini');if(!el)return;try{await loadKakao()}catch(e){el.innerHTML=rvNo('지도를 못 불러왔어요');return}
  posOf(h,t=>{if(!el.isConnected||CUR!==h)return;el.innerHTML='<div class="rvin"></div><div class="tap"></div><a class="rvbig press" target="_blank" rel="noopener">크게 보기</a>';
   const m=new kakao.maps.Map(el.querySelector('.rvin'),{center:t,level:3,draggable:false,scrollwheel:false,disableDoubleClickZoom:true});new kakao.maps.Marker({position:t,map:m});
@@ -676,8 +676,8 @@ async function miniMap(h){const el=$('mapMini');if(!el)return;try{await loadKaka
 const KAKAO_KEY=location.hostname.startsWith('before.')?'920345b9eed86071d51c2c1b79600001':'3915a0f72cb12ca5a2067638e6ab9193';let kReady=null,CUR=null;const GEO={};
 function loadKakao(){return kReady||(kReady=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_KEY+'&autoload=false&libraries=services';sc.onload=()=>{try{kakao.maps.load(ok)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}))}
 const ADR={};
-function posOf(h,cb){if(GEO[h.full])return cb(GEO[h.full]);const fb=new kakao.maps.LatLng(h.lat,h.lng);try{new kakao.maps.services.Geocoder().addressSearch(h.full,(r,st)=>{const ok=st===kakao.maps.services.Status.OK&&r[0];const p=ok?new kakao.maps.LatLng(+r[0].y,+r[0].x):fb;
- if(ok&&r[0].address)ADR[h.full]={b:r[0].address.b_code,bun:r[0].address.main_address_no,ji:r[0].address.sub_address_no||'0',bld:r[0].road_address&&r[0].road_address.building_name||'',zip:r[0].road_address&&r[0].road_address.zone_no||''};
+function posOf(h,cb){if(h.full in ADR&&GEO[h.full])return cb(GEO[h.full]);const fb=new kakao.maps.LatLng(h.lat,h.lng);try{new kakao.maps.services.Geocoder().addressSearch(h.full,(r,st)=>{const ok=st===kakao.maps.services.Status.OK&&r[0];const p=ok?new kakao.maps.LatLng(+r[0].y,+r[0].x):fb;
+ if(ok&&r[0].address){const A=r[0].address,tk=A.address_name.split(' '),nr=String(h.full).split(' ').length-String(h.name).split(' ').length;ADR[h.full]={b:A.b_code,bun:A.main_address_no,ji:A.sub_address_no||'0',bld:r[0].road_address&&r[0].road_address.building_name||'',zip:r[0].road_address&&r[0].road_address.zone_no||'',jibun:tk.slice(Math.max(2,nr)).join(' '),dong:String(A.region_3depth_name||'').split(' ').pop()}}else if(!(h.full in ADR))ADR[h.full]=null;
  if(!GEO[h.full])GEO[h.full]=p;cb(GEO[h.full])})}catch(e){cb(fb)}}
 /* 건물 정보(건축물대장): 준공연도·층수·용도·호실 면적 */
 let BLD=null;
@@ -686,6 +686,7 @@ async function bldInfo(h,b){const box=$('bldBox');if(!box)return;const a=ADR[h.f
  const hos=[...new Set(b.units.map(u=>(u.label.match(/(\d+)\s*호/)||[])[1]).filter(Boolean))].slice(0,12);
  try{const d=await (await fetch(API+'bld?'+new URLSearchParams({b:a.b,bun:a.bun,ji:a.ji,ho:hos.join(',')}))).json();if(CUR!==h)return;
   if(!d.ok){X&&(X.innerHTML='<p class="hint">건축물대장에서 이 건물을 찾지 못했어요.</p>');F&&(F.innerHTML='<p class="hint">건축물대장에 이 건물이 없어 미리 따져 볼 수 없어요.</p>');return}
+  if(!d.name&&!d.use&&!d.up&&!d.done){X&&(X.innerHTML='<p class="hint">건축물대장에 이 건물의 기본 정보가 없어요.</p>');F&&(F.innerHTML='<p class="hint">건축물대장에 용도가 없어 미리 따져 볼 수 없어요.</p>');setSum('bldx','기록 없음');return}
   BLD=d;const yr=d.done&&d.done.length>=4?d.done.slice(0,4):'';const age=yr?new Date().getFullYear()-+yr:null;const cells=[];
   if(d.name||a.bld)cells.push(['건물',esc(d.name||a.bld)]);if(yr)cells.push(['준공',yr+'년 · '+age+'년 됨']);
   if(d.up)cells.push(['층수','지상 '+d.up+(d.down?' · 지하 '+d.down:'')]);if(d.use)cells.push(['용도',esc(d.use)]);
@@ -732,7 +733,7 @@ function facilities(h){const box=$('facBox');if(!box)return;const t=GEO[h.full];
 /* 상가 매매 실거래가 */
 async function trade(h){const box=$('tradeBox');const a=ADR[h.full];if(!box)return;if(!a){box.innerHTML='<p class="hint">주소를 찾지 못했어요.</p>';return}
  const dong=(h.full.match(/(\S+[동가리])\s/)||[])[1]||'';
- try{const r=await (await fetch(API+'trade?'+new URLSearchParams({b:a.b,bun:a.bun,dong:(BLD&&BLD.dong)||(lotDong()||dong)}))).json();
+ try{const r=await (await fetch(API+'trade?'+new URLSearchParams({b:a.b,bun:a.bun,dong:(a.dong)||(BLD&&BLD.dong)||lotDong()||dong}))).json();
   setSum('trade',r.ok?(r.median?'평당 '+Math.round(r.median).toLocaleString()+'만원':r.n+'건'):'-');
   if(!r.ok){box.innerHTML='<p class="hint">'+(r.error==='none'?'최근 12개월 이 동네 상가 매매 기록이 없어요.':'실거래가를 잠시 불러오지 못했어요.')+'</p>';$('tradeBox').closest('.sec').classList.toggle('dim',true);return}
   box.innerHTML=`<div class="facts"><div><span>${esc(r.dong||'이 동네')} 거래</span><b>${r.n}건</b></div><div><span>평당 가운데값</span><b>${r.median?Math.round(r.median).toLocaleString()+'만원':'-'}</b></div></div>
@@ -740,7 +741,7 @@ async function trade(h){const box=$('tradeBox');const a=ADR[h.full];if(!box)retu
 function lotDong(){const e=$('kvLot');return e&&!e.hidden?e.querySelector('b').textContent.trim().split(' ')[0]:''}
 /* 지금 이 건물에 있는 가게(상가정보) */
 async function stores(h,b){const box=$('storeBox');if(!box)return;
- try{const r=await (await fetch(API+'stores?'+new URLSearchParams({lat:b.lat,lng:b.lng,a:b.a,lot:b.lot||''}))).json();
+ try{const r=await (await fetch(API+'stores?'+new URLSearchParams({lat:b.lat,lng:b.lng,a:b.a,lot:(ADR[h.full]&&ADR[h.full].jibun)||b.lot||''}))).json();
   setSum('stores',r.ok?(r.total||r.items.length)+'곳':r.error==='none'?'0곳':'-');
   if(!r.ok){box.innerHTML='<p class="hint">'+(r.error==='none'?'이 건물에 등록된 가게 정보가 없어요.':'지금 가게 정보를 잠시 불러오지 못했어요.')+'</p>';box.closest('.sec').classList.add('dim');return}
   box.innerHTML='<div class="nearl">'+r.items.slice(0,40).map(x=>`<div><b>${esc(x.n)}${x.b?' '+esc(x.b):''}</b><span>${esc(x.cat)}${x.flr?' · '+esc(x.flr)+'층':''}${x.ho?' '+esc(x.ho)+'호':''}</span></div>`).join('')+'</div>'+((r.total||0)>40?'<p class="hint" style="margin:8px 0 0">'+r.total.toLocaleString()+'곳 중 40곳만 보여 드려요.</p>':'')}catch(e){box.innerHTML=''}}

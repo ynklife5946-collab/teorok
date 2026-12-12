@@ -402,7 +402,7 @@ function matchBuildings(o, restText, keyword) {
   for (const sp of o.d.spots) {
     const addr = sp[3];
     if (roadTok) {
-      const base = addr.split(',')[0];
+      const base = norm(addr.split(',')[0]);
       const re = new RegExp('\\s' + roadTok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s' + (numTok && /^\d/.test(numTok) ? numTok.replace('-', '\\-') + '(?![\\d-])' : ''));
       if (!re.test(base + ' ')) continue;
     }
@@ -677,11 +677,12 @@ async function beforeSitemap(env, url, path, onSub) {
 // 층·호 표시: 도로명 주소의 층호가 없으면 지번 주소의 건물명 뒤 호수라도
 const unitLabel = (sp) => {
   const l = norm(sp[5] || '');
-  if (l) return l;
+  if (l && /\d|층|호/.test(l)) return l;
   const m = String(sp[3]).match(/(지하\s*\d+층|\d+층)?\s*(\d+)\s*호/);
   return m ? norm((m[1] || '') + ' ' + m[2] + '호') : norm(sp[4] && /\d/.test(sp[4]) ? sp[4] : '');
 };
-const cleanBase = (addr) => String(addr).split(',')[0].replace(/[)\]\s]+$/, '').trim();
+// 주소 끝의 '(원효로2가' 같은 괄호 꼬리와 겹친 띄어쓰기를 정리
+const cleanBase = (addr) => String(addr).split(',')[0].replace(/\s*[(\[].*$/, '').replace(/[)\]\s]+$/, '').replace(/\s+/g, ' ').trim();
 
 function regionBases(o) {
   if (o.bases) return o.bases;
@@ -1013,7 +1014,7 @@ async function beforeTrade(req, env, url) {
       let it = j.response && j.response.body && j.response.body.items && j.response.body.items.item;
       it = Array.isArray(it) ? it : it ? [it] : [];
       all += it.length;
-      for (const x of it) if (!dong || String(x.umdNm || '').trim() === dong) rows.push(x);
+      for (const x of it) { const u = norm(x.umdNm); if (!dong || u === dong || u.split(' ').pop() === dong.split(' ').pop()) rows.push(x); }
     } catch (e) { err = 'fail'; }
   }));
   if (dbg) return bJson(req, { all, rows: rows.length, err, dongs: [], raw: dbgOut.replace(/serviceKey=[^&"]*/g, '') }, 200, 'no-store');
