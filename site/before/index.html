@@ -686,7 +686,7 @@ async function bldInfo(h,b){const box=$('bldBox');if(!box)return;const a=ADR[h.f
  const hos=[...new Set(b.units.map(u=>(u.label.match(/(\d+)\s*호/)||[])[1]).filter(Boolean))].slice(0,12);
  try{const d=await (await fetch(API+'bld?'+new URLSearchParams({b:a.b,bun:a.bun,ji:a.ji,ho:hos.join(',')}))).json();if(CUR!==h)return;
   if(!d.ok){X&&(X.innerHTML='<p class="hint">건축물대장에서 이 건물을 찾지 못했어요.</p>');F&&(F.innerHTML='<p class="hint">건축물대장에 이 건물이 없어 미리 따져 볼 수 없어요.</p>');return}
-  if(!d.name&&!d.use&&!d.up&&!d.done){if(d.fail){X&&(X.innerHTML='<p class="hint">건축물대장을 잠시 불러오지 못했어요. 조금 뒤 다시 열어 주세요.</p>');F&&(F.innerHTML='<p class="hint">건축물대장을 잠시 불러오지 못했어요.</p>');setSum('bldx','-');return}X&&(X.innerHTML='<p class="hint">건축물대장에 이 건물의 기본 정보가 없어요.</p>');F&&(F.innerHTML='<p class="hint">건축물대장에 용도가 없어 미리 따져 볼 수 없어요.</p>');setSum('bldx','기록 없음');return}
+  if(!d.name&&!d.use&&!d.up&&!d.done){if(d.fail){X&&(X.innerHTML='<p class="hint">건축물대장을 잠시 불러오지 못했어요. 조금 뒤 다시 열어 주세요.</p>');F&&(F.innerHTML='<p class="hint">건축물대장을 잠시 불러오지 못했어요.</p>');setSum('bldx','-');return}X&&(X.innerHTML='<p class="hint">건축물대장에서 이 건물 기록을 찾지 못했어요.</p>');F&&(F.innerHTML='<p class="hint">건축물대장에 용도가 없어 미리 따져 볼 수 없어요.</p>');setSum('bldx','기록 없음');return}
   BLD=d;const yr=d.done&&d.done.length>=4?d.done.slice(0,4):'';const age=yr?new Date().getFullYear()-+yr:null;const cells=[];
   if(d.name||a.bld)cells.push(['건물',esc(d.name||a.bld)]);if(yr)cells.push(['준공',yr+'년 · '+age+'년 됨']);
   if(d.up)cells.push(['층수','지상 '+d.up+(d.down?' · 지하 '+d.down:'')]);if(d.use)cells.push(['용도',esc(d.use)]);

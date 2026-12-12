@@ -909,11 +909,11 @@ async function handleBeforeApi(req, env, url) {
 // 주소의 법정동코드(b)·번(bun)·지(ji)는 화면이 카카오 주소 검색으로 알아내서 보냄
 async function bldApi(env, op, q) {
   // 정부 서버가 '서비스 연결실패(503)'를 낼 때가 있어, 실패 응답은 캐시에 남기지 않음(주소를 바꿔 예전에 남은 실패 응답도 비움)
-  const u = 'https://apis.data.go.kr/1613000/BldRgstHubService/' + op + '?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, _type: 'json', numOfRows: '50', pageNo: '1', ...q });
+  const u = 'https://apis.data.go.kr/1613000/BldRgstHubService/' + op + '?' + new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, _type: 'json', numOfRows: '30', pageNo: '1', ...q });
   // 실패(null)와 '기록 없음'([])을 구분하고, 실패하면 한 번 더 물어봄
   let j = null;
   for (let k = 0; k < 2 && !j; k++) {
-    try { const r = await fetch(u, { cf: { cacheTtlByStatus: { '200-299': 86400, '300-599': 0 } } }); if (r.ok) { const x = await r.json(); if (x && x.response && x.response.body) j = x; } } catch (e) {}
+    try { const r = await fetch(u); if (r.ok) { const x = await r.json(); if (x && x.response && x.response.body) j = x; } } catch (e) {}
   }
   if (!j) return null;
   const it = j && j.response && j.response.body && j.response.body.items;
